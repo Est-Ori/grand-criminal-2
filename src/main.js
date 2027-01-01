@@ -1443,7 +1443,8 @@ const SOUND_ASSETS = {
 };
 function makeSample(url,loop=false){
   const sample=new Audio(url);
-  sample.preload="auto";sample.loop=loop;sample.volume=0;
+  sample.preload="auto";sample.loop=loop;sample.volume=0;sample._gc2Failed=false;sample._gc2Gain=0;
+  sample.addEventListener("error",()=>{sample._gc2Failed=true;}, {once:true});
   return sample;
 }
 function initRealSfx(){
@@ -1496,7 +1497,7 @@ function initAudio() {
 }
 function playFootstep() {
   if(!audio)return;
-  if(realSfx){
+  if(realSfx&&!realSfx.footsteps._gc2Failed){
     const sample=realSfx.footsteps;
     playSample(sample,THREE.MathUtils.clamp(playerSpeed/1.35,0.72,1.48),0.42);
     return;
@@ -1524,6 +1525,7 @@ function updateEngineSound(speed,proximity=0,vehicle=null){
     if(sample!==selected)stopSample(sample);
   }
   if(proximity<=0.005||!selected){stopSample(selected);realSfx.currentEngine=null;return;}
+  if(selected._gc2Failed){stopSample(selected);realSfx.currentEngine=null;return;}
   const playback=vehicle?.kind==="bike"?0.78+s/28:vehicle?.kind==="bus"?0.82+s/40:0.82+s/54;
   playSample(selected,playback,Math.min(0.74,proximity*(vehicle===activeVehicle?0.68:0.34)));
   realSfx.currentEngine=selected;
