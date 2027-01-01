@@ -987,7 +987,8 @@ for(const side of [-1,1]){
   strap.rotation.z=Math.PI/2;strap.position.set(side*0.19,0.61,0);lostPropertyBag.add(strap);
 }
 lostPropertyBag.visible=sideMission?.id==="lostProperty"&&sideMission.stage===1;
-addStaticCollider({x:20,z:86.5,hw:0.46,hd:0.27});
+const lostBagCollider={x:20,z:86.5,hw:0.46,hd:0.27};
+if(lostPropertyBag.visible)addStaticCollider(lostBagCollider);
 function addStoryPerson(id, name, x, z, color) {
   const fallback = createFallbackPerson(scene,x,z,color); fallback.group.userData.storyId=id;
   const label = document.createElement("div"); label.className="npc-label"; label.textContent=name; app.appendChild(label);
@@ -1820,13 +1821,16 @@ function progressMission(actorOrMarker) {
     else if(sideMission.id==="lostProperty"){
       if(sideMission.stage<2&&actorOrMarker==="marker"){
         sideMission.stage++;
-        if(sideMission.stage===1)lostPropertyBag.visible=true;
-        else lostPropertyBag.visible=false;
+        if(sideMission.stage===1){
+          lostPropertyBag.visible=true;addStaticCollider(lostBagCollider);
+        }else{
+          lostPropertyBag.visible=false;removeStaticCollider(lostBagCollider);
+        }
         toast(sideMission.stage===1?t("lostPropertyStep1"):t("lost2"));
         updateMissionUI();return;
       }
       if(sideMission.stage===2&&actorOrMarker?.id==="ines"){
-        sideMission=null;lostPropertyBag.visible=false;money+=500;updateHUD();toast(t("lostPropertyComplete"));
+        sideMission=null;lostPropertyBag.visible=false;removeStaticCollider(lostBagCollider);money+=500;updateHUD();toast(t("lostPropertyComplete"));
         if(insideFacility?.id==="policeStation")leaveFacility();
         return;
       }
