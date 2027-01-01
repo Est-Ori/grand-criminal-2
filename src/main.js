@@ -1683,7 +1683,9 @@ function progressMission(actorOrMarker) {
       }
       if(sideMission.stage===3&&actorOrMarker?.id==="bruno"){
         sideMission=null;money+=650;updateHUD();
-        toast("Rota de serviços públicos concluída • +$650");return;
+        toast("Rota de serviços públicos concluída • +$650");
+        if(insideFacility?.id==="cityHall")leaveFacility();
+        return;
       }
     }else if(sideMission.id==="transitCheck"){
       if(sideMission.stage<3&&actorOrMarker==="marker"){
@@ -1811,6 +1813,19 @@ function buyStoreItem(id,shop) {
   }
   updateMoney();saveGameState();renderShop(shop);
 }
+function canInteractWithFacilityStaff(actor){
+  if(!actor||!insideFacility)return false;
+  if(missionIndex===2&&insideFacility.id==="hospital"&&["lia"].includes(actor.id)&&[0,3].includes(missionStage))return true;
+  if(missionIndex>=4){
+    if(sideMission?.id==="civicRoute"&&sideMission.stage===3&&insideFacility.id==="cityHall"&&actor.id==="bruno")return true;
+    if(sideMission)return false;
+    if(insideFacility.id==="hospital"&&actor.id==="lia")return true;
+    if(insideFacility.id==="cityHall"&&actor.id==="bruno")return true;
+    if(insideFacility.id==="fireStation"&&actor.id==="paulo")return true;
+    if(insideFacility.id==="policeStation"&&actor.id==="ines")return true;
+  }
+  return false;
+}
 function interactWithStoryActor(actor){
   if(!actor)return;
   if(missionIndex>=4&&sideMission){progressMission(actor);return;}
@@ -1836,7 +1851,7 @@ function interact() {
   if(insideStore){leaveShop();return;}
   if(insideFacility){
     const staff=nearestStoryActor(5);
-    if(staff){interactWithStoryActor(staff);return;}
+    if(staff&&canInteractWithFacilityStaff(staff)){interactWithStoryActor(staff);return;}
     leaveFacility();return;
   }
   if(inVehicle&&activeVehicle){
@@ -2288,7 +2303,7 @@ function updateContextHint() {
   if(insideStore){setText("#context-hint",t("leave"));return;}
   if(insideFacility){
     const staff=nearestStoryActor(5);
-    setText("#context-hint",staff?t("interact")+" • "+staff.name:t("facilityExit"));
+    setText("#context-hint",staff&&canInteractWithFacilityStaff(staff)?t("interact")+" • "+staff.name:t("facilityExit"));
     return;
   }
   if(inVehicle){setText("#context-hint",t("exit")+" • WASD");return;}
