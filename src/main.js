@@ -3,7 +3,10 @@ import "./style.css";
 
 const app = document.querySelector("#app");
 const isMobile = matchMedia("(pointer: coarse)").matches || innerWidth < 760;
-const settings = { quality: isMobile ? "medium" : "ultra", volume: 0.65, language: "pt-BR" };
+const defaults = { quality: isMobile ? "medium" : "ultra", volume: 0.65, language: "pt-BR" };
+let settings = { ...defaults };
+try { settings = { ...defaults, ...JSON.parse(localStorage.getItem("gc2-settings") || "{}") }; } catch {}
+function saveSettings(){ try { localStorage.setItem("gc2-settings", JSON.stringify(settings)); } catch {} }
 let started = false;
 let paused = false;
 
@@ -70,6 +73,7 @@ const buildingMats=[0x7a8990,0x9b9a91,0x4d5e69,0xb3b0a4,0x596b73,0x8b8177].map(c
 const glassMat=new THREE.MeshStandardMaterial({color:0x31536a,metalness:.55,roughness:.22});
 let seed=7281; function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
 const cityRadius=7;
+const buildingColliders=[];
 for(let gx=-cityRadius;gx<=cityRadius;gx++) for(let gz=-cityRadius;gz<=cityRadius;gz++){
   if(Math.abs(gx)<1 && Math.abs(gz)<1) continue;
   const cx=gx*90, cz=gz*90;
@@ -78,6 +82,7 @@ for(let gx=-cityRadius;gx<=cityRadius;gx++) for(let gz=-cityRadius;gz<=cityRadiu
     const w=17+rand()*24,d=18+rand()*25,h=18+Math.pow(rand(),1.8)*(Math.abs(gx)<3&&Math.abs(gz)<3?175:78);
     const x=cx+(rand()-.5)*43,z=cz+(rand()-.5)*43;
     const b=box(w,h,d,buildingMats[Math.floor(rand()*buildingMats.length)],x,h/2,z);
+    buildingColliders.push({ minX:x-w/2-.8, maxX:x+w/2+.8, minZ:z-d/2-.8, maxZ:z+d/2+.8 });
     if(h>55){for(let y=7;y<h-4;y+=8){box(w+.08,.45,d+.08,glassMat,x,y,z,b);}}
     if(rand()>.45){box(w*.3,1.3,.25,new THREE.MeshStandardMaterial({color:0x18242b,emissive:0x142b35}),x,h*.55,z-d/2-.15,b);}
   }
@@ -108,6 +113,13 @@ for(let i=0;i<(isMobile?9:22);i++){
  car.rotation.y=axis==="x"?(direction>0?Math.PI/2:-Math.PI/2):(direction>0?Math.PI:0);scene.add(car);traffic.push(car);
 }
 let yaw=0, pitch=.12, velocity=0; const keys=new Set(); const clock=new THREE.Clock();
+const playerRadius=.48;
+function blocked(x,z){
+ if(Math.abs(x)>620||Math.abs(z)>620) return true;
+ for(const r of buildingColliders) if(x+playerRadius>r.minX&&x-playerRadius<r.maxX&&z+playerRadius>r.minZ&&z-playerRadius<r.maxZ) return true;
+ for(const car of traffic){const dx=x-car.position.x,dz=z-car.position.z;if(Math.abs(dx)<1.55&&Math.abs(dz)<2.65)return true;}
+ return false;
+}
 addEventListener("keydown",e=>{keys.add(e.code);if(["Space","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();});
 addEventListener("keyup",e=>keys.delete(e.code));
 renderer.domElement.addEventListener("click",()=>{if(started&&!paused&& !isMobile)renderer.domElement.requestPointerLock?.();});
@@ -116,15 +128,28 @@ function setPaused(value){paused=value;document.querySelector("#pause-screen").c
 function start(){started=true;paused=false;document.querySelector("#title-screen").classList.add("hidden");document.querySelector("#hud").classList.remove("hidden");if(isMobile)document.querySelector("#mobile-controls").classList.remove("hidden");}
 document.querySelector("#start").onclick=start;document.querySelector("#pause").onclick=()=>setPaused(true);document.querySelector("#resume").onclick=()=>setPaused(false);document.querySelector("#to-title").onclick=()=>{setPaused(false);started=false;document.querySelector("#hud").classList.add("hidden");document.querySelector("#mobile-controls").classList.add("hidden");document.querySelector("#title-screen").classList.remove("hidden");};
 document.querySelector("#options-open").onclick=()=>document.querySelector("#options").classList.remove("hidden");document.querySelector("#pause-options").onclick=()=>document.querySelector("#options").classList.remove("hidden");document.querySelector("#options-close").onclick=()=>document.querySelector("#options").classList.add("hidden");
-document.querySelector("#quality").value=settings.quality;document.querySelector("#quality").onchange=e=>{settings.quality=e.target.value;renderer.setPixelRatio(Math.min(devicePixelRatio,settings.quality==="low"?.8:settings.quality==="medium"?1.35:settings.quality==="high"?1.75:2));sun.castShadow=settings.quality!=="low"&&!isMobile;};
-document.querySelector("#volume").oninput=e=>settings.volume=Number(e.target.value);document.querySelector("#language").onchange=e=>settings.language=e.target.value;
-for(const button of document.querySelectorAll("[data-key]")){const code=button.dataset.key;button.addEventListener("pointerdown",e=>{e.preventDefault();keys.add(code);});for(const ev of ["pointerup","pointercancel","pointerleave"])button.addEventListener(ev,()=>keys.delete(code));}
+document.querySelector("#quality").value=settings.quality;
+renderer.setPixelRatio(Math.min(devicePixelRatio,settings.quality==="low"?.8:settings.quality==="medium"?1.35:settings.quality==="high"?1.75:2));
+sun.castShadow=settings.quality!=="low"&&!isMobile;
+document.querySelector("#quality").onchange=e=>{settings.quality=e.target.value;renderer.setPixelRatio(Math.min(devicePixelRatio,settings.quality==="low"?.8:settings.quality==="medium"?1.35:settings.quality==="high"?1.75:2));sun.castShadow=settings.quality!=="low"&&!isMobile;saveSettings();};
+document.querySelector("#volume").value=settings.volume;
+document.querySelector("#language").value=settings.language;
+document.querySelector("#volume").oninput=e=>{settings.volume=Number(e.target.value);saveSettings();};
+document.querySelector("#language").onchange=e=>{settings.language=e.target.value;saveSettings();};
+for(const button of document.querySelectorAll("[data-key]")){
+ const code=button.dataset.key;
+ button.addEventListener("pointerdown",e=>{e.preventDefault();button.setPointerCapture?.(e.pointerId);keys.add(code);});
+ for(const ev of ["pointerup","pointercancel","pointerleave","lostpointercapture"])button.addEventListener(ev,()=>keys.delete(code));
+}
 document.querySelector("#pause").addEventListener("pointerdown",e=>e.stopPropagation());
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started&&!paused){
  let move=0,side=0;if(keys.has("KeyW")||keys.has("ArrowUp"))move=1;if(keys.has("KeyS")||keys.has("ArrowDown"))move=-.65;if(keys.has("KeyA")||keys.has("ArrowLeft"))side=-1;if(keys.has("KeyD")||keys.has("ArrowRight"))side=1;
  const moving=Math.abs(move)+Math.abs(side);velocity=THREE.MathUtils.damp(velocity,moving?4.8:0,5,dt);yaw+=side*dt*1.8*(Math.abs(move)>.1?1:.6);
- player.position.x+=Math.sin(yaw)*velocity*move*dt+Math.cos(yaw)*velocity*side*dt*.55;player.position.z+=Math.cos(yaw)*velocity*move*dt-Math.sin(yaw)*velocity*side*dt*.55;
+ const nextX=player.position.x+Math.sin(yaw)*velocity*move*dt+Math.cos(yaw)*velocity*side*dt*.55;
+ const nextZ=player.position.z+Math.cos(yaw)*velocity*move*dt-Math.sin(yaw)*velocity*side*dt*.55;
+ if(!blocked(nextX,player.position.z)) player.position.x=nextX;
+ if(!blocked(player.position.x,nextZ)) player.position.z=nextZ;
  player.rotation.y=yaw;
  legs.forEach((leg,i)=>{leg.rotation.x=moving?Math.sin(clock.elapsedTime*9+i*Math.PI)*.55:0;});
  for(const car of traffic){const u=car.userData;car.position[u.axis]+=(u.speed*u.direction*dt);if(car.position[u.axis]>570)car.position[u.axis]=-570;if(car.position[u.axis]<-570)car.position[u.axis]=570;}
