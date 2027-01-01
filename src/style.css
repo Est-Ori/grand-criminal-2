@@ -179,3 +179,10 @@ canvas{position:fixed;inset:0;z-index:0;display:block}
 
 #vehicle-gauge #bus-route{position:absolute;right:12px;top:12px;max-width:58%;color:#d9e5df;font-size:8px;font-weight:900;letter-spacing:.08em;text-align:right;line-height:1.35}
 @media(max-width:760px){#vehicle-gauge #bus-route{right:10px;top:8px;font-size:7px;max-width:56%}}
+
+
+#bus-passenger-info{position:absolute;left:50%;top:76px;transform:translateX(-50%);display:flex;flex-direction:column;gap:4px;min-width:180px;max-width:min(360px,70vw);padding:9px 15px;text-align:center;background:rgba(7,17,22,.86);border:1px solid rgba(130,195,204,.48);box-shadow:0 8px 24px #0006;backdrop-filter:blur(8px)}
+#bus-passenger-info.hidden{display:none}
+#bus-passenger-info small{font-size:8px;font-weight:900;letter-spacing:.2em;color:#8ec5cd}
+#bus-passenger-info strong{font-size:11px;letter-spacing:.08em;color:#e4efeb}
+@media(max-width:760px){#bus-passenger-info{top:66px;min-width:148px;padding:7px 10px}#bus-passenger-info small{font-size:7px}#bus-passenger-info strong{font-size:9px}}
