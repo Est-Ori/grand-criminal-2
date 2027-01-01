@@ -2705,6 +2705,25 @@ const rainMaterial=new THREE.LineBasicMaterial({color:0xb9d0d8,transparent:true,
 const rainGroup=new THREE.Group();
 const rainLines=new THREE.LineSegments(rainGeometry,rainMaterial);
 rainGroup.add(rainLines);scene.add(rainGroup);
+const puddleCount=isMobile?100:280;
+const puddleGeometry=new THREE.CircleGeometry(1,14);puddleGeometry.rotateX(-Math.PI/2);
+const puddleMaterial=new THREE.MeshStandardMaterial({color:0x718994,roughness:0.12,metalness:0.46,transparent:true,opacity:0,depthWrite:false});
+const puddles=new THREE.InstancedMesh(puddleGeometry,puddleMaterial,puddleCount);
+puddles.castShadow=false;puddles.receiveShadow=false;puddles.visible=false;
+const puddleDummy=new THREE.Object3D();
+for(let i=0;i<puddleCount;i++){
+  const axis=rand()>0.5?"x":"z",road=Math.round(range(-6,6))*GRID,along=range(-640,640);
+  const x=axis==="x"?road+range(-7.2,7.2):along;
+  const z=axis==="z"?road+range(-7.2,7.2):along;
+  puddleDummy.position.set(x,-0.086,z);
+  puddleDummy.rotation.set(0,rand()*Math.PI,0);
+  puddleDummy.scale.set(range(0.45,1.65),1,range(0.28,1.15));
+  puddleDummy.updateMatrix();puddles.setMatrixAt(i,puddleDummy.matrix);
+  puddles.setColorAt(i,new THREE.Color().setHSL(range(0.52,0.58),range(0.12,0.28),range(0.42,0.62)));
+}
+puddles.instanceMatrix.needsUpdate=true;
+if(puddles.instanceColor)puddles.instanceColor.needsUpdate=true;
+scene.add(puddles);
 let rainIntensity=0;
 function updateWeather(dt,now,daylight){
   const phase=(now%420)/420;
@@ -2733,6 +2752,8 @@ function updateWeather(dt,now,daylight){
     rainGeometry.attributes.position.needsUpdate=true;
   }
   rainMaterial.opacity=rainIntensity*0.34;
+  puddles.visible=rainIntensity>0.035;
+  puddleMaterial.opacity=rainIntensity*0.36;
   roadMaterial.roughness=THREE.MathUtils.lerp(0.98,0.48,rainIntensity);
   roadMaterial.metalness=THREE.MathUtils.lerp(0,0.12,rainIntensity);
   roadMaterial.color.setScalar(1-rainIntensity*0.105);
