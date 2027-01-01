@@ -52,6 +52,20 @@ Os modelos são carregados como GLB e as superfícies PBR como KTX2 pelo navegad
 
 Páginas de origem: https://tevy.dev/materials/asphalt · https://tevy.dev/materials/paving-slabs · https://tevy.dev/materials/worn-concrete · https://tevy.dev/materials/runoff-turf
 
+## Áudio
+
+| Uso | Arquivo CC0 |
+|---|---|
+| Motor de carro em movimento | https://sfxmint.com/sounds/mechanical-engine-87 |
+| Motor de carro em marcha lenta | https://sfxmint.com/sounds/mechanical-engine-88 |
+| Partida de carro | https://sfxmint.com/sounds/mechanical-engine-93 |
+| Motor de motocicleta | https://sfxmint.com/sounds/motorcycle-idle-07 |
+| Partida de motocicleta | https://sfxmint.com/sounds/motorcycle-start-09 |
+| Motor de ônibus | https://sfxmint.com/sounds/car-engine-start-12 |
+| Passos em concreto | https://sfxmint.com/sounds/footsteps-concrete-58 |
+
+Os arquivos são CC0 1.0 e carregados por URL direta. O sistema alterna amostras de motor conforme o veículo, velocidade e proximidade; os passos acompanham o movimento do personagem. Se a conexão externa estiver indisponível, o motor sintetizado continua como fallback.
+
 ## Carregamento e desempenho
 
 - O GLTFLoader usa MeshoptDecoder e KTX2Loader para os modelos e mapas comprimidos.
