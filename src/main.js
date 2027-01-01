@@ -1235,6 +1235,7 @@ function canPlayerMove(x,z,ignoreActor=null) {
   for(const v of vehicles){ if(v===activeVehicle)continue; if(circleOverlapsVehicle(x,z,r,v))return false; }
   for(const p of people){if(p.group===ignoreActor)continue;const q=p.group.position;if(Math.hypot(x-q.x,z-q.z)<r+0.34)return false;}
   for(const p of storyActors){if(p.group===ignoreActor)continue;const q=p.group.position;if(Math.hypot(x-q.x,z-q.z)<r+0.4)return false;}
+  if(ignoreActor&&!inVehicle&&!insideStore&&player.visible&&Math.hypot(x-player.position.x,z-player.position.z)<0.82)return false;
   return true;
 }
 function canVehicleMove(vehicle,x,z) {
@@ -1248,12 +1249,11 @@ function canVehicleMove(vehicle,x,z) {
     const obstacle={x:other.root.position.x,z:other.root.position.z,yaw:other.root.rotation.y,halfW:other.halfW,halfL:other.halfL};
     if(obbOverlapsObb(candidate,obstacle))return false;
   }
+  const candidateProbe={root:{position:{x:candidate.x,y:0,z:candidate.z},rotation:{y:candidate.yaw}},halfW:candidate.halfW,halfL:candidate.halfL};
   for(const actor of [...people,...storyActors]){
-    if(circleOverlapsVehicle(actor.group.position.x,actor.group.position.z,0.38,{
-      root:{position:{x:candidate.x,y:0,z:candidate.z},rotation:{y:candidate.yaw}},
-      halfW:candidate.halfW,halfL:candidate.halfL
-    }))return false;
+    if(circleOverlapsVehicle(actor.group.position.x,actor.group.position.z,0.38,candidateProbe))return false;
   }
+  if(!inVehicle&&!insideStore&&player.visible&&circleOverlapsVehicle(player.position.x,player.position.z,0.48,candidateProbe))return false;
   return true;
 }
 function nearestVehicle(maxDistance=6) {
@@ -1874,7 +1874,9 @@ function animate() {
     if(inVehicle&&activeVehicle){
       const localEye=activeVehicle.kind==="bike"
         ?new THREE.Vector3(0,1.52,0.2)
-        :new THREE.Vector3(0,1.22,0.55);
+        :activeVehicle.kind==="bus"
+          ?new THREE.Vector3(-0.4,1.48,4.9)
+          :new THREE.Vector3(-0.4,1.33,0.58);
       eye=localEye.applyAxisAngle(new THREE.Vector3(0,1,0),activeVehicle.root.rotation.y).add(focus);
     }else{
       eye=new THREE.Vector3(focus.x,1.66,focus.z);
