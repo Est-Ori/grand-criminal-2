@@ -1462,7 +1462,8 @@ function initRealSfx(){
 function playSample(sample,rate=1,volume=1){
   if(!sample)return;
   sample.playbackRate=THREE.MathUtils.clamp(rate,0.68,1.55);
-  sample.volume=THREE.MathUtils.clamp(settings.volume*volume,0,1);
+  sample._gc2Gain=THREE.MathUtils.clamp(volume,0,1);
+  sample.volume=THREE.MathUtils.clamp(settings.volume*sample._gc2Gain,0,1);
   if(sample.paused)sample.play().catch(()=>{});
 }
 function stopSample(sample,reset=false){
@@ -1531,7 +1532,7 @@ function applyVolume() {
   if(audio)audio.master.gain.setTargetAtTime(settings.volume,audio.ctx.currentTime,0.05);
   if(realSfx){
     for(const sample of Object.values(realSfx)){
-      if(sample instanceof HTMLAudioElement&&!sample.paused)sample.volume=Math.min(1,sample.volume*(settings.volume||0));
+      if(sample instanceof HTMLAudioElement)sample.volume=Math.min(1,settings.volume*(sample._gc2Gain||0));
     }
   }
 }
@@ -1567,7 +1568,7 @@ $("#volume").oninput=e=>{settings.volume=Number(e.target.value);applyVolume();sa
 $("#language").onchange=e=>{settings.language=e.target.value;saveSettings();refreshLanguage();if(insideStore)renderShop(insideStore);};
 function setPaused(value) {
   paused=value;$("#pause-screen").classList.toggle("hidden",!paused);
-  if(paused){keys.clear();document.exitPointerLock?.();}
+  if(paused){keys.clear();stopFootsteps();if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.bikeIdle,realSfx.busIdle])stopSample(sample);realSfx.currentEngine=null;}document.exitPointerLock?.();}
 }
 
 const keys=new Set();
@@ -1804,6 +1805,7 @@ function updatePlayer(dt) {
     pArms.forEach((arm,i)=>arm.rotation.x=moving?-Math.sin(performance.now()*0.009+i*Math.PI)*0.32:THREE.MathUtils.damp(arm.rotation.x,0,9,dt));
   }
   if(moving){footstepTime-=dt;if(footstepTime<=0){playFootstep();footstepTime=sprint?0.34:0.47;}}
+  else stopFootsteps();
 }
 function updateMarker(now) {
   const target=missionTarget();
