@@ -550,7 +550,7 @@ function createFacilityInterior(kind){
     id:kind==="hospitalBuilding"?"hospital":kind==="townHall"?"cityHall":kind==="fireStation"?"fireStation":"policeStation",
     kind,title,anchor,room,interiorColliders,
     entry:{x:anchor.x,z:anchor.z-anchor.d/2-7},
-    spawn:{x:anchor.x,z:anchor.z-9}
+    spawn:{x:anchor.x-4,z:anchor.z-5}
   };
   facilityGroups.push(facility);return facility;
 }
