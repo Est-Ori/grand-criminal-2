@@ -82,6 +82,7 @@ app.innerHTML = [
   '<section id="store-panel" class="overlay hidden"><div class="panel store-panel"><button id="store-close" class="close">×</button><div class="eyebrow" id="store-eyebrow">COMÉRCIO LOCAL</div><h2 id="store-title"></h2><p id="store-description"></p><div id="store-items"></div><div class="store-footer"><span id="store-balance"></span><button id="store-leave" class="secondary"></button></div></div></section>',
   '<section id="pause-screen" class="screen hidden"><div class="panel pause-panel"><div class="eyebrow">GRAND CRIMINAL II</div><h2 id="paused-title"></h2><button id="resume" class="primary"></button><button id="pause-options" class="secondary">OPÇÕES</button><button id="to-title" class="secondary">TELA INICIAL</button></div></section>',
   '<section id="mobile-controls" class="hidden"><div class="move-pad"><button data-key="KeyW" class="up">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div><div class="action-pad"><button id="mobile-sprint" data-key="ShiftLeft">RUN</button><button id="mobile-camera">CAM</button><button id="mobile-interact">E</button><button id="mobile-brake">■</button></div></section>',
+  '<section id="dialogue-panel" class="dialogue-panel hidden" role="dialog" aria-modal="true" aria-labelledby="dialogue-speaker"><div class="dialogue-card"><div class="dialogue-accent"></div><div class="dialogue-meta"><span id="dialogue-chapter">ALAMEDA CITY</span><span id="dialogue-counter">1 / 1</span></div><div class="dialogue-speaker-row"><div id="dialogue-avatar" class="dialogue-avatar">?</div><div><small>CONVERSA</small><h2 id="dialogue-speaker"></h2></div></div><p id="dialogue-line"></p><button id="dialogue-next" class="primary">CONTINUAR <span>↵</span></button><small class="dialogue-hint">E / ENTER</small></div></section>',
   '<div id="toast" class="hidden"></div>'
 ].join("");
 
@@ -720,6 +721,7 @@ let missionStage=Number.isInteger(savedGame?.missionStage)?Math.max(0,savedGame.
 let missionIndex=Number.isInteger(savedGame?.missionIndex)?THREE.MathUtils.clamp(savedGame.missionIndex,0,4):0;
 let sideMission=savedGame?.sideMission&&["civicRoute","transitCheck"].includes(savedGame.sideMission.id)?{id:savedGame.sideMission.id,stage:THREE.MathUtils.clamp(Number(savedGame.sideMission.stage)||0,0,3)}:null;
 let toastTime=0,footstepTime=0,saveTimer=0;
+let dialogueOpen=false,dialogueLines=[],dialogueIndex=0,dialogueOnComplete=null;
 if(savedGame?.player&&Number.isFinite(savedGame.player.x)&&Number.isFinite(savedGame.player.z)){
   player.position.set(savedGame.player.x,0,savedGame.player.z);
   if(Number.isFinite(savedGame.player.yaw))player.rotation.y=savedGame.player.yaw;
@@ -1939,8 +1941,145 @@ function interactWithStoryActor(actor){
   }else if(missionIndex>=4&&actor.id==="ines"){
     toast(settings.language==="en"?"Ines: the front desk can help with lost property.":settings.language==="es"?"Ines: recepción puede ayudar con objetos perdidos.":"Ines: o balcão de atendimento pode orientar sobre objetos perdidos.");
   }else progressMission(actor);
+}function storyDialogueFor(actor){
+  const language=settings.language==="en"?"en":settings.language==="es"?"es":"pt";
+  const chapterDone=missionIndex>=4;
+  const side=Boolean(sideMission);
+  const lines={
+    pt:{
+      joanaStart:["Você chegou na hora certa. Sou Joana, responsável pela oficina.","Estamos reorganizando o estoque, mas os documentos do inventário desapareceram.","Rafael estava conferindo o depósito antigo. Converse com ele e veja se encontrou alguma pista."],
+      joanaReturn:["Você encontrou os documentos! Agora conseguimos conferir o estoque e retomar o trabalho.","Obrigada pela ajuda. A oficina vai voltar a funcionar normalmente."],
+      joanaOther:["A oficina está aberta. Quando precisar revisar seu veículo, fale com a equipe."],
+      rafael:["Encontrei uma pasta no depósito, perto das prateleiras do fundo.","Parece ser exatamente o que Joana estava procurando. Leve os documentos de volta para a oficina."],
+      mateusStart:["Oi! Sou Mateus, trabalho no Mercado Alameda.","A prefeitura publicou novos registros sobre os serviços do bairro.","Confira o terminal público e depois passe pela praça. Assim teremos uma visão melhor da região."],
+      mateusReturn:["Ótimo trabalho. Os registros foram conferidos e a praça está incluída no levantamento.","Vou encaminhar tudo para a equipe responsável. Obrigado por participar."],
+      mateusOther:["Os avisos do mercado ficam no quadro perto da entrada. Tenha um bom dia!"],
+      liaStart:["Olá, sou Lia, da equipe de atendimento do Hospital Alameda.","Estamos organizando uma campanha comunitária de saúde.","Leve o comunicado à prefeitura e confira o mapa atualizado no ponto de ônibus. Depois volte para me contar."],
+      liaReturn:["As informações chegaram aos bairros. Isso vai ajudar a comunidade a encontrar os serviços certos.","Obrigada por conferir cada ponto."],
+      liaService:["Bem-vindo ao atendimento do hospital. Posso ajudar a recuperar seu vigor.","Seu atendimento foi concluído. Cuide-se!"],
+      daviStart:["Oi, sou Davi. Estou ajudando a atualizar as linhas de transporte de Alameda.","Precisamos conferir os registros do terminal e entregar um relatório ao quartel de bombeiros.","Depois volte aqui para validarmos os pontos."],
+      daviReturn:["Tudo conferido. Com os horários atualizados, os moradores terão informações melhores para planejar seus trajetos.","Valeu pela ajuda!"],
+      daviOther:["Os horários ficam disponíveis nos pontos sinalizados. Consulte o mapa para encontrar cada parada."],
+      brunoStart:["Sou Bruno, da prefeitura. Estamos fazendo uma revisão dos serviços públicos.","Visite o hospital, o quartel e a praça central. Depois volte para registrarmos a inspeção."],
+      brunoRepeat:["A prefeitura mantém avisos e informações sobre os serviços municipais. Obrigado pela visita."],
+      paulo:["Sou Paulo, do quartel de bombeiros. A equipe mantém ações de prevenção e apoio à comunidade.","O prédio está aberto para informações sobre os serviços da cidade."],
+      ines:["Sou Inês, da Delegacia Central. O balcão de atendimento orienta moradores sobre documentos e objetos perdidos.","Posso explicar onde procurar os serviços municipais."]
+    },
+    en:{
+      joanaStart:["You arrived just in time. I'm Joana, and I run the garage.","We're reorganizing the inventory, but the records have gone missing.","Rafael was checking the old depot. Talk to him and see whether he found a clue."],
+      joanaReturn:["You found the records! Now we can check the inventory and get the garage back on track.","Thank you for helping. We can get back to work."],
+      joanaOther:["The garage is open. Talk to the team whenever your vehicle needs service."],
+      rafael:["I found a folder at the old depot, near the back shelves.","It looks like what Joana was searching for. Take the records back to the garage."],
+      mateusStart:["Hi! I'm Mateus. I work at Alameda Market.","The city has published new records about neighborhood services.","Check the public terminal and then visit the square so we can complete the review."],
+      mateusReturn:["Great work. The records are checked and the square is included in the review.","I'll send everything to the team. Thanks for taking part."],
+      mateusOther:["Market notices are posted on the board near the entrance. Have a good day!"],
+      liaStart:["Hello, I'm Lia from Alameda Hospital's reception team.","We're organizing a community health campaign.","Take the notice to city hall, check the updated map at the bus stop, and come back to tell me."],
+      liaReturn:["The information has reached the neighborhoods. That will help residents find the right services.","Thank you for checking every location."],
+      liaService:["Welcome to the hospital. I can help restore your energy.","Your check-up is complete. Take care!"],
+      daviStart:["Hi, I'm Davi. I'm helping update Alameda's public transport routes.","We need to check the terminal records and deliver a report to the fire station.","Come back here afterwards so we can validate the stops."],
+      daviReturn:["Everything is checked. Updated schedules will make it easier for residents to plan their trips.","Thanks for your help!"],
+      daviOther:["Schedules are posted at marked stops. Check the map to find them."],
+      brunoStart:["I'm Bruno from city hall. We're reviewing public services.","Visit the hospital, the fire station and the central square. Then return so we can record the inspection."],
+      brunoRepeat:["City hall provides notices and information about municipal services. Thanks for stopping by."],
+      paulo:["I'm Paulo from the fire station. Our team supports prevention and community services.","You can ask here about the city's public services."],
+      ines:["I'm Ines from the central police station. The front desk helps residents with documents and lost property.","I can point you toward the right municipal service."]
+    },
+    es:{
+      joanaStart:["Llegaste justo a tiempo. Soy Joana y estoy a cargo del taller.","Estamos reorganizando el inventario, pero los documentos han desaparecido.","Rafael estaba revisando el antiguo depósito. Habla con él para ver si encontró alguna pista."],
+      joanaReturn:["¡Encontraste los documentos! Ahora podemos revisar el inventario y retomar el trabajo.","Gracias por ayudar. El taller podrá volver a funcionar."],
+      joanaOther:["El taller está abierto. Habla con el equipo cuando necesites revisar tu vehículo."],
+      rafael:["Encontré una carpeta en el antiguo depósito, cerca de las estanterías del fondo.","Parece ser lo que Joana buscaba. Lleva los documentos de vuelta al taller."],
+      mateusStart:["¡Hola! Soy Mateus y trabajo en el Mercado Alameda.","La ciudad publicó nuevos registros sobre los servicios del barrio.","Consulta el terminal público y luego visita la plaza para completar la revisión."],
+      mateusReturn:["Buen trabajo. Los registros están revisados y la plaza está incluida en el informe.","Enviaré todo al equipo. Gracias por participar."],
+      mateusOther:["Los avisos del mercado están en el panel junto a la entrada. ¡Buen día!"],
+      liaStart:["Hola, soy Lia, del equipo de atención del Hospital Alameda.","Estamos organizando una campaña comunitaria de salud.","Lleva el aviso al ayuntamiento, consulta el mapa actualizado en la parada y vuelve para contarme."],
+      liaReturn:["La información llegó a los barrios. Eso ayudará a los vecinos a encontrar los servicios adecuados.","Gracias por revisar cada lugar."],
+      liaService:["Bienvenido al hospital. Puedo ayudarte a recuperar energía.","La atención ha terminado. ¡Cuídate!"],
+      daviStart:["Hola, soy Davi. Estoy ayudando a actualizar las rutas de transporte de Alameda.","Tenemos que revisar los registros de la terminal y llevar un informe al parque de bomberos.","Después vuelve aquí para validar las paradas."],
+      daviReturn:["Todo está revisado. Los horarios actualizados ayudarán a planificar los viajes.","¡Gracias por tu ayuda!"],
+      daviOther:["Los horarios están disponibles en las paradas señalizadas. Consulta el mapa."],
+      brunoStart:["Soy Bruno, del ayuntamiento. Estamos revisando los servicios públicos.","Visita el hospital, el parque de bomberos y la plaza central. Después vuelve para registrar la inspección."],
+      brunoRepeat:["El ayuntamiento ofrece avisos e información sobre los servicios municipales. Gracias por venir."],
+      paulo:["Soy Paulo, del parque de bomberos. Nuestro equipo apoya acciones de prevención y servicios comunitarios.","Aquí puedes consultar información sobre los servicios de la ciudad."],
+      ines:["Soy Inés, de la comisaría central. Recepción orienta a los vecinos sobre documentos y objetos perdidos.","Puedo indicarte dónde buscar el servicio adecuado."]
+    }
+  }[language];
+  if(actor.id==="joana"){
+    if(missionIndex===0&&missionStage===0)return lines.joanaStart;
+    if(missionIndex===0&&missionStage===2)return lines.joanaReturn;
+    return lines.joanaOther;
+  }
+  if(actor.id==="rafael")return lines.rafael;
+  if(actor.id==="mateus"){
+    if(missionIndex===1&&missionStage===0)return lines.mateusStart;
+    if(missionIndex===1&&missionStage===3)return lines.mateusReturn;
+    return lines.mateusOther;
+  }
+  if(actor.id==="lia"){
+    if(missionIndex===2&&missionStage===0)return lines.liaStart;
+    if(missionIndex===2&&missionStage===3)return lines.liaReturn;
+    return lines.liaService;
+  }
+  if(actor.id==="davi"){
+    if(missionIndex===3&&missionStage===0)return lines.daviStart;
+    if(missionIndex===3&&missionStage===3)return lines.daviReturn;
+    return lines.daviOther;
+  }
+  if(actor.id==="bruno"){
+    if(missionIndex>=4&&!side)return lines.brunoStart;
+    return lines.brunoRepeat;
+  }
+  if(actor.id==="paulo")return lines.paulo;
+  if(actor.id==="ines")return lines.ines;
+  return [actor.name];
+}
+function openDialogue(actor,lines,onComplete){
+  if(dialogueOpen)return;
+  dialogueLines=(Array.isArray(lines)?lines:[String(lines)]).filter(Boolean);
+  if(!dialogueLines.length)return;
+  dialogueIndex=0;dialogueOnComplete=onComplete;dialogueOpen=true;
+  setText("#dialogue-speaker",actor?.name?.split(" • ")[0]||actor?.name||"ALAMEDA CITY");
+  setText("#dialogue-chapter","GRAND CRIMINAL II");
+  const avatar=$("#dialogue-avatar");if(avatar)avatar.textContent=(actor?.name||"A").trim().charAt(0).toUpperCase();
+  $("#dialogue-panel").classList.remove("hidden");
+  document.exitPointerLock?.();
+  renderDialogueLine();
+}
+function renderDialogueLine(){
+  setText("#dialogue-line",dialogueLines[dialogueIndex]||"");
+  setText("#dialogue-counter",(dialogueIndex+1)+" / "+dialogueLines.length);
+  setText("#dialogue-next",dialogueIndex===dialogueLines.length-1?(settings.language==="en"?"FINISH":settings.language==="es"?"FINALIZAR":"FINALIZAR"):(settings.language==="en"?"CONTINUE":settings.language==="es"?"CONTINUAR":"CONTINUAR"));
+}
+function closeDialogue(){
+  if(!dialogueOpen)return;
+  dialogueOpen=false;$("#dialogue-panel").classList.add("hidden");
+  const callback=dialogueOnComplete;dialogueOnComplete=null;dialogueLines=[];
+  if(callback)callback();
+}
+function advanceDialogue(){
+  if(!dialogueOpen)return;
+  if(dialogueIndex<dialogueLines.length-1){dialogueIndex++;renderDialogueLine();}
+  else closeDialogue();
+}
+function interactWithStoryActor(actor){
+  if(!actor)return;
+  const complete=()=>{
+    if(missionIndex>=4&&sideMission){progressMission(actor);return;}
+    if(missionIndex>=4&&actor.id==="bruno"){
+      sideMission={id:"civicRoute",stage:0};toast(t("civicJob"));updateMissionUI();return;
+    }
+    if(missionIndex>=4&&actor.id==="davi"){
+      sideMission={id:"transitCheck",stage:0};toast(t("transitJob"));updateMissionUI();return;
+    }
+    if(missionIndex>=4&&actor.id==="lia"){
+      energy=100;updateMoney();toast("Atendimento no hospital concluído. Vigor restaurado.");saveGameState();return;
+    }
+    progressMission(actor);
+  };
+  openDialogue(actor,storyDialogueFor(actor),complete);
 }
 function interact() {
+  if(dialogueOpen){advanceDialogue();return;}
   if(insideStore){leaveShop();return;}
   if(insideFacility){
     const staff=nearestStoryActor(5);
@@ -2151,12 +2290,14 @@ function toggleCameraMode(){
   toast(cameraMode===1?"CÂMERA EM PRIMEIRA PESSOA":"CÂMERA EM TERCEIRA PESSOA");
 }
 function setPaused(value) {
+  if(dialogueOpen)return;
   paused=value;$("#pause-screen").classList.toggle("hidden",!paused);
   if(paused){keys.clear();stopFootsteps();if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.carStart,realSfx.bikeIdle,realSfx.bikeStart,realSfx.busIdle])stopSample(sample);realSfx.currentEngine=null;}document.exitPointerLock?.();}
 }
 
 const keys=new Set();
 addEventListener("keydown",e=>{
+  if(dialogueOpen){if(["Enter","Space","KeyE"].includes(e.code)){e.preventDefault();advanceDialogue();}else if(e.code==="Escape"){e.preventDefault();closeDialogue();}return;}
   if(e.code==="Escape"&&started&&!insideStore){setPaused(!paused);return;}
   if(e.code==="KeyV"&&!e.repeat&&started&&!paused&&!insideStore){toggleCameraMode();return;}
   keys.add(e.code);
@@ -2184,6 +2325,7 @@ for(const btn of document.querySelectorAll("[data-key]")){
   for(const ev of ["pointerup","pointercancel","lostpointercapture"])btn.addEventListener(ev,()=>keys.delete(code));
 }
 $("#mobile-interact").onclick=interact;
+$("#dialogue-next").onclick=advanceDialogue;
 $("#mobile-camera").onclick=()=>toggleCameraMode();
 $("#mobile-brake").onpointerdown=()=>keys.add("Space");
 $("#mobile-brake").onpointerup=()=>keys.delete("Space");
@@ -2392,7 +2534,7 @@ function updatePedestrians(dt,now) {
   if(playerActor.mixer)playerActor.mixer.update(dt);
 }
 function updatePlayer(dt) {
-  if(insideStore&&!insideStore.walkable){stopFootsteps();return;}
+  if(dialogueOpen||insideStore&&!insideStore.walkable){stopFootsteps();return;}
   if(inVehicle&&activeVehicle){stopFootsteps();player.position.copy(activeVehicle.root.position);return;}
   const f=(keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(keys.has("KeyS")||keys.has("ArrowDown")?1:0);
   const s=(keys.has("KeyD")||keys.has("ArrowRight")?1:0)-(keys.has("KeyA")||keys.has("ArrowLeft")?1:0);
@@ -2425,6 +2567,7 @@ function updateMarker(now) {
   else missionMarker.visible=false;
 }
 function updateContextHint() {
+  if(dialogueOpen)return;
   if(insideStore){setText("#context-hint",t("leave"));return;}
   if(insideFacility){
     const staff=nearestStoryActor(5);
