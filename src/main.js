@@ -759,7 +759,7 @@ function addStoryPerson(id, name, x, z, color) {
 addStoryPerson("joana","JOANA • OFICINA",142,28,0x805a49);
 addStoryPerson("rafael","RAFAEL • DEPÓSITO",-238,220,0x3d6171);
 addStoryPerson("mateus","MATEUS • MERCADO",42,-56,0x4b6974);
-addStoryPerson("lia","LIA • HOSPITAL",450,-235,0x527a83);
+addStoryPerson("lia","LIA • HOSPITAL",450,-282,0x527a83);
 addStoryPerson("davi","DAVI • TRANSPORTE",18,76,0x745f48);
 
 function addPedestrian(x, z, routeIndex) {
@@ -1375,15 +1375,15 @@ function missionTarget() {
     if(missionStage===3)return new THREE.Vector3(42,0,-56);
   }
   if(missionIndex===2){
-    if(missionStage===0)return new THREE.Vector3(450,0,-235);
-    if(missionStage===1)return new THREE.Vector3(450,0,130);
+    if(missionStage===0)return new THREE.Vector3(450,0,-282);
+    if(missionStage===1)return new THREE.Vector3(450,0,122);
     if(missionStage===2)return new THREE.Vector3(18,0,76);
-    if(missionStage===3)return new THREE.Vector3(450,0,-235);
+    if(missionStage===3)return new THREE.Vector3(450,0,-282);
   }
   if(missionIndex===3){
     if(missionStage===0)return new THREE.Vector3(18,0,76);
     if(missionStage===1)return new THREE.Vector3(350,0,-250);
-    if(missionStage===2)return new THREE.Vector3(-250,0,-265);
+    if(missionStage===2)return new THREE.Vector3(-250,0,-280);
     if(missionStage===3)return new THREE.Vector3(18,0,76);
   }
   return null;
@@ -1553,7 +1553,14 @@ function interact() {
   }
   const shop=nearestShop();
   const actor=nearestStoryActor(5);
-  if(actor){progressMission(actor);return;}
+  if(actor){
+    if(missionIndex>=4&&actor.id==="lia"){
+      energy=100;updateMoney();toast("Atendimento no hospital concluído. Vigor restaurado.");
+    }else if(missionIndex>=4&&actor.id==="davi"){
+      toast("Davi: confira os horários nos pontos de transporte da cidade.");
+    }else progressMission(actor);
+    return;
+  }
   if(shop){enterShop(shop);return;}
   const target=missionTarget();
   if(target&&Math.hypot(player.position.x-target.x,player.position.z-target.z)<7){
