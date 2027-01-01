@@ -140,13 +140,14 @@ function makeGroundTexture(color, speckle) {
   const texture = new THREE.CanvasTexture(canvas); texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(12, 12); texture.colorSpace = THREE.SRGBColorSpace; return texture;
 }
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500), mat(0x52605b, 1));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500), mat(0x737873, 0.96));
 ground.rotation.x = -Math.PI / 2; ground.position.y = -0.22; ground.receiveShadow = true; scene.add(ground);
 const roadMaterial = mat(0xffffff, 0.98, 0, { map: makeGroundTexture("#292f31", true) });
 const sidewalkNSMaterial = M.sidewalk.clone();
 const sidewalkEWMaterial = M.sidewalk.clone();
 const staticColliders = [];
 const buildingAnchors = [];
+const parkGrassMaterial = mat(0x65745e, 0.98);
 const ROAD = 20, GRID = 100, EXTENT = 700;
 
 function addGroundStrip(width,depth,x,z,material,y=-0.015){
@@ -313,7 +314,7 @@ function addCityBlocks() {
   }
   // Central public square with grass, planters, paths and seating.
   const park = new THREE.Group(); park.position.set(0, 0, 0); scene.add(park);
-  box(park, 62, 0.18, 62, mat(0x53685a), 0, -0.02, 0);
+  box(park, 62, 0.18, 62, parkGrassMaterial, 0, -0.02, 0);
   box(park, 4, 0.09, 62, M.sidewalk, 0, 0.08, 0); box(park, 62, 0.09, 4, M.sidewalk, 0, 0.08, 0);
   for (let i = 0; i < 16; i++) {
     const x = range(-27, 27), z = range(-27, 27);
@@ -729,7 +730,8 @@ async function loadWorldMaterials() {
     loadPbrSurface("asphalt",4,roadMaterial,ROAD/4,1450/4),
     loadPbrSurface("paving-slabs",2,sidewalkNSMaterial,3,725),
     loadPbrSurface("paving-slabs",2,sidewalkEWMaterial,725,3),
-    loadPbrSurface("runoff-turf",2,ground.material,360,360)
+    loadPbrSurface("worn-concrete",2,ground.material,750,750),
+    loadPbrSurface("runoff-turf",2,parkGrassMaterial,31,31)
   ];
   const results=await Promise.allSettled(jobs);
   results.forEach((result,index)=>{
