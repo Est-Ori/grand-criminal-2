@@ -1343,7 +1343,7 @@ function updateVehicles(dt) {
       const spinQuaternion=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),v.wheelSpin);
       const frontSteerQuaternion=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-v.steeringAngle);
       for(const wheel of v.wheels){
-        if(wheel.front)wheel.node.quaternion.copy(frontSteerQuaternion).multiply(spinQuaternion).multiply(wheel.rest);
+        if(wheel.front&&!v.steeringParts.length)wheel.node.quaternion.copy(frontSteerQuaternion).multiply(spinQuaternion).multiply(wheel.rest);
         else wheel.node.quaternion.copy(spinQuaternion).multiply(wheel.rest);
       }
       for(const part of v.steeringParts){
