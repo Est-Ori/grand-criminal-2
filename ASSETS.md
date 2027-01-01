@@ -50,7 +50,9 @@ Os modelos são carregados como GLB e as superfícies PBR como KTX2 pelo navegad
 
 - Minimap circular centrado no jogador, com ruas, praça, lojas, edifícios públicos, veículos próximos, funcionários visíveis e objetivo ativo.
 - Quatro capítulos de campanha com personagens, objetivos por marcador, recompensas e progresso salvo no navegador.
-- Salvamento automático periódico, ao avançar objetivos, ao fechar a página e ao sair para segundo plano. Ao reabrir, dinheiro, energia, progresso, posição e o último veículo estacionado são restaurados.
+- Duas atividades opcionais repetíveis após a campanha: rota de serviços públicos (hospital, quartel, praça e prefeitura; recompensa $650) e conferência de transporte (terminal e três pontos de ônibus; recompensa $850).
+- Os pontos de ônibus opcionais possuem abrigos 3D importados e modelos alternativos locais se o download externo falhar.
+- Salvamento automático periódico, ao avançar objetivos, ao fechar a página e ao sair para segundo plano. Ao reabrir, dinheiro, energia, progresso, atividade opcional, posição e o último veículo estacionado são restaurados.
 
 ## Materiais PBR
 
