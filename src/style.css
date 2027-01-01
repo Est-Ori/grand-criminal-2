@@ -176,3 +176,6 @@ canvas{position:fixed;inset:0;z-index:0;display:block}
 #mobile-siren:active{background:rgba(62,111,174,.98);transform:scale(.96)}
 @media(max-width:760px){#mobile-siren{right:110px;bottom:68px;width:42px;height:42px;font-size:7px}}
 
+
+#vehicle-gauge #bus-route{position:absolute;right:12px;top:12px;max-width:58%;color:#d9e5df;font-size:8px;font-weight:900;letter-spacing:.08em;text-align:right;line-height:1.35}
+@media(max-width:760px){#vehicle-gauge #bus-route{right:10px;top:8px;font-size:7px;max-width:56%}}
