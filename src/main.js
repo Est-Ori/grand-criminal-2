@@ -2741,6 +2741,30 @@ function moveTowards(value, target, step) {
   if (value < target) return Math.min(target, value + step);
   return Math.max(target, value - step);
 }
+function getTrafficFollowSpeed(vehicle,desiredSpeed,heading){
+  let allowedSpeed=desiredSpeed;
+  const right=new THREE.Vector3(heading.z,0,-heading.x);
+  for(const other of vehicles){
+    if(other===vehicle)continue;
+    const dx=other.root.position.x-vehicle.root.position.x;
+    const dz=other.root.position.z-vehicle.root.position.z;
+    const relative=new THREE.Vector3(dx,0,dz);
+    const ahead=relative.dot(heading);
+    if(ahead<=0)continue;
+    const lateral=Math.abs(relative.dot(right));
+    const laneWidth=(vehicle.halfW||1.15)+(other.halfW||1.15)+0.75;
+    if(lateral>laneWidth)continue;
+    const clearance=ahead-(vehicle.halfL||2.5)-(other.halfL||2.5);
+    if(clearance>42)continue;
+    const leadVelocity=other.velocity?.lengthSq()>0.04
+      ?Math.max(0,other.velocity.dot(heading))
+      :Math.max(0,other.speed||0);
+    const safeBraking= Math.sqrt(Math.max(0,2*(vehicle.brakeAcceleration||8.5)*Math.max(0,clearance-2.6)));
+    const followingLimit=leadVelocity+safeBraking;
+    allowedSpeed=Math.min(allowedSpeed,followingLimit);
+  }
+  return Math.max(0,allowedSpeed);
+}
 function updateVehicles(dt) {
   const lightFocus=inVehicle&&activeVehicle?activeVehicle.root.position:player.position;
   const daylight=0.5+0.5*Math.sin(clock.elapsedTime*0.012+0.9);
@@ -2827,9 +2851,10 @@ function updateVehicles(dt) {
         const distanceToJunction=(nextJunction-routePosition)*routeDirection;
         const brakingDistance=(v.speed*v.speed)/(2*Math.max(1,v.brakeAcceleration||8.2))+5;
         const redApproach=distanceToJunction>=0&&distanceToJunction<brakingDistance+7&&trafficSignalState(routeAxis,clock.elapsedTime)!=="green";
-        const desiredSpeed=redApproach?0:v.aiCruiseSpeed*cornerSlow*stopSlow;
-        v.speed=THREE.MathUtils.damp(v.speed,desiredSpeed,2.4,dt);
         const heading=new THREE.Vector3(Math.sin(v.root.rotation.y),0,Math.cos(v.root.rotation.y));
+        const routeSpeed=redApproach?0:v.aiCruiseSpeed*cornerSlow*stopSlow;
+        const desiredSpeed=getTrafficFollowSpeed(v,routeSpeed,heading);
+        v.speed=THREE.MathUtils.damp(v.speed,desiredSpeed,2.4,dt);
         const nx=v.root.position.x+heading.x*v.speed*dt;
         const nz=v.root.position.z+heading.z*v.speed*dt;
         if(canVehicleMove(v,nx,nz)){
@@ -2860,8 +2885,13 @@ function updateVehicles(dt) {
         v.speed=moveTowards(v.speed,0,(v.brakeAcceleration||9.2)*dt);
         if(v.speed>0.15&&clear)v.root.position[v.axis]+=v.speed*v.dir*dt;
       }else if(clear){
-        v.speed=moveTowards(v.speed,v.aiCruiseSpeed,2.4*dt);
-        v.root.position[v.axis]+=v.speed*v.dir*dt;
+        const heading=v.axis==="x"?new THREE.Vector3(v.dir,0,0):new THREE.Vector3(0,0,v.dir);
+        const targetSpeed=getTrafficFollowSpeed(v,v.aiCruiseSpeed,heading);
+        v.speed=THREE.MathUtils.damp(v.speed,targetSpeed,2.8,dt);
+        const followingNext=v.root.position[v.axis]+v.speed*v.dir*dt;
+        if(canVehicleMove(v,v.axis==="x"?followingNext:v.root.position.x,v.axis==="z"?followingNext:v.root.position.z)){
+          v.root.position[v.axis]=followingNext;
+        }else v.speed=moveTowards(v.speed,0,9*dt);
       }else{
         v.speed=moveTowards(v.speed,0,8*dt);
       }
