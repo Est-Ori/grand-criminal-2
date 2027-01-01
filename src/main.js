@@ -1164,6 +1164,20 @@ function applyCharacterAssets() {
     }
   }
 }
+async function loadAssetQueue(keys,concurrency,onProgress){
+  let cursor=0,completed=0;
+  const total=keys.length;
+  const worker=async()=>{
+    while(cursor<total){
+      const key=keys[cursor++];
+      await loadAssetKey(key);
+      completed++;
+      if(onProgress)onProgress(completed,total,key);
+    }
+  };
+  const workers=Array.from({length:Math.min(concurrency,total)},()=>worker());
+  await Promise.all(workers);
+}
 async function loadProductionAssets() {
   let startUnlocked=false;
   const unlockStart=(message)=>{
@@ -1179,7 +1193,9 @@ async function loadProductionAssets() {
   // Prioritize the playable character and story cast. The title screen stays up
   // until the essential actor models arrive or the fallback timeout is reached.
   const characterKeys=["walker","hero","woman","womanHero","worker","workerHero"];
-  await Promise.all(characterKeys.map(loadAssetKey));
+  await loadAssetQueue(characterKeys,isMobile?2:3,(done,total)=>{
+    setText("#asset-status","CARREGANDO PERSONAGENS • "+done+"/"+total);
+  });
   applyCharacterAssets();
   clearTimeout(fallbackUnlock);
   unlockStart(loadedModels.walker||loadedModels.hero
@@ -1187,8 +1203,15 @@ async function loadProductionAssets() {
     :"MODELOS ALTERNATIVOS DISPONÍVEIS • CONTINUE PARA JOGAR");
 
   // Stream the remaining city, store, prop and vehicle assets without blocking play.
+  const priority=["tower","apartment","mixedTenant","apartmentBlock","koreanVilla","pencil","streetTree","parkTree","sedan","suv","hatchback","taxi","bike","shop","storefront","hospitalBuilding","fireStation","policeStation","townHall","bus","fuelStation","cityLamp","horizontalSignal","sidewalkFence"];
   const remaining=Object.keys(ASSETS).filter(key=>!attemptedAssets.has(key));
-  await Promise.all(remaining.map(loadAssetKey));
+  remaining.sort((a,b)=>{
+    const ai=priority.indexOf(a),bi=priority.indexOf(b);
+    return (ai<0?999:ai)-(bi<0?999:bi);
+  });
+  await loadAssetQueue(remaining,isMobile?2:5,(done,total,key)=>{
+    if(done%3===0||done===total)setText("#asset-status","CIDADE "+Math.round(done/total*100)+"% • "+key.toUpperCase());
+  });
 
   for(const anchor of buildingAnchors){
     const model=loadedModels[anchor.kind]||null;
