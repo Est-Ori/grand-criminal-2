@@ -687,8 +687,9 @@ if(savedGame?.player&&Number.isFinite(savedGame.player.x)&&Number.isFinite(saved
 }
 function saveGameState(){
   if(!started&&!hasSave)return;
-  let px=insideFacility&&facilityReturnPosition?facilityReturnPosition.x:player.position.x;
-  let pz=insideFacility&&facilityReturnPosition?facilityReturnPosition.z:player.position.z;
+  const safePosition=insideFacility&&facilityReturnPosition?facilityReturnPosition:
+    insideStore&&insideStore.returnPosition?insideStore.returnPosition:player.position;
+  let px=safePosition.x,pz=safePosition.z;
   let vehicleState=null;
   if(inVehicle&&activeVehicle){
     lastUsedVehicleIndex=vehicles.indexOf(activeVehicle);
