@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
 import "./style.css";
 
@@ -486,10 +488,15 @@ const ASSETS = {
   taxi:"https://tevy.dev/models/city-taxi/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   bike:"https://tevy.dev/models/sport-motorcycle/v1/lod" + (isMobile ? "2" : "1") + ".glb"
 };
-const gltfLoader = new GLTFLoader();
+const ktx2Loader = new KTX2Loader()
+  .setTranscoderPath("https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/basis/")
+  .detectSupport(renderer);
+const gltfLoader = new GLTFLoader()
+  .setKTX2Loader(ktx2Loader)
+  .setMeshoptDecoder(MeshoptDecoder);
 const loadedModels = {};
-function loadGLB(url) {
-  return new Promise((resolve,reject)=>gltfLoader.load(url,gltf=>resolve(gltf),undefined,reject));
+async function loadGLB(url) {
+  return gltfLoader.loadAsync(url);
 }
 function prepModel(root) {
   root.traverse(o=>{ if(o.isMesh){o.castShadow=true;o.receiveShadow=true;} });
