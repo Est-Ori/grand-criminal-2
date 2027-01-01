@@ -26,7 +26,7 @@ let lastUsedVehicleIndex=Number.isInteger(savedGame?.vehicle?.index)?savedGame.v
 const I18N = {
   "pt-BR": {
     start:"INICIAR JOGO", resumeSave:"CONTINUAR", newCampaign:"NOVA CAMPANHA", confirmNewCampaign:"Iniciar uma nova campanha? O progresso salvo será substituído.", options:"OPÇÕES", home:"TELA INICIAL", low:"Baixa", medium:"Média", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Qualidade gráfica", volume:"Volume geral", language:"Idioma",
-    objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", weatherClear:"TEMPO LIMPO", weatherRain:"CHUVA", interact:"E • INTERAGIR", enter:"E • ENTRAR NO VEÍCULO", exit:"E • SAIR DO VEÍCULO", hornEnter:"Entre em um veículo para usar a buzina.",sirenEnter:"Entre em uma viatura, ambulância ou caminhão de bombeiros para usar a sirene.",sirenOn:"Sirene ligada.",sirenOff:"Sirene desligada.",sirenUnavailable:"Este veículo não possui sirene.", cameraFirst:"CÂMERA EM PRIMEIRA PESSOA", cameraThird:"CÂMERA EM TERCEIRA PESSOA",
+    objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", weatherClear:"TEMPO LIMPO", weatherRain:"CHUVA", interact:"E • INTERAGIR", enter:"E • ENTRAR NO VEÍCULO", exit:"E • SAIR DO VEÍCULO", hornEnter:"Entre em um veículo para usar a buzina.",hornLabel:"BUZINA",sirenLabel:"SIRENE",sirenEnter:"Entre em uma viatura, ambulância ou caminhão de bombeiros para usar a sirene.",sirenOn:"Sirene ligada.",sirenOff:"Sirene desligada.",sirenUnavailable:"Este veículo não possui sirene.", cameraFirst:"CÂMERA EM PRIMEIRA PESSOA", cameraThird:"CÂMERA EM TERCEIRA PESSOA",
     walk:"WASD • MOUSE PARA OLHAR • E INTERAGIR", mobile:"Use os controles • arraste o lado direito para olhar",
     market:"MERCADO 24H", garage:"OFICINA CENTRAL", clothing:"ATELIÊ URBANO", fuelStation:"POSTO ALAMEDA", fuel:"Combustível", leave:"SAIR DA LOJA", facilityExit:"E • SAIR DO PRÉDIO", facilityEnter:"E • ENTRAR NO PRÉDIO", facilityWelcome:"Você entrou em", facilityGoodbye:"Você saiu de", hospitalName:"Hospital Alameda", cityHallName:"Prefeitura de Alameda", fireStationName:"Quartel de Bombeiros", policeStationName:"Delegacia Central", buy:"COMPRAR", close:"FECHAR",
     snack:"Lanche", repair:"Revisão do veículo", paintBlue:"Azul metálico",paintRed:"Vermelho rubi",paintSilver:"Prata",paintBlack:"Preto", engineTune:"Preparação do motor", handlingTune:"Melhoria de dirigibilidade", engineDesc:"Aumenta aceleração e velocidade máxima. Até 2 níveis.", handlingDesc:"Melhora aderência e frenagem. Até 2 níveis.", maxUpgrade:"Esta melhoria já está no nível máximo.",parkVehicle:"Estacione um veículo perto da oficina para revisar ou preparar.", outfit:"Novo visual", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Veículo revisado.",
@@ -42,7 +42,7 @@ const I18N = {
   },
   en: {
     start:"START GAME", resumeSave:"CONTINUE", newCampaign:"NEW GAME", confirmNewCampaign:"Start a new campaign? The current saved progress will be replaced.", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
-    objective:"OBJECTIVE", money:"BALANCE", district:"ALAMEDA DOWNTOWN", weatherClear:"CLEAR", weatherRain:"RAIN", interact:"E • INTERACT", enter:"E • ENTER VEHICLE", exit:"E • EXIT VEHICLE", hornEnter:"Enter a vehicle to use the horn.",sirenEnter:"Enter a police car, ambulance or fire engine to use the siren.",sirenOn:"Siren on.",sirenOff:"Siren off.",sirenUnavailable:"This vehicle has no siren.", cameraFirst:"FIRST-PERSON CAMERA", cameraThird:"THIRD-PERSON CAMERA",
+    objective:"OBJECTIVE", money:"BALANCE", district:"ALAMEDA DOWNTOWN", weatherClear:"CLEAR", weatherRain:"RAIN", interact:"E • INTERACT", enter:"E • ENTER VEHICLE", exit:"E • EXIT VEHICLE", hornEnter:"Enter a vehicle to use the horn.",hornLabel:"HORN",sirenLabel:"SIREN",sirenEnter:"Enter a police car, ambulance or fire engine to use the siren.",sirenOn:"Siren on.",sirenOff:"Siren off.",sirenUnavailable:"This vehicle has no siren.", cameraFirst:"FIRST-PERSON CAMERA", cameraThird:"THIRD-PERSON CAMERA",
     walk:"WASD • MOUSE LOOK • E INTERACT", mobile:"Use the controls • drag the right side to look",
     market:"24H MARKET", garage:"CENTRAL GARAGE", clothing:"URBAN ATELIER", fuelStation:"ALAMEDA FUEL", fuel:"Fuel", leave:"LEAVE STORE", facilityExit:"E • LEAVE BUILDING", facilityEnter:"E • ENTER BUILDING", facilityWelcome:"You entered", facilityGoodbye:"You left", hospitalName:"Alameda Hospital", cityHallName:"Alameda City Hall", fireStationName:"Fire Station", policeStationName:"Central Police Station", buy:"BUY", close:"CLOSE",
     snack:"Snack", repair:"Vehicle service", paintBlue:"Metallic blue",paintRed:"Ruby red",paintSilver:"Silver",paintBlack:"Black", engineTune:"Engine tune", handlingTune:"Handling upgrade", engineDesc:"Improves acceleration and top speed. Up to 2 levels.", handlingDesc:"Improves grip and braking. Up to 2 levels.", maxUpgrade:"This upgrade is already at the maximum level.",parkVehicle:"Park a vehicle near the garage for service or tuning.", outfit:"New outfit", noMoney:"Not enough money.", bought:"Purchase complete.", repaired:"Vehicle serviced.",
@@ -58,7 +58,7 @@ const I18N = {
   },
   es: {
     start:"INICIAR JUEGO", resumeSave:"CONTINUAR", newCampaign:"NUEVA CAMPAÑA", confirmNewCampaign:"¿Iniciar una nueva campaña? Se reemplazará el progreso guardado.", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
-    objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", weatherClear:"DESPEJADO", weatherRain:"LLUVIA", interact:"E • INTERACTUAR", enter:"E • ENTRAR AL VEHÍCULO", exit:"E • SALIR DEL VEHÍCULO", hornEnter:"Entra en un vehículo para usar la bocina.",sirenEnter:"Entra en un coche policial, ambulancia o camión de bomberos para usar la sirena.",sirenOn:"Sirena encendida.",sirenOff:"Sirena apagada.",sirenUnavailable:"Este vehículo no tiene sirena.", cameraFirst:"CÁMARA EN PRIMERA PERSONA", cameraThird:"CÁMARA EN TERCERA PERSONA",
+    objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", weatherClear:"DESPEJADO", weatherRain:"LLUVIA", interact:"E • INTERACTUAR", enter:"E • ENTRAR AL VEHÍCULO", exit:"E • SALIR DEL VEHÍCULO", hornEnter:"Entra en un vehículo para usar la bocina.",hornLabel:"BOCINA",sirenLabel:"SIRENA",sirenEnter:"Entra en un coche policial, ambulancia o camión de bomberos para usar la sirena.",sirenOn:"Sirena encendida.",sirenOff:"Sirena apagada.",sirenUnavailable:"Este vehículo no tiene sirena.", cameraFirst:"CÁMARA EN PRIMERA PERSONA", cameraThird:"CÁMARA EN TERCERA PERSONA",
     walk:"WASD • RATÓN PARA MIRAR • E INTERACTUAR", mobile:"Usa los controles • arrastra el lado derecho para mirar",
     market:"MERCADO 24H", garage:"TALLER CENTRAL", clothing:"ATELIER URBANO", fuelStation:"GASOLINERA ALAMEDA", fuel:"Combustible", leave:"SALIR DE LA TIENDA", facilityExit:"E • SALIR DEL EDIFICIO", facilityEnter:"E • ENTRAR AL EDIFICIO", facilityWelcome:"Has entrado en", facilityGoodbye:"Has salido de", hospitalName:"Hospital Alameda", cityHallName:"Ayuntamiento de Alameda", fireStationName:"Parque de Bomberos", policeStationName:"Comisaría Central", buy:"COMPRAR", close:"CERRAR",
     snack:"Merienda", repair:"Revisión del vehículo", paintBlue:"Azul metálico",paintRed:"Rojo rubí",paintSilver:"Plata",paintBlack:"Negro", engineTune:"Ajuste del motor", handlingTune:"Mejora de conducción", engineDesc:"Aumenta la aceleración y velocidad máxima. Hasta 2 niveles.", handlingDesc:"Mejora el agarre y el frenado. Hasta 2 niveles.", maxUpgrade:"Esta mejora ya está al nivel máximo.",parkVehicle:"Estaciona un vehículo cerca del taller para revisarlo o mejorarlo.", outfit:"Nuevo estilo", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Vehículo revisado.",
@@ -2484,6 +2484,7 @@ function refreshLanguage() {
   setText("#quality-label",t("quality"));setText("#volume-label",t("volume"));setText("#language-label",t("language"));
   setText("#paused-title",t("paused"));setText("#title-line",t("titleline"));setText("#context-hint",isMobile?t("mobile"):t("walk"));
   setText("#store-leave",t("leave"));setText("#pause-options",t("options"));setText("#to-title",t("home"));setText("#options h2",t("options"));
+  setText("#mobile-horn",t("hornLabel"));setText("#mobile-siren",t("sirenLabel"));
   ["low","medium","high","ultra"].forEach((key,i)=>$("#quality").options[i].textContent=t(key));
   updateHUD();
 }
@@ -2525,7 +2526,7 @@ addEventListener("keydown",e=>{
 });
 addEventListener("keyup",e=>keys.delete(e.code));
 addEventListener("pagehide",saveGameState);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveGameState();});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){saveGameState();stopAllVehicleSirens();}});
 renderer.domElement.addEventListener("click",()=>{if(started&&!paused&&!isMobile)renderer.domElement.requestPointerLock?.();});
 addEventListener("mousemove",e=>{if(document.pointerLockElement===renderer.domElement){if(inVehicle)vehicleCameraOffset-=e.movementX*0.002;else cameraYaw-=e.movementX*0.002;cameraPitch=THREE.MathUtils.clamp(cameraPitch-e.movementY*0.0015,-0.18,0.58);}});
 let lookPointer=null,lastTouchX=0,lastTouchY=0;
@@ -2843,7 +2844,12 @@ function updateContextHint() {
     setText("#context-hint",staff&&canInteractWithFacilityStaff(staff)?t("interact")+" • "+staff.name:t("facilityExit"));
     return;
   }
-  if(inVehicle){setText("#context-hint",t("exit")+" • WASD");return;}
+  if(inVehicle){
+    setText("#context-hint",activeVehicle?.emergency
+      ?t("exit")+" • WASD • G "+t("sirenLabel")+" • H "+t("hornLabel")
+      :t("exit")+" • WASD • H "+t("hornLabel"));
+    return;
+  }
   if(nearestVehicle(5.5)){setText("#context-hint",t("enter"));return;}
   const facility=nearestFacility();
   if(facility){setText("#context-hint",t("facilityEnter")+" • "+facilityDisplayName(facility));return;}
