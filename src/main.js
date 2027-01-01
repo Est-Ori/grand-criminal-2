@@ -194,27 +194,56 @@ function addStreetFurniture(x, z) {
 }
 const BUILDING_WINDOW_GEOMETRY = new THREE.BoxGeometry(1.15, 1.65, 0.06);
 const BUILDING_WINDOW_MATERIALS = [0x294958, 0x1c3541, 0x536b73].map(c => mat(c, 0.22, 0.35));
+function makeFacadeTexture(){
+  const canvas=document.createElement("canvas");canvas.width=256;canvas.height=512;
+  const ctx=canvas.getContext("2d");ctx.fillStyle="#9b9e99";ctx.fillRect(0,0,256,512);
+  for(let i=0;i<18000;i++){
+    const n=Math.floor(range(80,170));ctx.fillStyle="rgba("+n+","+n+","+n+","+range(.025,.12)+")";
+    ctx.fillRect(rand()*256,rand()*512,range(1,3),range(1,4));
+  }
+  for(let y=0;y<512;y+=64){ctx.fillStyle="rgba(30,38,40,.09)";ctx.fillRect(0,y,256,2);}
+  for(let x=0;x<256;x+=64){ctx.fillStyle="rgba(255,255,255,.06)";ctx.fillRect(x,0,2,512);}
+  for(let i=0;i<24;i++){const x=rand()*256,y=rand()*512;ctx.strokeStyle="rgba(45,53,53,.09)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+range(-2,2),y+range(5,34));ctx.stroke();}
+  const texture=new THREE.CanvasTexture(canvas);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.colorSpace=THREE.SRGBColorSpace;return texture;
+}
+const BUILDING_FACADE_TEXTURE=makeFacadeTexture();
 function makeFallbackBuilding(x, z, w, d, h, palette) {
   const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
   const colors = [0x727d80, 0x9a9b93, 0x5a686d, 0xa8a59a, 0x596873, 0x867c72];
-  const shell = mat(colors[palette % colors.length], 0.78, 0.12);
-  box(g, w, h, d, shell, 0, h / 2, 0);
+  const shell = mat(colors[palette % colors.length], 0.9, 0.04,{map:BUILDING_FACADE_TEXTURE,bumpMap:BUILDING_FACADE_TEXTURE,bumpScale:0.018});
+  const facade = box(g, w, h, d, shell, 0, h / 2, 0);
+  facade.material.map.repeat.set(Math.max(2,w/8),Math.max(2,h/8));
+  facade.material.bumpMap.repeat.copy(facade.material.map.repeat);
   box(g, w + 0.8, 0.7, d + 0.8, M.concrete, 0, 0.4, 0);
-  const floors = Math.min(7, Math.max(2, Math.floor(h / 7)));
-  const cols = Math.min(6, Math.max(2, Math.floor(w / 5)));
+  const floors = Math.min(8, Math.max(2, Math.floor(h / 6.2)));
+  const cols = Math.min(7, Math.max(2, Math.floor(w / 4.5)));
+  const sideCols = Math.min(6, Math.max(2, Math.floor(d / 4.5)));
   const windowMaterial = BUILDING_WINDOW_MATERIALS[palette % BUILDING_WINDOW_MATERIALS.length];
-  const windowMesh = new THREE.InstancedMesh(BUILDING_WINDOW_GEOMETRY, windowMaterial, floors * cols * 2);
+  const windowMesh = new THREE.InstancedMesh(BUILDING_WINDOW_GEOMETRY, windowMaterial, floors * (cols + sideCols) * 2);
   const dummy = new THREE.Object3D(); let instance = 0;
   for (let f = 0; f < floors; f++) {
     const y = 3 + f * (h - 5) / floors;
     for (let c = 0; c < cols; c++) {
       const px = -w / 2 + 2 + c * (w - 4) / Math.max(1, cols - 1);
-      dummy.position.set(px, y, -d / 2 - 0.04); dummy.updateMatrix(); windowMesh.setMatrixAt(instance++, dummy.matrix);
-      dummy.position.set(px, y, d / 2 + 0.04); dummy.updateMatrix(); windowMesh.setMatrixAt(instance++, dummy.matrix);
+      dummy.rotation.set(0,0,0);
+      dummy.position.set(px,y,-d/2-0.045);dummy.updateMatrix();windowMesh.setMatrixAt(instance++,dummy.matrix);
+      dummy.position.set(px,y,d/2+0.045);dummy.updateMatrix();windowMesh.setMatrixAt(instance++,dummy.matrix);
+    }
+    for(let c=0;c<sideCols;c++){
+      const pz=-d/2+2+c*(d-4)/Math.max(1,sideCols-1);
+      dummy.rotation.set(0,Math.PI/2,0);
+      dummy.position.set(-w/2-0.045,y,pz);dummy.updateMatrix();windowMesh.setMatrixAt(instance++,dummy.matrix);
+      dummy.rotation.set(0,-Math.PI/2,0);
+      dummy.position.set(w/2+0.045,y,pz);dummy.updateMatrix();windowMesh.setMatrixAt(instance++,dummy.matrix);
     }
     box(g, w + 0.15, 0.16, d + 0.15, M.concrete, 0, y - 1.85, 0);
   }
   windowMesh.instanceMatrix.needsUpdate = true; windowMesh.castShadow = false; windowMesh.receiveShadow = true; g.add(windowMesh);
+  const storefrontGlass=mat(0x233e49,0.22,0.36);
+  box(g,w*0.76,2.35,0.07,storefrontGlass,0,1.75,-d/2-0.06);
+  box(g,w*0.76,2.35,0.07,storefrontGlass,0,1.75,d/2+0.06);
+  box(g,w*0.76,0.18,0.16,M.metal,0,3.05,-d/2-0.08);
+  box(g,w*0.76,0.18,0.16,M.metal,0,3.05,d/2+0.08);
   if (rand() > 0.35) {
     box(g, w * 0.26, 1.2, d * 0.28, M.metal, w * 0.18, h + 0.6, 0);
     cylinder(g, 0.45, 0.55, 1.5, M.concrete, -w * 0.2, h + 0.75, 0, 8);
@@ -559,8 +588,10 @@ function applyBuildingModel(anchor, gltf) {
 function applyVehicleModel(vehicle, gltf) {
   const clone = gltf.scene.clone(true); prepModel(clone);
   const target = vehicle.kind === "bike"
-    ? new THREE.Vector3(0.7, 1.1, 2.05)
-    : new THREE.Vector3(2.05, 1.65, 4.8);
+    ? new THREE.Vector3(0.7, 1.09, 2.05)
+    : vehicle.variant === "pickup"
+      ? new THREE.Vector3(1.9, 1.82, 5.3)
+      : new THREE.Vector3(2.1, 1.45, 4.91);
   fitModelToDimensions(clone, target);
   vehicle.root.add(clone); vehicle.model=clone; vehicle.fallback.visible=false;
   clone.traverse(o=>{
