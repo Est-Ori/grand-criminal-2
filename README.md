@@ -37,8 +37,8 @@ Nos veículos, W/S aceleram e dão ré; A/D esterçam. A câmera pode ser altern
 - Cidade em malha urbana com zonas comerciais, residenciais, industriais e prédios públicos.
 - Ciclo de dia e noite, iluminação dinâmica, céu HDR e materiais PBR.
 - Carros, táxis, SUVs, hatches, picapes, vans, motocicletas, ônibus e veículos de serviço.
-- Trânsito com faixas, semáforos, frenagem e colisões.
-- Pedestres e personagens da história com modelos rigados e ciclos de animação.
+- Trânsito com faixas, semáforos, frenagem, colisões e consulta de linhas nos pontos de ônibus.
+- Pedestres e personagens da história com modelos rigados, ciclos de animação e rotas de caminhada nas calçadas.
 - Mercado, oficina, ateliê e posto com interiores e serviços.
 - Hospital, prefeitura, quartel e delegacia com interiores acessíveis e funcionários.
 - Campanha principal com quatro capítulos, duas atividades opcionais repetíveis, marcadores de objetivo, recompensas e salvamento automático.
