@@ -1728,9 +1728,27 @@ function buyStoreItem(id,shop) {
   }
   updateMoney();saveGameState();renderShop(shop);
 }
+function interactWithStoryActor(actor){
+  if(!actor)return;
+  if(missionIndex>=4&&actor.id==="lia"){
+    energy=100;updateMoney();toast("Atendimento no hospital concluído. Vigor restaurado.");
+  }else if(missionIndex>=4&&actor.id==="davi"){
+    toast("Davi: confira os horários nos pontos de transporte da cidade.");
+  }else if(missionIndex>=4&&actor.id==="bruno"){
+    toast(settings.language==="en"?"Bruno: municipal notices and public services are available here.":settings.language==="es"?"Bruno: aquí encontrarás avisos municipales y servicios públicos.":"Bruno: os avisos municipais e serviços públicos estão disponíveis neste prédio.");
+  }else if(missionIndex>=4&&actor.id==="paulo"){
+    toast(settings.language==="en"?"Paulo: the fire station supports community safety services.":settings.language==="es"?"Paulo: el parque de bomberos apoya los servicios de seguridad comunitaria.":"Paulo: o quartel mantém serviços de segurança e apoio à comunidade.");
+  }else if(missionIndex>=4&&actor.id==="ines"){
+    toast(settings.language==="en"?"Ines: the front desk can help with lost property.":settings.language==="es"?"Ines: recepción puede ayudar con objetos perdidos.":"Ines: o balcão de atendimento pode orientar sobre objetos perdidos.");
+  }else progressMission(actor);
+}
 function interact() {
   if(insideStore){leaveShop();return;}
-  if(insideFacility){leaveFacility();return;}
+  if(insideFacility){
+    const staff=nearestStoryActor(5);
+    if(staff){interactWithStoryActor(staff);return;}
+    leaveFacility();return;
+  }
   if(inVehicle&&activeVehicle){
     const fuelStation=shopGroups.find(shop=>shop.type==="fuel");
     if(fuelStation){
@@ -1773,20 +1791,7 @@ function interact() {
     ||(missionIndex===3&&[1,2].includes(missionStage));
   if(markerStage&&markerDistance<7){progressMission("marker");return;}
   const actor=nearestStoryActor(5);
-  if(actor){
-    if(missionIndex>=4&&actor.id==="lia"){
-      energy=100;updateMoney();toast("Atendimento no hospital concluído. Vigor restaurado.");
-    }else if(missionIndex>=4&&actor.id==="davi"){
-      toast("Davi: confira os horários nos pontos de transporte da cidade.");
-    }else if(missionIndex>=4&&actor.id==="bruno"){
-      toast(settings.language==="en"?"Bruno: municipal notices and public services are available here.":settings.language==="es"?"Bruno: aquí encontrarás avisos municipales y servicios públicos.":"Bruno: os avisos municipais e serviços públicos estão disponíveis neste prédio.");
-    }else if(missionIndex>=4&&actor.id==="paulo"){
-      toast(settings.language==="en"?"Paulo: the fire station supports community safety services.":settings.language==="es"?"Paulo: el parque de bomberos apoya los servicios de seguridad comunitaria.":"Paulo: o quartel mantém serviços de segurança e apoio à comunidade.");
-    }else if(missionIndex>=4&&actor.id==="ines"){
-      toast(settings.language==="en"?"Ines: the front desk can help with lost property.":settings.language==="es"?"Ines: recepción puede ayudar con objetos perdidos.":"Ines: o balcão de atendimento pode orientar sobre objetos perdidos.");
-    }else progressMission(actor);
-    return;
-  }
+  if(actor){interactWithStoryActor(actor);return;}
   if(shop){enterShop(shop);return;}
   if(target&&markerDistance<7){progressMission("marker");return;}
   toast(t("interact"));
@@ -2189,7 +2194,11 @@ function updateMarker(now) {
 }
 function updateContextHint() {
   if(insideStore){setText("#context-hint",t("leave"));return;}
-  if(insideFacility){setText("#context-hint",t("facilityExit"));return;}
+  if(insideFacility){
+    const staff=nearestStoryActor(5);
+    setText("#context-hint",staff?t("interact")+" • "+staff.name:t("facilityExit"));
+    return;
+  }
   if(inVehicle){setText("#context-hint",t("exit")+" • WASD");return;}
   if(nearestVehicle(5.5)){setText("#context-hint",t("enter"));return;}
   const facility=nearestFacility();
