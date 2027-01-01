@@ -776,6 +776,14 @@ function attachCharacter(parent, gltf, scale = 1) {
   if(initial){initial.play();actor.current=initial===actions.walk?"walk":"idle";}
   return actor;
 }
+function faceDirectionSmooth(group,targetYaw,dt,response=8){
+  const delta=THREE.MathUtils.euclideanModulo(targetYaw-group.rotation.y+Math.PI,Math.PI*2)-Math.PI;
+  group.rotation.y+=delta*(1-Math.exp(-response*dt));
+}
+function setActorWalkRate(actor,worldSpeed){
+  const walk=actor?.actions?.walk;
+  if(walk)walk.timeScale=THREE.MathUtils.clamp(worldSpeed/1.3,0.72,1.85);
+}
 function playActor(actor, key) {
   if(!actor || !actor.actions) return;
   const action = actor.actions[key] || actor.actions.idle || actor.actions.walk;
@@ -1585,7 +1593,7 @@ function updatePedestrians(dt,now) {
     if(p.stopTimer>0){p.stopTimer-=dt;playActor(p,"idle");continue;}
     const nx=p.group.position.x+dx/d*p.speed*dt,nz=p.group.position.z+dz/d*p.speed*dt;
     if(canPlayerMove(nx,nz,p.group)){p.group.position.x=nx;p.group.position.z=nz;}
-    p.group.rotation.y=Math.atan2(dx,dz);playActor(p,"walk");
+    faceDirectionSmooth(p.group,Math.atan2(dx,dz),dt,7.5);playActor(p,"walk");setActorWalkRate(p,p.speed);
     if(!p.actions||!Object.keys(p.actions).length){
       p.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(now*5+p.phase+i*Math.PI)*0.28);
       p.arms.forEach((arm,i)=>arm.rotation.x=-Math.sin(now*5+p.phase+i*Math.PI)*0.18);
@@ -1609,9 +1617,12 @@ function updatePlayer(dt) {
   const nx=player.position.x+dir.x*playerSpeed*dt,nz=player.position.z+dir.z*playerSpeed*dt;
   if(canPlayerMove(nx,player.position.z))player.position.x=nx;
   if(canPlayerMove(player.position.x,nz))player.position.z=nz;
-  if(dir.lengthSq()>0.01)player.rotation.y=Math.atan2(dir.x,dir.z);
+  if(dir.lengthSq()>0.01)faceDirectionSmooth(player,Math.atan2(dir.x,dir.z),dt,10);
   const moving=dir.lengthSq()>0.01&&playerSpeed>0.4;
-  if(playerActor.actions&&Object.keys(playerActor.actions).length)playActor(playerActor,moving?"walk":"idle");
+  if(playerActor.actions&&Object.keys(playerActor.actions).length){
+    playActor(playerActor,moving?"walk":"idle");
+    if(moving)setActorWalkRate(playerActor,playerSpeed);
+  }
   else {
     pLegs.forEach((leg,i)=>leg.rotation.x=moving?Math.sin(performance.now()*0.009+i*Math.PI)*0.58:THREE.MathUtils.damp(leg.rotation.x,0,9,dt));
     pArms.forEach((arm,i)=>arm.rotation.x=moving?-Math.sin(performance.now()*0.009+i*Math.PI)*0.32:THREE.MathUtils.damp(arm.rotation.x,0,9,dt));
