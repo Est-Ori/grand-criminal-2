@@ -3496,6 +3496,16 @@ function updateMinimap(dt=0,force=false){
     const code=facility.id==="hospital"?"H":facility.id==="cityHall"?"C":facility.id==="fireStation"?"F":"P";
     ctx.fillStyle="#102026";ctx.font="900 7px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(code,x,y+0.5);
   }
+  const objective=missionTarget();
+  if(objective){
+    const startX=px(player.position.x),startY=py(player.position.z);
+    const endX=px(objective.x),endY=py(objective.z);
+    ctx.beginPath();ctx.moveTo(startX,startY);ctx.lineTo(endX,endY);
+    ctx.strokeStyle="rgba(244,196,105,.88)";ctx.lineWidth=2.2;
+    ctx.setLineDash([3.5,2.6]);ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.arc(endX,endY,3.6,0,Math.PI*2);
+    ctx.fillStyle="#f4c469";ctx.fill();
+  }
   const cityBus=vehicles.find(vehicle=>vehicle.kind==="bus"&&vehicle.routePoints);
   if(cityBus){
     ctx.beginPath();
