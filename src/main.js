@@ -68,7 +68,7 @@ const t = key => (I18N[settings.language] || I18N["pt-BR"])[key] || I18N["pt-BR"
 app.innerHTML = [
   '<main id="title-screen" class="screen title-screen"><div class="title-backdrop"></div><div class="title-grain"></div><div class="title-content"><div class="studio">EST-ORI STUDIOS <span>APRESENTA</span></div><h1>GRAND<br><em>CRIMINAL 2</em></h1><div class="title-rule"></div><p id="title-line"></p><div id="asset-status" class="asset-loading" aria-live="polite">CARREGANDO MODELOS 3D...</div><button id="start" class="primary" disabled></button><button id="options-open" class="secondary"></button><div class="platform-note">PC <i>•</i> MOBILE <i>•</i> BUILD 0.3</div></div><div class="title-footer">ALAMEDA CITY — OPEN WORLD PROJECT</div></main>',
   '<section id="options" class="overlay hidden"><div class="panel"><button id="options-close" class="close">×</button><div class="eyebrow">CONFIGURAÇÕES</div><h2>Opções</h2><label><span id="quality-label"></span><select id="quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option><option value="ultra">Máxima</option></select></label><label><span id="volume-label"></span><input id="volume" type="range" min="0" max="1" step=".05"></label><label><span id="language-label"></span><select id="language"><option value="pt-BR">Português</option><option value="en">English</option><option value="es">Español</option></select></label><p class="subtle">A qualidade máxima exige um computador mais potente. No celular, prefira média ou baixa.</p></div></section>',
-  '<section id="hud" class="hidden"><div class="hud-brand">GRAND CRIMINAL <b>II</b><small id="district"></small></div><div id="mission-card"><small id="mission-label"></small><strong id="mission-text"></strong><div id="mission-progress"></div></div><div id="money"></div><div id="energy"><span>VIGOR</span><i><b id="energy-fill"></b></i></div><div id="vehicle-gauge" class="hidden"><div><strong id="speed-value">000</strong><small>KM/H</small></div><b id="gear-value">N</b><span>VELOCIDADE</span><i class="fuel-meter"><b id="fuel-fill"></b></i></div><div id="context-hint"></div><button id="pause">Ⅱ</button></section>',
+  '<section id="hud" class="hidden"><div class="hud-brand">GRAND CRIMINAL <b>II</b><small id="district"></small></div><div id="mission-card"><small id="mission-label"></small><strong id="mission-text"></strong><div id="mission-progress"></div></div><div id="money"></div><div id="energy"><span>VIGOR</span><i><b id="energy-fill"></b></i></div><canvas id="minimap" width="192" height="192" aria-label="Mapa da cidade"></canvas><div id="vehicle-gauge" class="hidden"><div><strong id="speed-value">000</strong><small>KM/H</small></div><b id="gear-value">N</b><span>VELOCIDADE</span><i class="fuel-meter"><b id="fuel-fill"></b></i></div><div id="context-hint"></div><button id="pause">Ⅱ</button></section>',
   '<section id="store-panel" class="overlay hidden"><div class="panel store-panel"><button id="store-close" class="close">×</button><div class="eyebrow" id="store-eyebrow">COMÉRCIO LOCAL</div><h2 id="store-title"></h2><p id="store-description"></p><div id="store-items"></div><div class="store-footer"><span id="store-balance"></span><button id="store-leave" class="secondary"></button></div></div></section>',
   '<section id="pause-screen" class="screen hidden"><div class="panel pause-panel"><div class="eyebrow">GRAND CRIMINAL II</div><h2 id="paused-title"></h2><button id="resume" class="primary"></button><button id="pause-options" class="secondary">OPÇÕES</button><button id="to-title" class="secondary">TELA INICIAL</button></div></section>',
   '<section id="mobile-controls" class="hidden"><div class="move-pad"><button data-key="KeyW" class="up">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div><div class="action-pad"><button id="mobile-sprint" data-key="ShiftLeft">RUN</button><button id="mobile-camera">CAM</button><button id="mobile-interact">E</button><button id="mobile-brake">■</button></div></section>',
@@ -969,7 +969,7 @@ function applyVehicleModel(vehicle, gltf) {
   const target = vehicle.kind === "bike"
     ? new THREE.Vector3(0.7,1.09,2.05)
     : vehicle.kind === "bus"
-      ? new THREE.Vector3(2.89,3.1,12.4)
+      ? new THREE.Vector3(2.49,3.05,11.0)
       : vehicle.variant === "fireTruck"
         ? new THREE.Vector3(3.21,3.68,10.53)
         : vehicle.variant === "ambulance"
@@ -2026,6 +2026,91 @@ function updateContextHint() {
   setText("#context-hint",isMobile?t("mobile"):t("walk"));
 }
 
+const minimapCanvas=$("#minimap");
+const minimapContext=minimapCanvas?.getContext("2d");
+let minimapTimer=0;
+function updateMinimap(dt=0,force=false){
+  if(!minimapContext||!started)return;
+  minimapTimer+=dt;
+  if(!force&&minimapTimer<0.12)return;
+  minimapTimer=0;
+  const ctx=minimapContext,w=minimapCanvas.width,h=minimapCanvas.height,cx=w/2,cy=h/2;
+  const focus=inVehicle&&activeVehicle?activeVehicle.root.position:player.position;
+  const worldRadius=158,scale=(w*0.44)/worldRadius;
+  const px=x=>cx+(x-focus.x)*scale;
+  const py=z=>cy+(z-focus.z)*scale;
+  ctx.clearRect(0,0,w,h);
+  ctx.save();
+  ctx.beginPath();ctx.arc(cx,cy,w*0.455,0,Math.PI*2);ctx.clip();
+  ctx.fillStyle="rgba(7,15,19,.92)";ctx.fillRect(0,0,w,h);
+  // City blocks and park footprint.
+  ctx.fillStyle="rgba(107,123,116,.18)";
+  for(let x=-600;x<=600;x+=GRID){
+    for(let z=-600;z<=600;z+=GRID){
+      const sx=px(x+GRID/2),sy=py(z+GRID/2),b=GRID*scale;
+      if(sx+b/2<0||sx-b/2>w||sy+b/2<0||sy-b/2>h)continue;
+      ctx.fillRect(sx-b/2+ROAD*scale/2,sy-b/2+ROAD*scale/2,b-ROAD*scale,b-ROAD*scale);
+    }
+  }
+  ctx.fillStyle="rgba(81,117,91,.66)";
+  ctx.fillRect(px(-31),py(-31),62*scale,62*scale);
+  ctx.strokeStyle="rgba(209,220,211,.14)";ctx.lineWidth=1;
+  for(let n=-700;n<=700;n+=GRID){
+    ctx.beginPath();ctx.moveTo(px(n),0);ctx.lineTo(px(n),h);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,py(n));ctx.lineTo(w,py(n));ctx.stroke();
+  }
+  // Roads are drawn over the block shapes for a clean readable street plan.
+  ctx.fillStyle="rgba(53,65,68,.95)";
+  for(let n=-700;n<=700;n+=GRID){
+    ctx.fillRect(px(n)-ROAD*scale/2,0,ROAD*scale,h);
+    ctx.fillRect(0,py(n)-ROAD*scale/2,w,ROAD*scale);
+  }
+  ctx.strokeStyle="rgba(219,222,205,.24)";ctx.lineWidth=1;ctx.setLineDash([4,5]);
+  for(let n=-700;n<=700;n+=GRID){
+    ctx.beginPath();ctx.moveTo(px(n),0);ctx.lineTo(px(n),h);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,py(n));ctx.lineTo(w,py(n));ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  // Stores and service locations.
+  for(const shop of shopGroups){
+    const x=px(shop.x),y=py(shop.z);
+    if(x<0||x>w||y<0||y>h)continue;
+    ctx.fillStyle=shop.type==="garage"?"#d7a66b":shop.type==="fuel"?"#a8c5c7":shop.type==="market"?"#9fc6a8":"#c4a5c8";
+    ctx.fillRect(x-3,y-3,6,6);
+  }
+  // Nearby vehicles and pedestrians.
+  for(const vehicle of vehicles){
+    const x=px(vehicle.root.position.x),y=py(vehicle.root.position.z);
+    if(x<2||x>w-2||y<2||y>h-2)continue;
+    ctx.fillStyle=vehicle===activeVehicle?"#f1d28d":"rgba(212,224,223,.64)";
+    ctx.fillRect(x-1.8,y-1.8,3.6,3.6);
+  }
+  for(const person of storyActors){
+    const x=px(person.group.position.x),y=py(person.group.position.z);
+    if(x<2||x>w-2||y<2||y>h-2)continue;
+    ctx.fillStyle="#d9bb83";ctx.beginPath();ctx.arc(x,y,2.6,0,Math.PI*2);ctx.fill();
+  }
+  // Current mission target.
+  const target=missionTarget();
+  if(target){
+    const x=px(target.x),y=py(target.z);
+    ctx.beginPath();ctx.arc(x,y,6+Math.sin(performance.now()*0.006)*1.2,0,Math.PI*2);
+    ctx.strokeStyle="#f0c36f";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="#f0c36f";ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();
+  }
+  // Player heading marker points in the actual movement direction.
+  const yaw=inVehicle&&activeVehicle?activeVehicle.root.rotation.y:player.rotation.y;
+  const fx=Math.sin(yaw),fz=Math.cos(yaw),sx=Math.cos(yaw),sz=-Math.sin(yaw);
+  ctx.beginPath();
+  ctx.moveTo(cx+fx*10,cy+fz*10);
+  ctx.lineTo(cx-fx*6+sx*5,cy-fz*6+sz*5);
+  ctx.lineTo(cx-fx*6-sx*5,cy-fz*6-sz*5);
+  ctx.closePath();ctx.fillStyle="#f3f5ee";ctx.fill();
+  ctx.restore();
+  ctx.beginPath();ctx.arc(cx,cy,w*0.455,0,Math.PI*2);
+  ctx.strokeStyle="rgba(230,237,229,.55)";ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle="#e9efeb";ctx.font="800 10px Arial";ctx.textAlign="center";ctx.fillText("N",cx,13);
+}
 function updateWorldLabels() {
   const show=(label,position)=>{
     const p=position.clone();p.y+=2.2;p.project(camera);
@@ -2057,6 +2142,7 @@ function animate() {
   updateTrafficSignals(now);
   if(started&&!paused){
     updatePlayer(dt);updateVehicles(dt);updatePedestrians(dt,now);updateMarker(now);updateContextHint();
+    updateMinimap(dt);
     if(toastTime>0){toastTime-=dt;if(toastTime<=0)$("#toast").classList.add("hidden");}
     saveTimer+=dt;
     if(saveTimer>=8){saveGameState();saveTimer=0;}
