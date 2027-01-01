@@ -48,9 +48,9 @@ Os modelos são carregados como GLB e as superfícies PBR como KTX2 pelo navegad
 
 ## Navegação e campanha
 
-- Minimap circular centrado no jogador, com ruas, praça, lojas, edifícios públicos, veículos próximos e objetivo ativo.
+- Minimap circular centrado no jogador, com ruas, praça, lojas, edifícios públicos, veículos próximos, funcionários visíveis e objetivo ativo.
 - Quatro capítulos de campanha com personagens, objetivos por marcador, recompensas e progresso salvo no navegador.
-- Salvamento automático periódico, ao avançar objetivos, ao fechar a página e ao sair para segundo plano.
+- Salvamento automático periódico, ao avançar objetivos, ao fechar a página e ao sair para segundo plano. Ao reabrir, dinheiro, energia, progresso, posição e o último veículo estacionado são restaurados.
 
 ## Materiais PBR
 
@@ -89,4 +89,4 @@ Os arquivos são CC0 1.0 e carregados por URL direta; as páginas descrevem efei
 - As árvores importadas usam o atributo de vento dos modelos e balançam suavemente; as colisões de pedestres, prédios e veículos usam círculos e caixas orientadas (OBB/SAT), não corpos rígidos com deformação.
 - O trânsito segue rotas em faixas, respeita fases de semáforos e reduz a velocidade diante de obstáculos. O ônibus urbano possui fileiras de assentos e passageiros sentados; ainda não existe navegação urbana complexa com mudança de faixa e rotas dinâmicas.
 - O áudio de motor, passos e ambiente é sintetizado via Web Audio, não gravações de estúdio.
-- O mercado, a oficina, o ateliê, o posto e quatro interiores públicos são acessíveis; compras, revisão, abastecimento, recuperação de vigor e quatro capítulos de campanha estão implementados.
+- O mercado, a oficina, o ateliê, o posto e os interiores do hospital, prefeitura, quartel e delegacia são acessíveis. Há compras, revisão, abastecimento, recuperação de vigor, funcionários interativos e quatro capítulos de campanha.
