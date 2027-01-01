@@ -26,7 +26,7 @@ let lastUsedVehicleIndex=Number.isInteger(savedGame?.vehicle?.index)?savedGame.v
 const I18N = {
   "pt-BR": {
     start:"INICIAR JOGO", resumeSave:"CONTINUAR", newCampaign:"NOVA CAMPANHA", confirmNewCampaign:"Iniciar uma nova campanha? O progresso salvo será substituído.", options:"OPÇÕES", home:"TELA INICIAL", low:"Baixa", medium:"Média", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Qualidade gráfica", volume:"Volume geral", language:"Idioma",
-    objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", interact:"E • INTERAGIR", enter:"E • ENTRAR NO VEÍCULO", exit:"E • SAIR DO VEÍCULO",
+    objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", weatherClear:"TEMPO LIMPO", weatherRain:"CHUVA", interact:"E • INTERAGIR", enter:"E • ENTRAR NO VEÍCULO", exit:"E • SAIR DO VEÍCULO",
     walk:"WASD • MOUSE PARA OLHAR • E INTERAGIR", mobile:"Use os controles • arraste o lado direito para olhar",
     market:"MERCADO 24H", garage:"OFICINA CENTRAL", clothing:"ATELIÊ URBANO", fuelStation:"POSTO ALAMEDA", fuel:"Combustível", leave:"SAIR DA LOJA", facilityExit:"E • SAIR DO PRÉDIO", facilityEnter:"E • ENTRAR NO PRÉDIO", facilityWelcome:"Você entrou em", facilityGoodbye:"Você saiu de", hospitalName:"Hospital Alameda", cityHallName:"Prefeitura de Alameda", fireStationName:"Quartel de Bombeiros", policeStationName:"Delegacia Central", buy:"COMPRAR", close:"FECHAR",
     snack:"Lanche", repair:"Revisão do veículo", outfit:"Novo visual", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Veículo revisado.",
@@ -42,7 +42,7 @@ const I18N = {
   },
   en: {
     start:"START GAME", resumeSave:"CONTINUE", newCampaign:"NEW GAME", confirmNewCampaign:"Start a new campaign? The current saved progress will be replaced.", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
-    objective:"OBJECTIVE", money:"BALANCE", district:"ALAMEDA DOWNTOWN", interact:"E • INTERACT", enter:"E • ENTER VEHICLE", exit:"E • EXIT VEHICLE",
+    objective:"OBJECTIVE", money:"BALANCE", district:"ALAMEDA DOWNTOWN", weatherClear:"CLEAR", weatherRain:"RAIN", interact:"E • INTERACT", enter:"E • ENTER VEHICLE", exit:"E • EXIT VEHICLE",
     walk:"WASD • MOUSE LOOK • E INTERACT", mobile:"Use the controls • drag the right side to look",
     market:"24H MARKET", garage:"CENTRAL GARAGE", clothing:"URBAN ATELIER", fuelStation:"ALAMEDA FUEL", fuel:"Fuel", leave:"LEAVE STORE", facilityExit:"E • LEAVE BUILDING", facilityEnter:"E • ENTER BUILDING", facilityWelcome:"You entered", facilityGoodbye:"You left", hospitalName:"Alameda Hospital", cityHallName:"Alameda City Hall", fireStationName:"Fire Station", policeStationName:"Central Police Station", buy:"BUY", close:"CLOSE",
     snack:"Snack", repair:"Vehicle service", outfit:"New outfit", noMoney:"Not enough money.", bought:"Purchase complete.", repaired:"Vehicle serviced.",
@@ -58,7 +58,7 @@ const I18N = {
   },
   es: {
     start:"INICIAR JUEGO", resumeSave:"CONTINUAR", newCampaign:"NUEVA CAMPAÑA", confirmNewCampaign:"¿Iniciar una nueva campaña? Se reemplazará el progreso guardado.", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
-    objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", interact:"E • INTERACTUAR", enter:"E • ENTRAR AL VEHÍCULO", exit:"E • SALIR DEL VEHÍCULO",
+    objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", weatherClear:"DESPEJADO", weatherRain:"LLUVIA", interact:"E • INTERACTUAR", enter:"E • ENTRAR AL VEHÍCULO", exit:"E • SALIR DEL VEHÍCULO",
     walk:"WASD • RATÓN PARA MIRAR • E INTERACTUAR", mobile:"Usa los controles • arrastra el lado derecho para mirar",
     market:"MERCADO 24H", garage:"TALLER CENTRAL", clothing:"ATELIER URBANO", fuelStation:"GASOLINERA ALAMEDA", fuel:"Combustible", leave:"SALIR DE LA TIENDA", facilityExit:"E • SALIR DEL EDIFICIO", facilityEnter:"E • ENTRAR AL EDIFICIO", facilityWelcome:"Has entrado en", facilityGoodbye:"Has salido de", hospitalName:"Hospital Alameda", cityHallName:"Ayuntamiento de Alameda", fireStationName:"Parque de Bomberos", policeStationName:"Comisaría Central", buy:"COMPRAR", close:"CERRAR",
     snack:"Merienda", repair:"Revisión del vehículo", outfit:"Nuevo estilo", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Vehículo revisado.",
@@ -78,7 +78,7 @@ const t = key => (I18N[settings.language] || I18N["pt-BR"])[key] || I18N["pt-BR"
 app.innerHTML = [
   '<main id="title-screen" class="screen title-screen"><div class="title-backdrop"></div><div class="title-grain"></div><div class="title-content"><div class="studio">EST-ORI STUDIOS <span>APRESENTA</span></div><h1>GRAND<br><em>CRIMINAL 2</em></h1><div class="title-rule"></div><p id="title-line"></p><div id="asset-status" class="asset-loading" aria-live="polite">CARREGANDO MODELOS 3D...</div><button id="start" class="primary" disabled></button><button id="new-game" class="secondary hidden"></button><button id="options-open" class="secondary"></button><div class="platform-note">PC <i>•</i> MOBILE <i>•</i> OPEN WORLD</div></div><div class="title-footer">ALAMEDA CITY — OPEN WORLD PROJECT</div></main>',
   '<section id="options" class="overlay hidden"><div class="panel"><button id="options-close" class="close">×</button><div class="eyebrow">CONFIGURAÇÕES</div><h2>Opções</h2><label><span id="quality-label"></span><select id="quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option><option value="ultra">Máxima</option></select></label><label><span id="volume-label"></span><input id="volume" type="range" min="0" max="1" step=".05"></label><label><span id="language-label"></span><select id="language"><option value="pt-BR">Português</option><option value="en">English</option><option value="es">Español</option></select></label><p class="subtle">A qualidade máxima exige um computador mais potente. No celular, prefira média ou baixa.</p></div></section>',
-  '<section id="hud" class="hidden"><div class="hud-brand">GRAND CRIMINAL <b>II</b><small id="district"></small></div><div id="mission-card"><small id="mission-label"></small><strong id="mission-text"></strong><div id="mission-progress"></div></div><div id="money"></div><div id="energy"><span>VIGOR</span><i><b id="energy-fill"></b></i></div><canvas id="minimap" width="192" height="192" aria-label="Mapa da cidade"></canvas><div id="vehicle-gauge" class="hidden"><div><strong id="speed-value">000</strong><small>KM/H</small></div><b id="gear-value">N</b><span>VELOCIDADE</span><i class="condition-meter"><b id="condition-fill"></b></i><i class="fuel-meter"><b id="fuel-fill"></b></i></div><div id="context-hint"></div><button id="pause">Ⅱ</button></section>',
+  '<section id="hud" class="hidden"><div class="hud-brand">GRAND CRIMINAL <b>II</b><small id="district"></small><small id="game-clock"></small></div><div id="mission-card"><small id="mission-label"></small><strong id="mission-text"></strong><div id="mission-progress"></div></div><div id="money"></div><div id="energy"><span>VIGOR</span><i><b id="energy-fill"></b></i></div><canvas id="minimap" width="192" height="192" aria-label="Mapa da cidade"></canvas><div id="vehicle-gauge" class="hidden"><div><strong id="speed-value">000</strong><small>KM/H</small></div><b id="gear-value">N</b><span>VELOCIDADE</span><i class="condition-meter"><b id="condition-fill"></b></i><i class="fuel-meter"><b id="fuel-fill"></b></i></div><div id="context-hint"></div><button id="pause">Ⅱ</button></section>',
   '<section id="store-panel" class="overlay hidden"><div class="panel store-panel"><button id="store-close" class="close">×</button><div class="eyebrow" id="store-eyebrow">COMÉRCIO LOCAL</div><h2 id="store-title"></h2><p id="store-description"></p><div id="store-items"></div><div class="store-footer"><span id="store-balance"></span><button id="store-leave" class="secondary"></button></div></div></section>',
   '<section id="pause-screen" class="screen hidden"><div class="panel pause-panel"><div class="eyebrow">GRAND CRIMINAL II</div><h2 id="paused-title"></h2><button id="resume" class="primary"></button><button id="pause-options" class="secondary">OPÇÕES</button><button id="to-title" class="secondary">TELA INICIAL</button></div></section>',
   '<section id="mobile-controls" class="hidden"><div class="move-pad"><button data-key="KeyW" class="up">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div><div class="action-pad"><button id="mobile-sprint" data-key="ShiftLeft">RUN</button><button id="mobile-camera">CAM</button><button id="mobile-interact">E</button><button id="mobile-brake">■</button></div></section>',
@@ -2574,6 +2574,14 @@ function updateWeather(dt,now,daylight){
   if(audio?.rainGain)audio.rainGain.gain.setTargetAtTime((started&&!paused?rainIntensity:0)*0.035,audio.ctx.currentTime,0.8);
 }
 
+let hudClockTimer=0;
+function updateGameClock(now){
+  const phase=((now*0.012+0.9+Math.PI/2)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  const totalMinutes=phase/(Math.PI*2)*1440;
+  const hours=Math.floor(totalMinutes/60)%24,minutes=Math.floor(totalMinutes%60);
+  const time=String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0");
+  setText("#game-clock",time+"  •  "+t(rainIntensity>0.2?"weatherRain":"weatherClear"));
+}
 const skyDay=new THREE.Color(0x9aaeb8),skyNight=new THREE.Color(0x101c2b);
 const fogColor=new THREE.Color();
 function animate() {
@@ -2582,6 +2590,8 @@ function animate() {
   treeWindTime.value=now;
   const daylight=0.5+0.5*Math.sin(now*0.012+0.9);
   updateWeather(dt,now,daylight);
+  hudClockTimer+=dt;
+  if(started&&hudClockTimer>=0.5){updateGameClock(now);hudClockTimer=0;}
   sun.intensity=(0.04+2.2*daylight)*(1-rainIntensity*0.28);
   hemi.intensity=(0.22+1.25*daylight)*(1-rainIntensity*0.16);
   const solarAngle=now*0.012+0.9;
