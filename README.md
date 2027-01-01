@@ -28,6 +28,7 @@ npm run preview -- --host 0.0.0.0
 | Correr | Shift | RUN |
 | Frear | Espaço | Botão ■ |
 | Trocar câmera | V | CAM |
+| Buzina (em veículo) | H | BUZINA |
 | Pausar | Esc | Botão Ⅱ |
 
 Nos veículos, W/S aceleram e dão ré; A/D esterçam. A câmera pode ser alternada entre primeira e terceira pessoa.
