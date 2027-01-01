@@ -2404,8 +2404,6 @@ function interact() {
     if(busPassenger.busDoorOpen>0.55&&busPassenger.busDwell>0.25){leaveBusPassengerAtStop(busPassenger,busPassenger.currentStopId);return;}
     toast(t("waitBus"));return;
   }
-  const boardingStop=nearestTransitStop(7.5);
-  if(boardingStop){boardCityBus(boardingStop);return;}
   if(insideStore){leaveShop();return;}
   if(insideFacility){
     const staff=nearestStoryActor(5);
@@ -2437,6 +2435,8 @@ function interact() {
     vehicle.doorTarget=1;vehicle.doorCloseTimer=0.85;startVehicleSound(vehicle);
     player.visible=false;player.position.copy(vehicle.root.position);toast("Veículo ocupado.");return;
   }
+  const boardingStop=nearestTransitStop(7.5);
+  if(boardingStop){boardCityBus(boardingStop);return;}
   const facility=nearestFacility();
   if(facility){enterFacility(facility);return;}
   const shop=nearestShop();
