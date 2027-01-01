@@ -384,7 +384,7 @@ function addStreetFurniture(x, z) {
   }
 }
 const BUILDING_WINDOW_GEOMETRY = new THREE.BoxGeometry(1.15, 1.65, 0.06);
-const BUILDING_WINDOW_MATERIALS = [0x294958, 0x1c3541, 0x536b73].map(c => mat(c, 0.22, 0.35));
+const BUILDING_WINDOW_MATERIALS = [mat(0x294958,0.22,0.35,{emissive:0xe0b97a,emissiveIntensity:0}),mat(0x1c3541,0.22,0.35,{emissive:0x829eaa,emissiveIntensity:0}),mat(0x536b73,0.22,0.35,{emissive:0x000000,emissiveIntensity:0})];
 function makeFacadeTexture(){
   const canvas=document.createElement("canvas");canvas.width=256;canvas.height=512;
   const ctx=canvas.getContext("2d");ctx.fillStyle="#9b9e99";ctx.fillRect(0,0,256,512);
@@ -2602,6 +2602,9 @@ function animate() {
     activeSkyName=skyName;scene.background=skyTextures[skyName];scene.environment=skyTextures[skyName];
   }
   M.lamp.emissiveIntensity=0.3+(1-daylight)*1.75;
+  BUILDING_WINDOW_MATERIALS.forEach((material,index)=>{
+    material.emissiveIntensity=index===2?0:(1-daylight)*(index===0?0.56:0.32);
+  });
   for(const light of dynamicStreetLights)light.intensity=(1-daylight)*0.95;
   updateTrafficSignals(now);
   if(started&&!paused){
