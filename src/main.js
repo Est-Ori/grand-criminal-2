@@ -1568,7 +1568,7 @@ $("#volume").oninput=e=>{settings.volume=Number(e.target.value);applyVolume();sa
 $("#language").onchange=e=>{settings.language=e.target.value;saveSettings();refreshLanguage();if(insideStore)renderShop(insideStore);};
 function setPaused(value) {
   paused=value;$("#pause-screen").classList.toggle("hidden",!paused);
-  if(paused){keys.clear();stopFootsteps();if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.bikeIdle,realSfx.busIdle])stopSample(sample);realSfx.currentEngine=null;}document.exitPointerLock?.();}
+  if(paused){keys.clear();stopFootsteps();if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.carStart,realSfx.bikeIdle,realSfx.bikeStart,realSfx.busIdle])stopSample(sample);realSfx.currentEngine=null;}document.exitPointerLock?.();}
 }
 
 const keys=new Set();
@@ -1855,7 +1855,7 @@ function animate() {
   if(started&&!paused){
     updatePlayer(dt);updateVehicles(dt);updatePedestrians(dt,now);updateMarker(now);updateContextHint();
     if(toastTime>0){toastTime-=dt;if(toastTime<=0)$("#toast").classList.add("hidden");}
-  } else if(started) updateVehicles(0);
+  }
   const focus=inVehicle&&activeVehicle?activeVehicle.root.position:player.position;
   const lookAt=new THREE.Vector3(focus.x,1.3,focus.z);
   const cameraHeading=inVehicle&&activeVehicle?activeVehicle.root.rotation.y+vehicleCameraOffset:cameraYaw;
