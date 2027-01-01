@@ -554,7 +554,7 @@ async function loadProductionAssets() {
   }
   if(loadedModels.shop){
     const shop=shopGroups.find(s=>s.type==="market");
-    const clone=loadedModels.shop.scene.clone(true);prepModel(clone);clone.position.set(shop.x,0,shop.z);scene.add(clone);
+    const clone=loadedModels.shop.scene.clone(true);prepModel(clone);fitModelToDimensions(clone,new THREE.Vector3(22,6,16));clone.position.add(new THREE.Vector3(shop.x,0,shop.z));scene.add(clone);
     shop.externalModel=clone;shop.root.visible=false;
   }
   for(let i=0;i<vehicles.length;i++){
