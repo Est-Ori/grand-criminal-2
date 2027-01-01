@@ -2337,13 +2337,14 @@ function interactWithStoryActor(actor){
   openDialogue(actor,storyDialogueFor(actor),complete);
 }
 function ensureVehicleHeadlights(vehicle){
-  if(!vehicle||vehicle.kind==="bike"||vehicle.headlights.length)return;
+  if(!vehicle||vehicle.headlights.length)return;
   const frontZ=Math.max(1.8,vehicle.halfL*0.9);
-  const headY=vehicle.kind==="bus"?2.05:vehicle.variant==="fireTruck"?2.05:vehicle.variant==="ambulance"?1.18:0.72;
-  for(const side of [-1,1]){
-    const headlight=new THREE.SpotLight(0xffedcf,0,52,0.3,0.56,2);
+  const headY=vehicle.kind==="bike"?0.94:vehicle.kind==="bus"?2.05:vehicle.variant==="fireTruck"?2.05:vehicle.variant==="ambulance"?1.18:0.72;
+  const sides=vehicle.kind==="bike"?[0]:[-1,1];
+  for(const side of sides){
+    const headlight=new THREE.SpotLight(0xffedcf,0,52,vehicle.kind==="bike"?0.38:0.3,0.56,2);
     const target=new THREE.Object3D();
-    headlight.position.set(side*(vehicle.kind==="bus"?0.93:0.68),headY,frontZ);
+    headlight.position.set(side*(vehicle.kind==="bike"?0:vehicle.kind==="bus"?0.93:0.68),headY,frontZ);
     target.position.set(side*0.55,headY*0.35,frontZ+24);
     headlight.target=target;headlight.castShadow=false;
     vehicle.chassis.add(headlight);vehicle.chassis.add(target);
