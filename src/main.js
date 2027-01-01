@@ -946,7 +946,7 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
     halfW:isBike?0.56:isBus?1.34:variant==="fireTruck"?1.68:variant==="ambulance"?1.34:variant==="deliveryVan"?1.3:1.18,
     halfL:isBike?1.28:isBus?5.6:variant==="fireTruck"?5.45:variant==="ambulance"?3.78:variant==="deliveryVan"?3.1:variant==="police"?2.72:variant==="pickup"?2.8:variant==="minivan"?2.72:variant==="hatchback"?2.1:variant==="suv"?2.45:2.55,
     wheelRadius:isBike?0.34:isBus?0.48:0.36,
-    health:100,fuel:100,wheels:[],wheelSpin:0,steeringParts:[],steeringWheel:null,steeringWheelRest:null,parked:!ai,model:null,doors:[],busDoorNodes:[],busDoorPanels:fallback.userData.busDoorPanels||[],busDoorOpen:0,driverDoor:null,driverDoorRest:null,doorAngle:0,doorTarget:0,doorCloseTimer:0
+    health:100,fuel:100,wheels:[],wheelSpin:0,damageFx:null,sprayFx:null,damageVisualHealth:100,steeringParts:[],steeringWheel:null,steeringWheelRest:null,parked:!ai,model:null,doors:[],busDoorNodes:[],busDoorPanels:fallback.userData.busDoorPanels||[],busDoorOpen:0,driverDoor:null,driverDoorRest:null,doorAngle:0,doorTarget:0,doorCloseTimer:0
   };
   car.baseStats={
     maxForwardSpeed:car.maxForwardSpeed,engineAcceleration:car.engineAcceleration,
@@ -2668,6 +2668,75 @@ $("#mobile-brake").onpointerdown=()=>keys.add("Space");
 $("#mobile-brake").onpointerup=()=>keys.delete("Space");
 $("#mobile-brake").onpointercancel=()=>keys.delete("Space");
 
+function ensureVehicleParticleEffect(vehicle,key,color,count,size){
+  if(vehicle[key])return vehicle[key];
+  const positions=new Float32Array(count*3);
+  const seeds=new Float32Array(count);
+  for(let i=0;i<count;i++){
+    seeds[i]=rand();
+    positions[i*3]=0;positions[i*3+1]=0;positions[i*3+2]=0;
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));
+  geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),vehicle.halfL+4);
+  const material=new THREE.PointsMaterial({
+    color,size,transparent:true,opacity:0,depthWrite:false,
+    blending:THREE.NormalBlending,sizeAttenuation:true
+  });
+  const points=new THREE.Points(geometry,material);
+  points.frustumCulled=false;
+  vehicle.chassis.add(points);
+  vehicle[key]={points,geometry,material,positions,seeds,count};
+  return vehicle[key];
+}
+function updateVehicleEffects(vehicle,now,distance){
+  const closeEnough=distance<(isMobile?62:96);
+  const damage=1-THREE.MathUtils.clamp(vehicle.health/100,0,1);
+  if(damage>0.24&&closeEnough){
+    const fx=ensureVehicleParticleEffect(vehicle,"damageFx",0x5f6668,isMobile?9:16,0.28);
+    fx.points.visible=true;
+    fx.material.opacity=THREE.MathUtils.clamp((damage-0.18)*0.72,0.08,0.56);
+    const baseZ=vehicle.kind==="bus"?vehicle.halfL*0.22:vehicle.halfL*0.18;
+    for(let i=0;i<fx.count;i++){
+      const phase=now*0.7+fx.seeds[i]*Math.PI*2;
+      const age=(fx.seeds[i]+now*0.28)%1;
+      const j=i*3;
+      fx.positions[j]=Math.sin(phase*1.7)*0.16+Math.sin(i*2.1)*0.07;
+      fx.positions[j+1]=(vehicle.kind==="bus"?1.9:0.88)+age*(0.8+damage*1.1);
+      fx.positions[j+2]=baseZ+Math.cos(phase)*0.11-age*0.28;
+    }
+    fx.geometry.attributes.position.needsUpdate=true;
+  }else if(vehicle.damageFx){
+    vehicle.damageFx.points.visible=false;
+  }
+
+  const wet=rainIntensity>0.22&&Math.abs(vehicle.speed)>3.2&&closeEnough;
+  if(wet){
+    const fx=ensureVehicleParticleEffect(vehicle,"sprayFx",0xb7d5dc,isMobile?8:14,0.16);
+    fx.points.visible=true;
+    fx.material.opacity=THREE.MathUtils.clamp(rainIntensity*(0.16+Math.abs(vehicle.speed)*0.006),0.06,0.3);
+    for(let i=0;i<fx.count;i++){
+      const seed=fx.seeds[i],phase=now*5.5+seed*Math.PI*2;
+      const side=i%2===0?-1:1;
+      const spread=0.18+seed*0.52;
+      const j=i*3;
+      fx.positions[j]=side*(vehicle.halfW+0.08+spread)+Math.sin(phase)*0.035;
+      fx.positions[j+1]=0.12+seed*0.34+Math.abs(Math.sin(phase))*0.12;
+      fx.positions[j+2]=-vehicle.halfL*0.48-seed*(0.5+Math.abs(vehicle.speed)*0.025);
+    }
+    fx.geometry.attributes.position.needsUpdate=true;
+  }else if(vehicle.sprayFx){
+    vehicle.sprayFx.points.visible=false;
+  }
+
+  if(Math.abs(vehicle.health-(vehicle.damageVisualHealth??100))>2){
+    const tint=1-damage*0.34;
+    for(const material of vehicle.paintMaterials||[]){
+      if(material?.color)material.color.setHex(vehicle.paintHex??0xffffff).multiplyScalar(tint);
+    }
+    vehicle.damageVisualHealth=vehicle.health;
+  }
+}
 function moveTowards(value, target, step) {
   if (value < target) return Math.min(target, value + step);
   return Math.max(target, value - step);
@@ -2678,6 +2747,7 @@ function updateVehicles(dt) {
   const nightFactor=THREE.MathUtils.clamp((0.46-daylight)/0.46,0,1);
   for (const v of vehicles) {
     const lightDistance=Math.hypot(v.root.position.x-lightFocus.x,v.root.position.z-lightFocus.z);
+    updateVehicleEffects(v,clock.elapsedTime,lightDistance);
     const shouldIlluminate=nightFactor>0.03&&(v.ai||v===activeVehicle)&&lightDistance<(isMobile?58:92);
     if(shouldIlluminate)ensureVehicleHeadlights(v);
     else if(v!==activeVehicle&&v.headlights.length)clearVehicleHeadlights(v);
