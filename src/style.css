@@ -14,7 +14,7 @@ canvas{position:fixed;inset:0;z-index:0;display:block}
 .title-content h1{font-size:clamp(58px,8.6vw,112px);line-height:.82;letter-spacing:-.085em;margin:28px 0 20px;font-weight:950;text-shadow:0 12px 50px #000b}
 .title-content h1 em{font-style:normal;color:#d6e0df}
 .title-rule{width:88px;height:2px;background:#c8a976;margin:28px 0 18px}
-.title-content p{color:#c0cdd0;letter-spacing:.035em;font-size:15px;margin:0 0 30px;max-width:390px}
+.title-content p{color:#c0cdd0;letter-spacing:.035em;font-size:15px;margin:0 0 20px;max-width:390px}.asset-loading{min-height:16px;margin:0 0 14px;color:#c9b187;font-size:8px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}.title-content button:disabled{opacity:.48;cursor:wait;filter:saturate(.45);transform:none}
 .title-content button,.panel button{display:block;min-width:240px;padding:15px 22px;margin:10px 0;border:1px solid #d6e0df;background:#dce6e4;color:#0b151a;font-weight:850;letter-spacing:.15em;cursor:pointer;transition:background .16s,transform .16s,border-color .16s}
 .title-content button:hover,.panel button:hover{background:#fff;transform:translateY(-1px)}
 .title-content .secondary,.panel .secondary{background:#101b20a8;color:#e7eeee;border-color:#64767b}
