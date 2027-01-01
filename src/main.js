@@ -1680,8 +1680,9 @@ async function loadProductionAssets() {
 
   for(const anchor of buildingAnchors){
     const model=loadedModels[anchor.kind]||null;
-    if(model) applyBuildingModel(anchor,model);
+    if(model)applyBuildingModel(anchor,model);
     if(anchor.hasStorefront&&loadedModels.storefront){
+      anchor.storefrontModels=[];
       const width=12,spacing=12;
       const count=Math.max(1,Math.floor(anchor.w/spacing));
       for(let i=0;i<count;i++){
@@ -1689,7 +1690,7 @@ async function loadProductionAssets() {
         const shopfront=loadedModels.storefront.scene.clone(true);prepModel(shopfront);
         fitModelToDimensions(shopfront,new THREE.Vector3(12,6,2.71));
         shopfront.position.set(anchor.x+offset,0,anchor.z-anchor.d/2-1.28);
-        scene.add(shopfront);
+        scene.add(shopfront);anchor.storefrontModels.push(shopfront);
       }
     }
   }
@@ -1714,14 +1715,14 @@ async function loadProductionAssets() {
     if(loadedModels.streetTree){
       const tree=loadedModels.streetTree.scene.clone(true);prepModel(tree);applyTreeWind(tree);
       fitModelToDimensions(tree,new THREE.Vector3(7.2,8,7.2));
-      tree.position.set(anchor.x,0,anchor.z);scene.add(tree);anchor.root.visible=false;
+      tree.position.set(anchor.x,0,anchor.z);scene.add(tree);anchor.model=tree;anchor.root.visible=false;
     }
   }
   for(const anchor of parkTreeAnchors){
     if(loadedModels.parkTree){
       const tree=loadedModels.parkTree.scene.clone(true);prepModel(tree);applyTreeWind(tree);
       fitModelToDimensions(tree,new THREE.Vector3(7,5.2,7));
-      tree.position.set(anchor.x,0,anchor.z);scene.add(tree);anchor.root.visible=false;
+      tree.position.set(anchor.x,0,anchor.z);scene.add(tree);anchor.model=tree;anchor.root.visible=false;
     } else if(loadedModels.streetTree){
       const tree=loadedModels.streetTree.scene.clone(true);prepModel(tree);applyTreeWind(tree);
       fitModelToDimensions(tree,new THREE.Vector3(7.2,8,7.2));
@@ -3279,6 +3280,32 @@ function updateContextHint() {
 const minimapCanvas=$("#minimap");
 const minimapContext=minimapCanvas?.getContext("2d");
 let minimapTimer=0;
+let worldStreamTimer=0;
+function updateWorldStreaming(dt,focus){
+  worldStreamTimer+=dt;
+  if(worldStreamTimer<0.22)return;
+  worldStreamTimer=0;
+  const buildingNear=isMobile?270:440;
+  const buildingFar=isMobile?330:520;
+  for(const anchor of buildingAnchors){
+    const distance=Math.hypot(anchor.x-focus.x,anchor.z-focus.z);
+    const range=anchor.streamVisible?buildingFar:buildingNear;
+    anchor.streamVisible=distance<range;
+    const visible=anchor.streamVisible;
+    if(anchor.model)anchor.model.visible=visible&&!(insideFacility&&insideFacility.anchor===anchor);
+    else anchor.fallback.visible=visible;
+    for(const storefront of anchor.storefrontModels||[])storefront.visible=visible;
+  }
+  const treeNear=isMobile?190:310;
+  const treeFar=isMobile?240:380;
+  for(const anchor of [...streetTreeAnchors,...parkTreeAnchors]){
+    const distance=Math.hypot(anchor.x-focus.x,anchor.z-focus.z);
+    const range=anchor.streamVisible?treeFar:treeNear;
+    anchor.streamVisible=distance<range;
+    if(anchor.model)anchor.model.visible=anchor.streamVisible;
+    else anchor.root.visible=anchor.streamVisible;
+  }
+}
 function updateMinimap(dt=0,force=false){
   if(!minimapContext||!started)return;
   minimapTimer+=dt;
@@ -3597,6 +3624,7 @@ function animate() {
     camera.position.lerp(cameraTarget,nearestWall<0.98?0.22:0.085);
     camera.lookAt(lookAt);
   }
+  updateWorldStreaming(dt,focus);
   updateWorldLabels();renderer.render(scene,camera);
 }
 refreshLanguage();
