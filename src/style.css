@@ -186,3 +186,7 @@ canvas{position:fixed;inset:0;z-index:0;display:block}
 #bus-passenger-info small{font-size:8px;font-weight:900;letter-spacing:.2em;color:#8ec5cd}
 #bus-passenger-info strong{font-size:11px;letter-spacing:.08em;color:#e4efeb}
 @media(max-width:760px){#bus-passenger-info{top:66px;min-width:148px;padding:7px 10px}#bus-passenger-info small{font-size:7px}#bus-passenger-info strong{font-size:9px}}
+
+
+#gamepad-controls{display:block;max-width:620px;margin:18px auto 0;color:#8fa19b;font-size:8px;line-height:1.7;letter-spacing:.08em;text-align:center}
+@media(max-width:760px){#gamepad-controls{font-size:7px;max-width:290px;line-height:1.6}}
