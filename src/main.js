@@ -226,12 +226,13 @@ function addCityBlocks() {
     const centerX = gx * GRID + GRID / 2, centerZ = gz * GRID + GRID / 2;
     const count = (Math.abs(gx) < 3 && Math.abs(gz) < 3) ? 1 : (rand() > 0.55 ? 2 : 1);
     for (let k = 0; k < count; k++) {
-      const kind = Math.abs(gx) < 3 && Math.abs(gz) < 3 && rand() > 0.45 ? "tower" : (rand() > 0.55 ? "pencil" : "fallback");
+      const roll = rand();
+      const kind = roll < 0.13 ? "apartment" : (Math.abs(gx) < 3 && Math.abs(gz) < 3 && roll > 0.35 ? "tower" : (roll > 0.62 ? "pencil" : "fallback"));
       const x = centerX + (k === 0 ? -12 : 15) + range(-4, 4);
       const z = centerZ + (k === 0 ? 10 : -12) + range(-4, 4);
-      const w = kind === "tower" ? 46 : kind === "pencil" ? 8.5 : range(22, 36);
-      const d = kind === "tower" ? 29 : kind === "pencil" ? 14 : range(20, 34);
-      const h = kind === "tower" ? 71 : kind === "pencil" ? 36 : range(18, 62);
+      const w = kind === "tower" ? 46.6 : kind === "apartment" ? 42.2 : kind === "pencil" ? 8.24 : range(22, 36);
+      const d = kind === "tower" ? 29.3 : kind === "apartment" ? 18.5 : kind === "pencil" ? 13.81 : range(20, 34);
+      const h = kind === "tower" ? 70.9 : kind === "apartment" ? 63.2 : kind === "pencil" ? 36.45 : range(18, 62);
       const fallback = makeFallbackBuilding(x, z, w, d, h, Math.floor(rand() * 6));
       buildingAnchors.push({ x, z, kind, fallback, w, d, h });
       staticColliders.push({ x, z, hw: w / 2 + 1, hd: d / 2 + 1 });
@@ -356,11 +357,11 @@ function makeSeatedDriver(parent, bike = false) {
   segment(driver, [x + 0.12, baseY + 0.04, front], [x + 0.16, baseY - 0.1, front + 0.32], 0.09, trousers);
   driver.userData.steeringArms = true; driver.userData.armL=armL; driver.userData.armR=armR; return driver;
 }
-function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1) {
+function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant = "sedan") {
   const root = new THREE.Group(); scene.add(root); root.position.set(x, 0, z); root.rotation.y = angle;
   const fallback = new THREE.Group(); root.add(fallback);
   const paint = mat([0x273e4b,0x8a3430,0x9fa7a7,0x22262a,0x8a744f,0x3f6558][vehicles.length % 6], 0.26, 0.58);
-  const bodyW = kind === "bike" ? 0.65 : 2.05, bodyL = kind === "bike" ? 2.0 : 4.8;
+  const bodyW = kind === "bike" ? 0.65 : 2.05, bodyL = kind === "bike" ? 2.0 : (variant === "pickup" ? 5.3 : 4.8);
   if (kind === "bike") {
     const wheelMat = mat(0x111416, 0.95);
     for (const zz of [-0.74, 0.74]) {
@@ -384,8 +385,8 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1) {
   }
   const driver = makeSeatedDriver(root, kind === "bike");driver.visible=ai;
   const car = {
-    root, kind, fallback, driver, ai, axis, dir, speed: ai ? range(5, 9) : 0,
-    halfW: kind === "bike" ? 0.56 : 1.18, halfL: kind === "bike" ? 1.28 : 2.55,
+    root, kind, variant, fallback, driver, ai, axis, dir, speed: ai ? range(5, 9) : 0,
+    halfW: kind === "bike" ? 0.56 : 1.18, halfL: kind === "bike" ? 1.28 : (variant === "pickup" ? 2.8 : 2.55),
     health:100, wheels:[], wheelSpin:0, parked:!ai, model:null
   };
   root.userData.vehicle = car; vehicles.push(car); return car;
@@ -396,9 +397,10 @@ function addTraffic() {
     const axis = i % 2 ? "x" : "z", lane = lanes[Math.floor(i / 2) % lanes.length] + (i % 4 < 2 ? -4.5 : 4.5);
     const dir = i % 4 < 2 ? 1 : -1;
     const pos = range(-620, 620);
+    const variant = i % 9 === 0 ? "pickup" : i % 4 === 0 ? "taxi" : "sedan";
     makeVehicle("car", axis === "x" ? pos : lane, axis === "x" ? lane : pos,
       axis === "x" ? (dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (dir > 0 ? 0 : Math.PI),
-      true, axis, dir);
+      true, axis, dir, variant);
   }
   for (let i = 0; i < 3; i++) makeVehicle("bike", range(-90,90), range(170,280), Math.PI / 2, true, "x", 1);
   // Vehicles intentionally parked at reachable curbside spaces.
@@ -481,10 +483,12 @@ const ASSETS = {
   womanHero:"https://tevy.dev/models/hiker/v1/lod" + (isMobile ? "1" : "0") + ".glb",
   worker:"https://tevy.dev/models/road-worker/v1/lod1.glb",
   workerHero:"https://tevy.dev/models/road-worker/v1/lod" + (isMobile ? "1" : "0") + ".glb",
-  tower:"https://tevy.dev/models/office-tower/v2/lod2.glb",
-  pencil:"https://tevy.dev/models/pencil-building/v1/lod2.glb",
+  tower:"https://tevy.dev/models/office-tower/v2/lod" + (isMobile ? "2" : "1") + ".glb",
+  apartment:"https://tevy.dev/models/korean-apartment-tower/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  pencil:"https://tevy.dev/models/pencil-building/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   shop:"https://tevy.dev/models/supermarket-shell/v2/lod1.glb",
   sedan:"https://tevy.dev/models/family-sedan/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  pickup:"https://tevy.dev/models/pickup-truck/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   taxi:"https://tevy.dev/models/city-taxi/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   bike:"https://tevy.dev/models/sport-motorcycle/v1/lod" + (isMobile ? "2" : "1") + ".glb"
 };
@@ -614,7 +618,7 @@ async function loadProductionAssets() {
     }
   }
   for(const anchor of buildingAnchors){
-    const model=anchor.kind==="tower"?loadedModels.tower:anchor.kind==="pencil"?loadedModels.pencil:null;
+    const model=anchor.kind==="tower"?loadedModels.tower:anchor.kind==="apartment"?loadedModels.apartment:anchor.kind==="pencil"?loadedModels.pencil:null;
     if(model) applyBuildingModel(anchor,model);
   }
   if(loadedModels.shop){
@@ -800,7 +804,7 @@ function interact() {
   }
   const vehicle=nearestVehicle(5.5);
   if(vehicle){
-    inVehicle=true;activeVehicle=vehicle;vehicle.ai=false;vehicle.parked=false;vehicle.speed=0;vehicle.driver.visible=true;
+    inVehicle=true;activeVehicle=vehicle;vehicle.ai=false;vehicle.parked=false;vehicle.speed=0;vehicle.driver.visible=false;
     player.visible=false;player.position.copy(vehicle.root.position);toast("Veículo ocupado.");return;
   }
   const shop=nearestShop();
