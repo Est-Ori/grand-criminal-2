@@ -962,6 +962,7 @@ function progressMission(actorOrMarker) {
   }
 }
 function enterShop(shop) {
+  shop.returnPosition=null;
   if(shop.type==="fuel"){
     const vehicle=inVehicle&&activeVehicle?activeVehicle:vehicles
       .filter(v=>!v.ai&&v.parked&&Math.hypot(v.root.position.x-shop.x,v.root.position.z-shop.z)<16)
@@ -969,17 +970,26 @@ function enterShop(shop) {
     if(!vehicle){toast("Estacione um veículo junto às bombas.");return;}
     shop.serviceVehicle=vehicle;
     if(inVehicle&&activeVehicle){
+      const a=activeVehicle.root.rotation.y;
+      shop.returnPosition=new THREE.Vector3(
+        activeVehicle.root.position.x+Math.cos(a)*2.55,0,
+        activeVehicle.root.position.z-Math.sin(a)*2.55
+      );
       activeVehicle.speed=0;activeVehicle.parked=true;activeVehicle.driver.visible=false;
       inVehicle=false;activeVehicle=null;player.visible=true;
     }
   }
-  insideStore=shop;shop.returnPosition=player.position.clone();player.position.set(shop.x,0,shop.z+1.8);
+  insideStore=shop;
+  if(!shop.returnPosition)shop.returnPosition=player.position.clone();
+  player.position.set(shop.x,0,shop.z+1.8);
   shop.interior.visible=true;player.visible=false;shop.root.visible=false;if(shop.externalModel)shop.externalModel.visible=false;
   $("#store-panel").classList.remove("hidden");renderShop(shop);
 }
 function leaveShop() {
   if(!insideStore)return;
-  insideStore.interior.visible=false;insideStore.root.visible=true;if(insideStore.externalModel)insideStore.externalModel.visible=true;
+  insideStore.interior.visible=false;
+  insideStore.root.visible=!insideStore.externalModel;
+  if(insideStore.externalModel)insideStore.externalModel.visible=true;
   player.visible=true;player.position.copy(insideStore.returnPosition||new THREE.Vector3(insideStore.x,0,insideStore.z+12));
   $("#store-panel").classList.add("hidden");insideStore=null;
 }
