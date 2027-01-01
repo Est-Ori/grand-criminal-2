@@ -34,7 +34,7 @@ const I18N = {
     snack:"Snack", repair:"Vehicle service", outfit:"New outfit", noMoney:"Not enough money.", bought:"Purchase complete.", repaired:"Vehicle serviced.",
     talk:"Talk to Joana at the garage", find:"Find the documents at the old depot", return:"Return to the garage and talk to Joana",
     done:"Chapter completed", titleline:"A living city. New stories. A new beginning.", pauseHint:"ESC • RESUME",
-    story1:"Joana needs help finding the garage's missing documents.", story2:"The documents are at the old depot near the industrial district.", story3:"You found the documents. Return to the garage., meetMateus:"Talk to Mateus at the market", inspectTerminal:"Visit the public terminal in the east district", visitSquare:"Visit the central square", returnMateus:"Return to the market and talk to Mateus"
+    story1:"Joana needs help finding the garage's missing documents.", story2:"The documents are at the old depot near the industrial district.", story3:"You found the documents. Return to the garage.", meetMateus:"Talk to Mateus at the market", inspectTerminal:"Visit the public terminal in the east district", visitSquare:"Visit the central square", returnMateus:"Return to the market and talk to Mateus"
   },
   es: {
     start:"INICIAR JUEGO", options:"OPCIONES", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
@@ -286,6 +286,7 @@ function makeShopShell(def) {
     const lamp = new THREE.PointLight(0xffdfaa, 12, 13); lamp.position.set(x, 3.7, 0); interior.add(lamp);
   }
   const sign = document.createElement("div"); sign.className = "world-label"; sign.textContent = def.title; app.appendChild(sign);
+  staticColliders.push({x:def.x,z:def.z,hw:11.5,hd:8.5});
   shopGroups.push({ ...def, root:g, interior, sign });
 }
 shopDefs.forEach(makeShopShell);
@@ -570,11 +571,13 @@ function overlapsPlayerWithVehicle(x,z,r,vehicle) {
 }
 function canPlayerMove(x,z) {
   if(Math.abs(x)>EXTENT-12||Math.abs(z)>EXTENT-12)return false;
-  const r=0.34;
+  const r=0.42;
   for(const c of staticColliders){
     if(x+r>c.x-c.hw&&x-r<c.x+c.hw&&z+r>c.z-c.hd&&z-r<c.z+c.hd)return false;
   }
   for(const v of vehicles){ if(v===activeVehicle)continue; if(overlapsPlayerWithVehicle(x,z,r,v))return false; }
+  for(const p of people){const q=p.group.position;if(Math.hypot(x-q.x,z-q.z)<r+0.34)return false;}
+  for(const p of storyActors){const q=p.group.position;if(Math.hypot(x-q.x,z-q.z)<r+0.4)return false;}
   return true;
 }
 function canVehicleMove(vehicle,x,z) {
@@ -588,6 +591,11 @@ function canVehicleMove(vehicle,x,z) {
     if(other===vehicle)continue;
     const p=localPointToVehicle(x,z,other);
     if(Math.abs(p.x)<other.halfW+vehicle.halfW&&Math.abs(p.z)<other.halfL+vehicle.halfL)return false;
+  }
+  const probe={root:{position:{x,z},rotation:vehicle.root.rotation}};
+  for(const actor of [...people,...storyActors]){
+    const q=localPointToVehicle(actor.group.position.x,actor.group.position.z,probe);
+    if(Math.abs(q.x)<hx+0.38&&Math.abs(q.z)<hz+0.38)return false;
   }
   return true;
 }
@@ -698,7 +706,7 @@ function interact() {
   }
   const vehicle=nearestVehicle(5.5);
   if(vehicle){
-    inVehicle=true;activeVehicle=vehicle;vehicle.ai=false;vehicle.parked=false;vehicle.speed=0;vehicle.driver.visible=false;
+    inVehicle=true;activeVehicle=vehicle;vehicle.ai=false;vehicle.parked=false;vehicle.speed=0;vehicle.driver.visible=true;
     player.visible=false;player.position.copy(vehicle.root.position);toast("Veículo ocupado.");return;
   }
   const shop=nearestShop();
