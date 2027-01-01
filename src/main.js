@@ -2804,7 +2804,8 @@ function getTrafficFollowSpeed(vehicle,desiredSpeed,heading){
     const leadVelocity=other.velocity?.lengthSq()>0.04
       ?Math.max(0,other.velocity.dot(heading))
       :Math.max(0,other.speed||0);
-    const safeBraking= Math.sqrt(Math.max(0,2*(vehicle.brakeAcceleration||8.5)*Math.max(0,clearance-2.6)));
+    const wetBrake=(vehicle.brakeAcceleration||8.5)*(1-rainIntensity*0.18);
+    const safeBraking= Math.sqrt(Math.max(0,2*wetBrake*Math.max(0,clearance-2.6)));
     const followingLimit=leadVelocity+safeBraking;
     allowedSpeed=Math.min(allowedSpeed,followingLimit);
   }
@@ -2894,7 +2895,8 @@ function updateVehicles(dt) {
         const routePosition=v.root.position[routeAxis];
         const nextJunction=(routeDirection>0?Math.floor(routePosition/GRID)+1:Math.ceil(routePosition/GRID)-1)*GRID;
         const distanceToJunction=(nextJunction-routePosition)*routeDirection;
-        const brakingDistance=(v.speed*v.speed)/(2*Math.max(1,v.brakeAcceleration||8.2))+5;
+        const wetBrake=(v.brakeAcceleration||8.2)*(1-rainIntensity*0.18);
+        const brakingDistance=(v.speed*v.speed)/(2*Math.max(1,wetBrake))+5;
         const redApproach=distanceToJunction>=0&&distanceToJunction<brakingDistance+7&&trafficSignalState(routeAxis,clock.elapsedTime)!=="green";
         const heading=new THREE.Vector3(Math.sin(v.root.rotation.y),0,Math.cos(v.root.rotation.y));
         const routeSpeed=redApproach?0:v.aiCruiseSpeed*cornerSlow*stopSlow;
@@ -2927,7 +2929,7 @@ function updateVehicles(dt) {
       if(next>665||next<-665){
         v.dir*=-1;v.speed=moveTowards(v.speed,0,5*dt);
       }else if(redApproach){
-        v.speed=moveTowards(v.speed,0,(v.brakeAcceleration||9.2)*dt);
+        v.speed=moveTowards(v.speed,0,(v.brakeAcceleration||9.2)*(1-rainIntensity*0.18)*dt);
         if(v.speed>0.15&&clear)v.root.position[v.axis]+=v.speed*v.dir*dt;
       }else if(clear){
         const heading=v.axis==="x"?new THREE.Vector3(v.dir,0,0):new THREE.Vector3(0,0,v.dir);
@@ -2954,21 +2956,24 @@ function updateVehicles(dt) {
       const forward = new THREE.Vector3(Math.sin(v.root.rotation.y), 0, Math.cos(v.root.rotation.y));
       const currentSpeed = v.speed;
       const braking = keys.has("Space");
+      const wetBrake=v.brakeAcceleration*(1-rainIntensity*0.18);
+      const speedRatioForGrip=THREE.MathUtils.clamp(Math.abs(v.speed)/v.maxForwardSpeed,0.15,1);
+      const roadGrip=1-rainIntensity*0.25*speedRatioForGrip;
 
       if((v.fuel<=0.1||v.health<=0.1)&&throttle>0){
-        v.speed=moveTowards(v.speed,0,v.brakeAcceleration*dt);
+        v.speed=moveTowards(v.speed,0,wetBrake*dt);
       } else if (braking) {
-        v.speed = moveTowards(v.speed, 0, v.brakeAcceleration * dt);
+        v.speed = moveTowards(v.speed, 0, wetBrake * dt);
       } else if (throttle > 0) {
         if(v.speed<0){
-          v.speed=moveTowards(v.speed,0,v.brakeAcceleration*dt);
+          v.speed=moveTowards(v.speed,0,wetBrake*dt);
         }else{
           const engineCondition=0.4+0.6*THREE.MathUtils.clamp(v.health/100,0,1);
           const engineLimit=v.maxForwardSpeed*(0.58+0.42*THREE.MathUtils.clamp(v.health/100,0,1));
           v.speed=Math.min(engineLimit,v.speed+v.engineAcceleration*engineCondition*dt);
         }
       } else if (throttle < 0) {
-        if (v.speed > 0.15) v.speed = moveTowards(v.speed, 0, v.brakeAcceleration * dt);
+        if (v.speed > 0.15) v.speed = moveTowards(v.speed, 0, wetBrake * dt);
         else v.speed = Math.max(-v.maxReverseSpeed, v.speed - v.reverseAcceleration * dt);
       } else {
         const drag = v.rollingResistance + Math.abs(v.speed) * v.airDrag;
@@ -2996,7 +3001,7 @@ function updateVehicles(dt) {
 
       const heading = new THREE.Vector3(Math.sin(v.root.rotation.y),0,Math.cos(v.root.rotation.y));
       const lateralAxis = new THREE.Vector3(heading.z,0,-heading.x);
-      const lateralDrift = THREE.MathUtils.damp(lateralSpeed,0,v.lateralGrip,dt);
+      const lateralDrift = THREE.MathUtils.damp(lateralSpeed,0,v.lateralGrip*roadGrip,dt);
       v.velocity.copy(heading).multiplyScalar(v.speed).addScaledVector(lateralAxis,lateralDrift);
       const nx = v.root.position.x + v.velocity.x * dt;
       const nz = v.root.position.z + v.velocity.z * dt;
