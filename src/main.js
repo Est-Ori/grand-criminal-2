@@ -664,7 +664,7 @@ const pArms = playerFallbackActor.arms;
 let playerActor = { mixer:null, actions:{}, current:"idle" };
 const people = [], storyActors = [], vehicles = [];
 let playerSpeed=0,cameraYaw=Number.isFinite(savedGame?.cameraYaw)?savedGame.cameraYaw:0,cameraPitch=0.13,vehicleCameraOffset=0;
-let started=false,paused=false,insideStore=null,inVehicle=false,activeVehicle=null,cameraMode=0;
+let started=false,paused=false,insideStore=null,insideFacility=null,facilityReturnPosition=null,inVehicle=false,activeVehicle=null,cameraMode=0;
 let money=Number.isFinite(savedGame?.money)?Math.max(0,savedGame.money):350;
 let energy=Number.isFinite(savedGame?.energy)?THREE.MathUtils.clamp(savedGame.energy,0,100):100;
 let missionStage=Number.isInteger(savedGame?.missionStage)?Math.max(0,savedGame.missionStage):0;
@@ -676,7 +676,7 @@ if(savedGame?.player&&Number.isFinite(savedGame.player.x)&&Number.isFinite(saved
 }
 function saveGameState(){
   if(!started&& !hasSave)return;
-  let px=player.position.x,pz=player.position.z,vehicleState=null;
+  let px=insideFacility&&facilityReturnPosition?facilityReturnPosition.x:player.position.x,pz=insideFacility&&facilityReturnPosition?facilityReturnPosition.z:player.position.z,vehicleState=null;
   if(inVehicle&&activeVehicle){
     const angle=activeVehicle.root.rotation.y,index=vehicles.indexOf(activeVehicle);
     px=activeVehicle.root.position.x+Math.cos(angle)*2.6;
@@ -904,8 +904,12 @@ function addStoryPerson(id, name, x, z, color) {
 addStoryPerson("joana","JOANA • OFICINA",142,28,0x805a49);
 addStoryPerson("rafael","RAFAEL • DEPÓSITO",-238,220,0x3d6171);
 addStoryPerson("mateus","MATEUS • MERCADO",42,-56,0x4b6974);
-addStoryPerson("lia","LIA • HOSPITAL",450,-282,0x527a83);
-addStoryPerson("davi","DAVI • TRANSPORTE",18,76,0x745f48);
+const liaActor=addStoryPerson("lia","LIA • HOSPITAL",444,-254,0x527a83);
+const daviActor=addStoryPerson("davi","DAVI • TRANSPORTE",18,76,0x745f48);
+const cityHallActor=addStoryPerson("bruno","BRUNO • PREFEITURA",444,146,0x516b72);
+const fireStationActor=addStoryPerson("paulo","PAULO • BOMBEIROS",-256,-254,0x5d6950);
+const policeStationActor=addStoryPerson("ines","INES • DELEGACIA",344,346,0x6a5b6e);
+for(const actor of [liaActor,cityHallActor,fireStationActor,policeStationActor])actor.group.visible=false;
 
 function addPedestrian(x, z, routeIndex) {
   const fallback = createFallbackPerson(scene, x, z, [0x465e70,0x66594e,0x536b58,0x6c596a][routeIndex%4]);
@@ -1058,7 +1062,7 @@ function applyBuildingModel(anchor, gltf) {
   const clone = gltf.scene.clone(true); prepModel(clone);
   fitModelToDimensions(clone, new THREE.Vector3(anchor.w, anchor.h, anchor.d));
   clone.position.add(new THREE.Vector3(anchor.x, 0, anchor.z));
-  scene.add(clone);anchor.model=clone;anchor.fallback.visible=false;
+  scene.add(clone);anchor.model=clone;clone.visible=!(insideFacility&&insideFacility.anchor===anchor);anchor.fallback.visible=false;
 }
 function applyVehicleModel(vehicle, gltf) {
   const clone = gltf.scene.clone(true); prepModel(clone);
@@ -1504,8 +1508,60 @@ function nearestShop() {
 }
 function nearestStoryActor(maxDistance=5) {
   let found=null,best=maxDistance;
-  for(const a of storyActors){const d=Math.hypot(a.group.position.x-player.position.x,a.group.position.z-player.position.z);if(d<best){best=d;found=a;}}
+  for(const a of storyActors){
+    if(!a.group.visible)continue;
+    const d=Math.hypot(a.group.position.x-player.position.x,a.group.position.z-player.position.z);
+    if(d<best){best=d;found=a;}
+  }
   return found;
+}
+function nearestFacility(maxDistance=7.5){
+  let found=null,best=maxDistance;
+  for(const facility of facilityGroups){
+    const d=Math.hypot(player.position.x-facility.entry.x,player.position.z-facility.entry.z);
+    if(d<best){best=d;found=facility;}
+  }
+  return found;
+}
+function setFacilityStaffVisible(facility,visible){
+  const staffId=facility.id==="hospital"?"lia":facility.id==="cityHall"?"bruno":facility.id==="fireStation"?"paulo":"ines";
+  const staff=storyActors.find(actor=>actor.id===staffId);
+  if(staff)staff.group.visible=visible;
+}
+function enterFacility(facility){
+  if(insideStore||insideFacility||inVehicle)return;
+  const anchor=facility.anchor;
+  facilityReturnPosition=player.position.clone();
+  for(const list of [staticColliders,cameraOcclusionBoxes]){
+    const index=list.indexOf(anchor.collider);if(index>=0)list.splice(index,1);
+  }
+  if(anchor.model)anchor.model.visible=false;
+  anchor.fallback.visible=false;
+  facility.room.visible=true;
+  for(const collider of facility.interiorColliders)staticColliders.push(collider);
+  insideFacility=facility;
+  player.position.set(facility.spawn.x,0,facility.spawn.z);
+  setFacilityStaffVisible(facility,true);
+  if(facility.id==="cityHall"&&missionIndex===2&&missionStage===1)progressMission("marker");
+  if(facility.id==="fireStation"&&missionIndex===3&&missionStage===2)progressMission("marker");
+  toast("Você entrou em: "+facility.title+". Pressione E para sair.");
+  saveGameState();
+}
+function leaveFacility(){
+  if(!insideFacility)return;
+  const facility=insideFacility,anchor=facility.anchor;
+  facility.room.visible=false;
+  for(const collider of facility.interiorColliders){
+    const index=staticColliders.indexOf(collider);if(index>=0)staticColliders.splice(index,1);
+  }
+  staticColliders.push(anchor.collider);cameraOcclusionBoxes.push(anchor.collider);
+  if(anchor.model)anchor.model.visible=true;else anchor.fallback.visible=true;
+  setFacilityStaffVisible(facility,false);
+  player.visible=true;
+  player.position.copy(facilityReturnPosition||new THREE.Vector3(facility.entry.x,0,facility.entry.z));
+  insideFacility=null;facilityReturnPosition=null;
+  toast("Você saiu de: "+facility.title+".");
+  saveGameState();
 }
 function missionTarget() {
   if(missionIndex===0){
@@ -1520,10 +1576,10 @@ function missionTarget() {
     if(missionStage===3)return new THREE.Vector3(42,0,-56);
   }
   if(missionIndex===2){
-    if(missionStage===0)return new THREE.Vector3(450,0,-282);
+    if(missionStage===0)return insideFacility?.id==="hospital"?storyActors.find(a=>a.id==="lia")?.group.position||new THREE.Vector3(444,0,-254):new THREE.Vector3(450,0,-276);
     if(missionStage===1)return new THREE.Vector3(450,0,122);
     if(missionStage===2)return new THREE.Vector3(18,0,76);
-    if(missionStage===3)return new THREE.Vector3(450,0,-282);
+    if(missionStage===3)return insideFacility?.id==="hospital"?storyActors.find(a=>a.id==="lia")?.group.position||new THREE.Vector3(444,0,-254):new THREE.Vector3(450,0,-276);
   }
   if(missionIndex===3){
     if(missionStage===0)return new THREE.Vector3(18,0,76);
@@ -1669,6 +1725,7 @@ function buyStoreItem(id,shop) {
 }
 function interact() {
   if(insideStore){leaveShop();return;}
+  if(insideFacility){leaveFacility();return;}
   if(inVehicle&&activeVehicle){
     const servicePoint=nearestShop();
     if(servicePoint&&servicePoint.type==="fuel"&&Math.hypot(activeVehicle.root.position.x-servicePoint.x,activeVehicle.root.position.z-servicePoint.z)<16){
@@ -1697,6 +1754,8 @@ function interact() {
     vehicle.doorTarget=1;vehicle.doorCloseTimer=0.85;startVehicleSound(vehicle);
     player.visible=false;player.position.copy(vehicle.root.position);toast("Veículo ocupado.");return;
   }
+  const facility=nearestFacility();
+  if(facility){enterFacility(facility);return;}
   const shop=nearestShop();
   const target=missionTarget();
   const markerDistance=target?Math.hypot(player.position.x-target.x,player.position.z-target.z):Infinity;
@@ -2113,6 +2172,7 @@ function updateMarker(now) {
 }
 function updateContextHint() {
   if(insideStore){setText("#context-hint",t("leave"));return;}
+  if(insideFacility){setText("#context-hint","E • SAIR DE "+insideFacility.title.toUpperCase());return;}
   if(inVehicle){setText("#context-hint",t("exit")+" • WASD");return;}
   if(nearestVehicle(5.5)){setText("#context-hint",t("enter"));return;}
   const shop=nearestShop();
@@ -2215,7 +2275,7 @@ function updateWorldLabels() {
     } else label.style.display="none";
   };
   for(const shop of shopGroups)show(shop.sign,new THREE.Vector3(shop.x,5.6,shop.z-8));
-  for(const actor of storyActors)show(actor.label,actor.group.position);
+  for(const actor of storyActors){if(actor.group.visible)show(actor.label,actor.group.position);else actor.label.style.display="none";}
 }
 const clock=new THREE.Clock();
 const skyDay=new THREE.Color(0x9aaeb8),skyNight=new THREE.Color(0x101c2b);
