@@ -37,7 +37,7 @@ const I18N = {
     chapter3:"A cidade está organizando uma campanha comunitária de saúde. Ajude Lia a coordenar os avisos pela cidade.", chapter4:"Davi está ajudando a atualizar as rotas de transporte. Faça a conferência dos pontos de serviço.",
     civic0:"Visite a entrada do hospital",civic1:"Passe no quartel de bombeiros",civic2:"Atravesse a praça central",civic3:"Retorne à prefeitura e fale com Bruno",
     transit0:"Confira o terminal de transporte",transit1:"Visite o ponto do distrito industrial",transit2:"Visite o ponto do distrito sul",transit3:"Volte ao ponto central e fale com Davi",
-    civicJob:"Bruno oferece uma rota de inspeção dos serviços públicos.",transitJob:"Davi oferece uma conferência dos pontos de ônibus."
+    civicJob:"Bruno oferece uma rota de inspeção dos serviços públicos.",transitJob:"Davi oferece uma conferência dos pontos de ônibus.",civicStep1:"Hospital conferido. Siga para o quartel de bombeiros.",civicStep2:"Quartel visitado. Atravesse a praça central.",civicStep3:"Praça conferida. Volte à prefeitura e fale com Bruno.",civicComplete:"Rota de serviços públicos concluída • +$650",transitStep1:"Terminal conferido. Visite o ponto do distrito industrial.",transitStep2:"Ponto industrial conferido. Visite o ponto do distrito sul.",transitStep3:"Pontos conferidos. Volte ao ponto central e fale com Davi.",transitComplete:"Conferência de transporte concluída • +$850"
   },
   en: {
     start:"START GAME", resumeSave:"CONTINUE", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
@@ -53,7 +53,7 @@ const I18N = {
     chapter3:"The city is organizing a community health campaign. Help Lia coordinate public notices.", chapter4:"Davi is helping update transit routes. Check the public service stops.",
     civic0:"Visit the hospital entrance",civic1:"Stop by the fire station",civic2:"Cross the central square",civic3:"Return to city hall and talk to Bruno",
     transit0:"Check the transport terminal",transit1:"Visit the industrial district stop",transit2:"Visit the south district stop",transit3:"Return to the central stop and talk to Davi",
-    civicJob:"Bruno offers a public-service inspection route.",transitJob:"Davi offers a check of the city bus stops."
+    civicJob:"Bruno offers a public-service inspection route.",transitJob:"Davi offers a check of the city bus stops.",civicStep1:"Hospital checked. Continue to the fire station.",civicStep2:"Fire station visited. Cross the central square.",civicStep3:"Square checked. Return to city hall and talk to Bruno.",civicComplete:"Public-service route completed • +$650",transitStep1:"Terminal checked. Visit the industrial district stop.",transitStep2:"Industrial stop checked. Visit the south district stop.",transitStep3:"Stops checked. Return to the central stop and talk to Davi.",transitComplete:"Transit check completed • +$850"
   },
   es: {
     start:"INICIAR JUEGO", resumeSave:"CONTINUAR", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
@@ -69,7 +69,7 @@ const I18N = {
     chapter3:"La ciudad organiza una campaña comunitaria de salud. Ayuda a Lia con los avisos públicos.", chapter4:"Davi está actualizando las rutas de transporte. Revisa las paradas de servicio.",
     civic0:"Visita la entrada del hospital",civic1:"Pasa por el parque de bomberos",civic2:"Cruza la plaza central",civic3:"Regresa al ayuntamiento y habla con Bruno",
     transit0:"Consulta la terminal de transporte",transit1:"Visita la parada del distrito industrial",transit2:"Visita la parada del distrito sur",transit3:"Regresa a la parada central y habla con Davi",
-    civicJob:"Bruno propone una ruta de inspección de servicios públicos.",transitJob:"Davi propone revisar las paradas de autobús de la ciudad."
+    civicJob:"Bruno propone una ruta de inspección de servicios públicos.",transitJob:"Davi propone revisar las paradas de autobús de la ciudad.",civicStep1:"Hospital revisado. Continúa al parque de bomberos.",civicStep2:"Parque de bomberos visitado. Cruza la plaza central.",civicStep3:"Plaza revisada. Regresa al ayuntamiento y habla con Bruno.",civicComplete:"Ruta de servicios públicos completada • +$650",transitStep1:"Terminal revisada. Visita la parada del distrito industrial.",transitStep2:"Parada industrial revisada. Visita la parada del distrito sur.",transitStep3:"Paradas revisadas. Regresa a la parada central y habla con Davi.",transitComplete:"Revisión de transporte completada • +$850"
   }
 };
 const t = key => (I18N[settings.language] || I18N["pt-BR"])[key] || I18N["pt-BR"][key] || key;
@@ -1677,26 +1677,24 @@ function progressMission(actorOrMarker) {
     if(sideMission.id==="civicRoute"){
       if(sideMission.stage<3&&actorOrMarker==="marker"){
         sideMission.stage++;
-        const messages=["Rota pública: siga para o quartel de bombeiros.","Quartel visitado. Atravesse a praça central.","Praça conferida. Volte à prefeitura e fale com Bruno."];
-        toast(messages[sideMission.stage-1]||"Etapa concluída.");
+        toast(t("civicStep"+sideMission.stage));
         updateMissionUI();return;
       }
       if(sideMission.stage===3&&actorOrMarker?.id==="bruno"){
         sideMission=null;money+=650;updateHUD();
-        toast("Rota de serviços públicos concluída • +$650");
+        toast(t("civicComplete"));
         if(insideFacility?.id==="cityHall")leaveFacility();
         return;
       }
     }else if(sideMission.id==="transitCheck"){
       if(sideMission.stage<3&&actorOrMarker==="marker"){
         sideMission.stage++;
-        const messages=["Terminal conferido. Visite o ponto do distrito industrial.","Ponto industrial conferido. Visite o ponto do distrito sul.","Pontos conferidos. Volte ao ponto central e fale com Davi."];
-        toast(messages[sideMission.stage-1]||"Etapa concluída.");
+        toast(t("transitStep"+sideMission.stage));
         updateMissionUI();return;
       }
       if(sideMission.stage===3&&actorOrMarker?.id==="davi"){
         sideMission=null;money+=850;updateHUD();
-        toast("Conferência de transporte concluída • +$850");return;
+        toast(t("transitComplete"));return;
       }
     }
     return;
