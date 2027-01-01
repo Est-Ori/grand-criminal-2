@@ -1346,7 +1346,7 @@ function applyVehicleModel(vehicle, gltf) {
   vehicle.chassis.add(clone); vehicle.model=clone; vehicle.fallback.visible=false;
   clone.traverse(o=>{
     const n=o.name.toLowerCase();
-    if(n.includes("wiper"))vehicle.wipers.push({node:o,rest:o.quaternion.clone(),side:/left|_l/.test(n)?-1:1});
+    if(n.includes("wiper")){for(const fallbackWiper of vehicle.wipers)if(fallbackWiper.pivot)fallbackWiper.pivot.visible=false;vehicle.wipers.push({node:o,rest:o.quaternion.clone(),side:/left|_l/.test(n)?-1:1});}
     if(n.startsWith("wheel_")&&!n.includes("steering_wheel")){
       vehicle.wheels.push({node:o,rest:o.quaternion.clone(),front:/wheel_fl|wheel_fr/.test(n)});
     }
