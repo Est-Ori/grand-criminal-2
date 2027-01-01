@@ -53,7 +53,7 @@ const I18N = {
 const t = key => (I18N[settings.language] || I18N["pt-BR"])[key] || I18N["pt-BR"][key] || key;
 
 app.innerHTML = [
-  '<main id="title-screen" class="screen title-screen"><div class="title-backdrop"></div><div class="title-grain"></div><div class="title-content"><div class="studio">EST-ORI STUDIOS <span>APRESENTA</span></div><h1>GRAND<br><em>CRIMINAL 2</em></h1><div class="title-rule"></div><p id="title-line"></p><button id="start" class="primary"></button><button id="options-open" class="secondary"></button><div class="platform-note">PC <i>•</i> MOBILE <i>•</i> BUILD 0.3</div></div><div class="title-footer">ALAMEDA CITY — OPEN WORLD PROJECT</div></main>',
+  '<main id="title-screen" class="screen title-screen"><div class="title-backdrop"></div><div class="title-grain"></div><div class="title-content"><div class="studio">EST-ORI STUDIOS <span>APRESENTA</span></div><h1>GRAND<br><em>CRIMINAL 2</em></h1><div class="title-rule"></div><p id="title-line"></p><div id="asset-status" class="asset-loading" aria-live="polite">CARREGANDO MODELOS 3D...</div><button id="start" class="primary" disabled></button><button id="options-open" class="secondary"></button><div class="platform-note">PC <i>•</i> MOBILE <i>•</i> BUILD 0.3</div></div><div class="title-footer">ALAMEDA CITY — OPEN WORLD PROJECT</div></main>',
   '<section id="options" class="overlay hidden"><div class="panel"><button id="options-close" class="close">×</button><div class="eyebrow">CONFIGURAÇÕES</div><h2>Opções</h2><label><span id="quality-label"></span><select id="quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option><option value="ultra">Máxima</option></select></label><label><span id="volume-label"></span><input id="volume" type="range" min="0" max="1" step=".05"></label><label><span id="language-label"></span><select id="language"><option value="pt-BR">Português</option><option value="en">English</option><option value="es">Español</option></select></label><p class="subtle">A qualidade máxima exige um computador mais potente. No celular, prefira média ou baixa.</p></div></section>',
   '<section id="hud" class="hidden"><div class="hud-brand">GRAND CRIMINAL <b>II</b><small id="district"></small></div><div id="mission-card"><small id="mission-label"></small><strong id="mission-text"></strong><div id="mission-progress"></div></div><div id="money"></div><div id="energy"><span>VIGOR</span><i><b id="energy-fill"></b></i></div><div id="vehicle-gauge" class="hidden"><div><strong id="speed-value">000</strong><small>KM/H</small></div><b id="gear-value">N</b><span>VELOCIDADE</span><i class="fuel-meter"><b id="fuel-fill"></b></i></div><div id="context-hint"></div><button id="pause">Ⅱ</button></section>',
   '<section id="store-panel" class="overlay hidden"><div class="panel store-panel"><button id="store-close" class="close">×</button><div class="eyebrow" id="store-eyebrow">COMÉRCIO LOCAL</div><h2 id="store-title"></h2><p id="store-description"></p><div id="store-items"></div><div class="store-footer"><span id="store-balance"></span><button id="store-leave" class="secondary"></button></div></div></section>',
@@ -922,13 +922,32 @@ async function loadWorldMaterials() {
 }
 loadWorldMaterials();
 
-async function loadProductionAssets() {
-  const jobs = Object.entries(ASSETS).map(async ([key,url])=>{
-    try { loadedModels[key]=await loadGLB(url); prepModel(loadedModels[key].scene); }
-    catch(error){ console.warn("Asset externo indisponível:",key,error); }
-  });
-  await Promise.all(jobs);
-  const walker=loadedModels.walker, woman=loadedModels.woman||walker, worker=loadedModels.worker||walker;
+const modelPromises = new Map();
+const attemptedAssets = new Set();
+async function loadAssetKey(key) {
+  if (attemptedAssets.has(key)) return loadedModels[key] || null;
+  attemptedAssets.add(key);
+  const url = ASSETS[key];
+  if (!url) return null;
+  let promise = modelPromises.get(url);
+  if (!promise) {
+    promise = loadGLB(url).then(gltf => {
+      prepModel(gltf.scene);
+      return gltf;
+    });
+    modelPromises.set(url,promise);
+  }
+  try {
+    loadedModels[key] = await promise;
+    return loadedModels[key];
+  } catch (error) {
+    console.warn("Asset externo indisponível:",key,error);
+    loadedModels[key] = null;
+    return null;
+  }
+}
+function applyCharacterAssets() {
+  const walker=loadedModels.walker||loadedModels.hero, woman=loadedModels.woman||walker, worker=loadedModels.worker||walker;
   const hero=loadedModels.hero||walker, womanHero=loadedModels.womanHero||woman, workerHero=loadedModels.workerHero||worker;
   if(walker){
     player.children.slice().forEach(c=>{ if(c!==playerFallback) player.remove(c); });
@@ -946,6 +965,33 @@ async function loadProductionAssets() {
       target.mixer=actor.mixer;target.actions=actor.actions;target.current=actor.current;
     }
   }
+}
+async function loadProductionAssets() {
+  let startUnlocked=false;
+  const unlockStart=(message)=>{
+    if(startUnlocked)return;
+    startUnlocked=true;
+    $("#start").disabled=false;
+    setText("#asset-status",message);
+  };
+  const fallbackUnlock=setTimeout(()=>{
+    unlockStart("CENÁRIO ALTERNATIVO DISPONÍVEL • MODELOS 3D AINDA CARREGANDO");
+  },14000);
+
+  // Prioritize the playable character and story cast. The title screen stays up
+  // until the essential actor models arrive or the fallback timeout is reached.
+  const characterKeys=["walker","hero","woman","womanHero","worker","workerHero"];
+  await Promise.all(characterKeys.map(loadAssetKey));
+  applyCharacterAssets();
+  clearTimeout(fallbackUnlock);
+  unlockStart(loadedModels.walker||loadedModels.hero
+    ?"PERSONAGENS PRONTOS • CARREGANDO A CIDADE"
+    :"MODELOS ALTERNATIVOS DISPONÍVEIS • CONTINUE PARA JOGAR");
+
+  // Stream the remaining city, store, prop and vehicle assets without blocking play.
+  const remaining=Object.keys(ASSETS).filter(key=>!attemptedAssets.has(key));
+  await Promise.all(remaining.map(loadAssetKey));
+
   for(const anchor of buildingAnchors){
     const model=loadedModels[anchor.kind]||null;
     if(model) applyBuildingModel(anchor,model);
