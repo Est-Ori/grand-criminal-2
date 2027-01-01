@@ -1559,7 +1559,7 @@ function refreshLanguage() {
 $("#start").onclick=()=>{started=true;paused=false;$("#title-screen").classList.add("hidden");$("#hud").classList.remove("hidden");if(isMobile)$("#mobile-controls").classList.remove("hidden");initAudio();audio?.ctx.resume();refreshLanguage();};
 $("#pause").onclick=()=>setPaused(true);
 $("#resume").onclick=()=>setPaused(false);
-$("#to-title").onclick=()=>{setPaused(false);started=false;if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.bikeIdle,realSfx.busIdle,realSfx.footsteps])stopSample(sample,true);realSfx.currentEngine=null;}$("#hud").classList.add("hidden");$("#mobile-controls").classList.add("hidden");$("#title-screen").classList.remove("hidden");};
+$("#to-title").onclick=()=>{setPaused(false);started=false;if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.carStart,realSfx.bikeIdle,realSfx.bikeStart,realSfx.busIdle,realSfx.footsteps])stopSample(sample,true);realSfx.currentEngine=null;}$("#hud").classList.add("hidden");$("#mobile-controls").classList.add("hidden");$("#title-screen").classList.remove("hidden");};
 $("#options-open").onclick=()=>$("#options").classList.remove("hidden");
 $("#pause-options").onclick=()=>$("#options").classList.remove("hidden");
 $("#options-close").onclick=()=>$("#options").classList.add("hidden");
