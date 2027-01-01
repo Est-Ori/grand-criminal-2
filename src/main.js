@@ -2992,14 +2992,23 @@ function updatePedestrians(dt,now) {
     }
     if(p.stopTimer>0){p.stopTimer-=dt;playActor(p,"idle");relaxPedestrianPose(p,dt);continue;}
     const nx=p.group.position.x+dx/d*p.speed*dt,nz=p.group.position.z+dz/d*p.speed*dt;
+    let blocked=false;
     if(canPlayerMove(nx,nz,p.group)){
       p.group.position.x=nx;p.group.position.z=nz;p.blockedTimer=0;
     }else{
-      p.blockedTimer=(p.blockedTimer||0)+dt;
-      if(p.blockedTimer>1.35){
+      blocked=true;p.blockedTimer=(p.blockedTimer||0)+dt;
+      if(p.blockedTimer>0.82){
         p.routeIndex=(p.routeIndex+1)%p.route.length;p.target=p.route[p.routeIndex];
-        p.stopTimer=range(0.35,0.8);p.blockedTimer=0;playActor(p,"idle");relaxPedestrianPose(p,dt);
+        p.stopTimer=range(0.3,0.65);p.blockedTimer=0;
       }
+    }
+    if(blocked){
+      playActor(p,"idle");relaxPedestrianPose(p,dt);
+      if((!p.actions||!Object.keys(p.actions).length)&&animateActor){
+        p.legs.forEach(leg=>leg.rotation.x=THREE.MathUtils.damp(leg.rotation.x,0,8,dt));
+        p.arms.forEach(arm=>arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,0,8,dt));
+      }
+      continue;
     }
     faceDirectionSmooth(p.group,Math.atan2(dx,dz),dt,7.5);playActor(p,"walk");setActorWalkRate(p,p.speed);
     if((!p.actions||!Object.keys(p.actions).length)&&animateActor){
