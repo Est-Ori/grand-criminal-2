@@ -1426,6 +1426,22 @@ function addFallbackBusShelter(x,z,yaw=0){
   box(group,3.3,0.08,0.09,mat(0xe0d0ac,0.65,0.04),0,2.54,0);
   return group;
 }
+function addFallbackHydrant(x,z){
+  const group=new THREE.Group();group.position.set(x,0,z);scene.add(group);
+  const red=mat(0xa52d27,0.38,0.45),dark=mat(0x30383a,0.48,0.72),metal=mat(0xb7b8ac,0.3,0.78);
+  cylinder(group,0.2,0.22,0.12,dark,0,0.06,0,12);
+  cylinder(group,0.16,0.19,0.48,red,0,0.34,0,12);
+  cylinder(group,0.17,0.15,0.12,red,0,0.64,0,12);
+  cylinder(group,0.12,0.15,0.22,red,0,0.79,0,12);
+  cylinder(group,0.095,0.11,0.12,metal,0,0.96,0,12);
+  for(const side of [-1,1]){
+    cylinder(group,0.08,0.1,0.16,red,side*0.18,0.39,0,10);
+    cylinder(group,0.064,0.064,0.045,metal,side*0.18,0.39,0,10).rotation.z=Math.PI/2;
+    cylinder(group,0.085,0.085,0.045,metal,side*0.18,0.39,0,10).rotation.z=Math.PI/2;
+  }
+  addStaticCollider({x,z,hw:0.22,hd:0.22});
+  return group;
+}
 function addImportedStreetProps(){
   if(loadedModels.stopSign){
     const stops=[[-52,113,Math.PI/2],[148,-113,-Math.PI/2],[-248,-13,0],[352,113,Math.PI],[ -452,-113,0],[452,213,Math.PI/2]];
@@ -1472,7 +1488,10 @@ function addImportedStreetProps(){
   const benches=[[-20,-25],[-10,-25],[0,-25],[10,-25],[20,-25]];
   for(const [x,z] of benches)place("bench",new THREE.Vector3(1.8,0.92,0.68),{x,z},Math.PI,{hw:0.95,hd:0.38});
   const hydrants=[[-13,-190],[13,-90],[-13,110],[13,210],[-113,-13],[87,13],[213,-13],[313,13]];
-  for(const [x,z] of hydrants)place("hydrant",new THREE.Vector3(0.39,0.83,0.36),{x,z},0,{hw:0.22,hd:0.2});
+  for(const [x,z] of hydrants){
+    if(loadedModels.hydrant)place("hydrant",new THREE.Vector3(0.39,0.83,0.36),{x,z},0,{hw:0.22,hd:0.2});
+    else addFallbackHydrant(x,z);
+  }
   for(const stop of TRANSIT_STOPS){
     const yaw=stop.id==="central"?0:Math.PI/2;
     if(loadedModels.busShelter)place("busShelter",new THREE.Vector3(4.64,2.5,1.66),{x:stop.x,z:stop.z},yaw,{hw:2.35,hd:0.9});
