@@ -345,8 +345,8 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1) {
       wheel.rotation.z = Math.PI / 2; wheel.position.set(xx, 0.36, zz); fallback.add(wheel);
     }
     for (const xx of [-0.7, 0.7]) {
-      box(fallback, 0.35, 0.18, 0.08, M.lamp, xx, 0.68, -2.42);
-      box(fallback, 0.35, 0.16, 0.08, mat(0xb32c26, 0.4, 0.1, { emissive:0x5e100b }), xx, 0.7, 2.42);
+      box(fallback, 0.35, 0.18, 0.08, M.lamp, xx, 0.68, 2.42);
+      box(fallback, 0.35, 0.16, 0.08, mat(0xb32c26, 0.4, 0.1, { emissive:0x5e100b }), xx, 0.7, -2.42);
     }
   }
   const driver = makeSeatedDriver(root, kind === "bike");driver.visible=ai;
