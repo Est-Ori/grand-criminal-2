@@ -62,9 +62,9 @@ Páginas de origem: https://tevy.dev/materials/asphalt · https://tevy.dev/mater
 | Motor de motocicleta | https://sfxmint.com/sounds/motorcycle-idle-07 |
 | Partida de motocicleta | https://sfxmint.com/sounds/motorcycle-start-09 |
 | Motor de ônibus | https://sfxmint.com/sounds/car-engine-start-12 |
-| Passos em concreto | https://sfxmint.com/sounds/footsteps-concrete-58 |
+| Passos em concreto | https://sfxmint.com/sounds/footsteps-concrete-45 |
 
-Os arquivos são CC0 1.0 e carregados por URL direta. O sistema alterna amostras de motor conforme o veículo, velocidade e proximidade; os passos acompanham o movimento do personagem. Se a conexão externa estiver indisponível, o motor sintetizado continua como fallback.
+Os arquivos são CC0 1.0 e carregados por URL direta; as páginas descrevem efeitos gerados por IA e dedicados ao domínio público. O sistema alterna amostras de motor conforme veículo, velocidade e proximidade; os passos acompanham o movimento do personagem. Se a conexão externa estiver indisponível, o motor sintetizado continua como fallback.
 
 ## Carregamento e desempenho
 
