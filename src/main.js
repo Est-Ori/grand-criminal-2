@@ -978,7 +978,20 @@ function addTraffic() {
       true, axis, dir, variant);
   }
   for (let i = 0; i < 3; i++) makeVehicle("bike", range(-90,90), range(170,280), Math.PI / 2, true, "x", 1);
-  makeVehicle("bus",-240,104.5,Math.PI/2,true,"x",1,"bus");
+  const cityBus=makeVehicle("bus",-240,104.5,Math.PI/2,true,"x",1,"bus");
+  cityBus.routeBus=true;
+  cityBus.routePointIndex=0;
+  cityBus.busDwell=0;
+  cityBus.aiCruiseSpeed=11.2;
+  cityBus.routePoints=[
+    {x:18,z:104.5,stopId:"central"},
+    {x:-204.5,z:104.5},
+    {x:-197,z:195,stopId:"industrial"},
+    {x:-204.5,z:-204.5},
+    {x:204.5,z:-204.5,stopId:"south"},
+    {x:204.5,z:104.5},
+    {x:18,z:104.5,stopId:"central"}
+  ];
   makeVehicle("car",-420,-204.5,Math.PI/2,true,"x",1,"ambulance");
   makeVehicle("car",365,4.5,Math.PI/2,true,"x",1,"fireTruck");
   makeVehicle("car",120,-104.5,Math.PI/2,true,"x",1,"police");
@@ -2613,7 +2626,44 @@ function updateVehicles(dt) {
       const swing=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),v.doorAngle);
       v.driverDoor.quaternion.copy(v.driverDoorRest).multiply(swing);
     }
-    if (v.ai) {
+    if(v.ai&&v.routeBus){
+      const points=v.routePoints;
+      let target=points[v.routePointIndex];
+      if(v.busDwell>0){
+        v.busDwell=Math.max(0,v.busDwell-dt);
+        v.speed=moveTowards(v.speed,0,(v.brakeAcceleration||8.2)*dt);
+      }else{
+        let dx=target.x-v.root.position.x,dz=target.z-v.root.position.z;
+        let distance=Math.hypot(dx,dz);
+        if(distance<3.2){
+          if(target.stopId)v.busDwell=4.5;
+          v.routePointIndex=(v.routePointIndex+1)%points.length;
+          target=points[v.routePointIndex];
+          dx=target.x-v.root.position.x;dz=target.z-v.root.position.z;
+          distance=Math.hypot(dx,dz);
+        }
+        const wantedYaw=Math.atan2(dx,dz);
+        const yawDelta=THREE.MathUtils.euclideanModulo(wantedYaw-v.root.rotation.y+Math.PI,Math.PI*2)-Math.PI;
+        v.root.rotation.y+=yawDelta*(1-Math.exp(-5.2*dt));
+        const cornerSlow=THREE.MathUtils.clamp(1-Math.abs(yawDelta)*0.65,0.45,1);
+        const stopSlow=THREE.MathUtils.clamp(distance/18,0.42,1);
+        const desiredSpeed=v.aiCruiseSpeed*cornerSlow*stopSlow;
+        v.speed=THREE.MathUtils.damp(v.speed,desiredSpeed,2.4,dt);
+        const heading=new THREE.Vector3(Math.sin(v.root.rotation.y),0,Math.cos(v.root.rotation.y));
+        const nx=v.root.position.x+heading.x*v.speed*dt;
+        const nz=v.root.position.z+heading.z*v.speed*dt;
+        if(canVehicleMove(v,nx,nz)){
+          v.root.position.x=nx;v.root.position.z=nz;
+        }else{
+          v.speed=moveTowards(v.speed,0,9*dt);
+        }
+      }
+      const yielding=v.speed<v.aiCruiseSpeed*0.72;
+      for(const light of v.brakeLights){
+        if(light.isMaterial)light.emissiveIntensity=yielding?1.35:0.18;
+        else if(light.material?.emissive)light.material.emissiveIntensity=yielding?1.35:0.18;
+      }
+    }else if (v.ai) {
       const position=v.root.position[v.axis];
       const intersectionIndex=v.dir>0?Math.floor(position/GRID)+1:Math.ceil(position/GRID)-1;
       const intersection=intersectionIndex*GRID;
