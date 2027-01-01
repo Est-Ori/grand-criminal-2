@@ -83,7 +83,7 @@ Os arquivos são CC0 1.0 e carregados por URL direta; as páginas descrevem efei
 
 - O GLTFLoader usa MeshoptDecoder e KTX2Loader para os modelos e mapas comprimidos.
 - Os modelos selecionam LODs diferentes para computador e celular.
-- Fachadas, marcações viárias e faixas de pedestres usam InstancedMesh quando há repetição.
+- Fachadas, marcações viárias e faixas de pedestres usam InstancedMesh quando há repetição. Prédios, fachadas comerciais e árvores distantes usam visibilidade por distância com histerese; interiores próximos ao jogador continuam visíveis.
 - Os GLBs e mapas KTX2 são carregados de tevy.dev; é necessária conexão com a internet. Se um modelo falhar, ficam os modelos alternativos do jogo.
 - O build é verificado pelo GitHub Actions.
 
