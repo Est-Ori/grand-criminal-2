@@ -1058,7 +1058,7 @@ async function loadWorldMaterials() {
     loadPbrSurface("paving-slabs",2,sidewalkNSMaterial,3,725),
     loadPbrSurface("paving-slabs",2,sidewalkEWMaterial,725,3),
     loadPbrSurface("worn-concrete",2,ground.material,750,750),
-    loadPbrSurface("runoff-turf",2,parkGrassMaterial,31,31)
+    loadPbrSurface("astroturf-runoff",2,parkGrassMaterial,31,31)
   ];
   const results=await Promise.allSettled(jobs);
   results.forEach((result,index)=>{
