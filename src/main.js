@@ -2389,8 +2389,17 @@ function updateMinimap(dt=0,force=false){
   }
   for(const facility of facilityGroups){
     const x=px(facility.entry.x),y=py(facility.entry.z);
-    if(x<2||x>w-2||y<2||y>h-2)continue;
-    ctx.fillStyle="#8fc1d0";ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x+4,y);ctx.lineTo(x,y+4);ctx.lineTo(x-4,y);ctx.closePath();ctx.fill();
+    if(x<7||x>w-7||y<7||y>h-7)continue;
+    ctx.fillStyle="#8fc1d0";ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.closePath();ctx.fill();
+    const code=facility.id==="hospital"?"H":facility.id==="cityHall"?"C":facility.id==="fireStation"?"F":"P";
+    ctx.fillStyle="#102026";ctx.font="900 7px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(code,x,y+0.5);
+  }
+  const transitStops=[{x:18,z:87},{x:-185,z:187},{x:215,z:-213}];
+  for(const stop of transitStops){
+    const x=px(stop.x),y=py(stop.z);
+    if(x<6||x>w-6||y<6||y>h-6)continue;
+    ctx.fillStyle="#a8d7df";ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#18323a";ctx.lineWidth=0.9;ctx.stroke();
   }
   // Current mission target.
   const target=missionTarget();
