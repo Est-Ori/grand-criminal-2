@@ -566,7 +566,8 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
     lateralGrip:isBike?5.5:isBus?6.2:8.5,
     halfW:isBike?0.56:isBus?1.48:1.18,
     halfL:isBike?1.28:isBus?6.2:variant==="pickup"?2.8:2.55,
-    health:100,fuel:100,wheels:[],wheelSpin:0,parked:!ai,model:null,doors:[],driverDoor:null,driverDoorRest:null,doorAngle:0,doorTarget:0,doorCloseTimer:0
+    wheelRadius:isBike?0.34:isBus?0.48:0.36,
+    health:100,fuel:100,wheels:[],wheelSpin:0,steeringParts:[],steeringWheel:null,steeringWheelRest:null,parked:!ai,model:null,doors:[],driverDoor:null,driverDoorRest:null,doorAngle:0,doorTarget:0,doorCloseTimer:0
   };
   root.userData.vehicle = car; vehicles.push(car); return car;
 }
@@ -753,9 +754,15 @@ function applyVehicleModel(vehicle, gltf) {
   vehicle.chassis.add(clone); vehicle.model=clone; vehicle.fallback.visible=false;
   clone.traverse(o=>{
     const n=o.name.toLowerCase();
-    if(n.includes("wheel")&&!n.includes("steering_wheel")) vehicle.wheels.push(o);
-    if(n.includes("steering_wheel")) vehicle.steeringWheel=o;
-    if(n.includes("steer_fl")||n.includes("steer_fr")||n.includes("fork")) vehicle.steeringParts=(vehicle.steeringParts||[]).concat(o);
+    if(n.startsWith("wheel_")&&!n.includes("steering_wheel")){
+      vehicle.wheels.push({node:o,rest:o.quaternion.clone(),front:/wheel_fl|wheel_fr/.test(n)});
+    }
+    if(n.includes("steering_wheel")){
+      vehicle.steeringWheel=o;vehicle.steeringWheelRest=o.quaternion.clone();
+    }
+    if(n.includes("steer_fl")||n.includes("steer_fr")||n.includes("fork")){
+      vehicle.steeringParts.push({node:o,rest:o.quaternion.clone()});
+    }
     if(n.includes("door")){
       const door={node:o,rest:o.quaternion.clone(),sign:/_fl|_rl|left/.test(n)?1:-1};
       vehicle.doors.push(door);
@@ -1333,10 +1340,19 @@ function updateVehicles(dt) {
         v.chassis.rotation.x = THREE.MathUtils.damp(v.chassis.rotation.x, pitch, 5.5, dt);
         v.chassis.rotation.z = THREE.MathUtils.damp(v.chassis.rotation.z, roll, 4.2, dt);
       }
-      if (v.steeringParts) {
-        for (const part of v.steeringParts) part.rotation.y = v.steeringAngle;
+      const spinQuaternion=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),v.wheelSpin);
+      const frontSteerQuaternion=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-v.steeringAngle);
+      for(const wheel of v.wheels){
+        if(wheel.front)wheel.node.quaternion.copy(frontSteerQuaternion).multiply(spinQuaternion).multiply(wheel.rest);
+        else wheel.node.quaternion.copy(spinQuaternion).multiply(wheel.rest);
       }
-      if (v.steeringWheel) v.steeringWheel.rotation.z = -v.steeringAngle * 1.8;
+      for(const part of v.steeringParts){
+        part.node.quaternion.copy(frontSteerQuaternion).multiply(part.rest);
+      }
+      if(v.steeringWheel&&v.steeringWheelRest){
+        const steeringColumn=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-v.steeringAngle*1.8);
+        v.steeringWheel.quaternion.copy(steeringColumn).multiply(v.steeringWheelRest);
+      }
       if (v.driver.userData.armL) {
         v.driver.userData.armL.rotation.y = v.steeringAngle * 0.5;
         v.driver.userData.armR.rotation.y = v.steeringAngle * 0.5;
@@ -1356,8 +1372,12 @@ function updateVehicles(dt) {
       v.lastAcceleration = (v.speed - currentSpeed) / Math.max(dt, 0.0001);
     }
 
-    v.wheelSpin += (v === activeVehicle ? v.speed : v.ai ? v.speed * v.dir : 0) * dt * 2.65;
-    for (const wheel of v.wheels) wheel.rotation.x = v.wheelSpin;
+    const wheelTravelSpeed=v===activeVehicle?v.velocity.length()*(v.speed<0?-1:1):v.ai?v.speed*v.dir:0;
+    v.wheelSpin+=wheelTravelSpeed*dt/Math.max(0.12,v.wheelRadius);
+    if(v!==activeVehicle){
+      const spinQuaternion=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),v.wheelSpin);
+      for(const wheel of v.wheels)wheel.node.quaternion.copy(spinQuaternion).multiply(wheel.rest);
+    }
   }
 
   if(activeVehicle){
