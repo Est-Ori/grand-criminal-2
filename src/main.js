@@ -27,7 +27,7 @@ const I18N = {
     start:"INICIAR JOGO", resumeSave:"CONTINUAR", options:"OPÇÕES", home:"TELA INICIAL", low:"Baixa", medium:"Média", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Qualidade gráfica", volume:"Volume geral", language:"Idioma",
     objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", interact:"E • INTERAGIR", enter:"E • ENTRAR NO VEÍCULO", exit:"E • SAIR DO VEÍCULO",
     walk:"WASD • MOUSE PARA OLHAR • E INTERAGIR", mobile:"Use os controles • arraste o lado direito para olhar",
-    market:"MERCADO 24H", garage:"OFICINA CENTRAL", clothing:"ATELIÊ URBANO", fuelStation:"POSTO ALAMEDA", fuel:"Combustível", leave:"SAIR DA LOJA", buy:"COMPRAR", close:"FECHAR",
+    market:"MERCADO 24H", garage:"OFICINA CENTRAL", clothing:"ATELIÊ URBANO", fuelStation:"POSTO ALAMEDA", fuel:"Combustível", leave:"SAIR DA LOJA", facilityExit:"E • SAIR DO PRÉDIO", facilityEnter:"E • ENTRAR NO PRÉDIO", buy:"COMPRAR", close:"FECHAR",
     snack:"Lanche", repair:"Revisão do veículo", outfit:"Novo visual", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Veículo revisado.",
     talk:"Converse com Joana na oficina", find:"Encontre os documentos no antigo depósito", return:"Volte à oficina e fale com Joana",
     done:"Capítulo concluído", titleline:"Uma cidade viva. Novas histórias. Um novo começo.", pauseHint:"ESC • CONTINUAR",
@@ -40,7 +40,7 @@ const I18N = {
     start:"START GAME", resumeSave:"CONTINUE", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
     objective:"OBJECTIVE", money:"BALANCE", district:"ALAMEDA DOWNTOWN", interact:"E • INTERACT", enter:"E • ENTER VEHICLE", exit:"E • EXIT VEHICLE",
     walk:"WASD • MOUSE LOOK • E INTERACT", mobile:"Use the controls • drag the right side to look",
-    market:"24H MARKET", garage:"CENTRAL GARAGE", clothing:"URBAN ATELIER", fuelStation:"ALAMEDA FUEL", fuel:"Fuel", leave:"LEAVE STORE", buy:"BUY", close:"CLOSE",
+    market:"24H MARKET", garage:"CENTRAL GARAGE", clothing:"URBAN ATELIER", fuelStation:"ALAMEDA FUEL", fuel:"Fuel", leave:"LEAVE STORE", facilityExit:"E • LEAVE BUILDING", facilityEnter:"E • ENTER BUILDING", buy:"BUY", close:"CLOSE",
     snack:"Snack", repair:"Vehicle service", outfit:"New outfit", noMoney:"Not enough money.", bought:"Purchase complete.", repaired:"Vehicle serviced.",
     talk:"Talk to Joana at the garage", find:"Find the documents at the old depot", return:"Return to the garage and talk to Joana",
     done:"Chapter completed", titleline:"A living city. New stories. A new beginning.", pauseHint:"ESC • RESUME",
@@ -53,7 +53,7 @@ const I18N = {
     start:"INICIAR JUEGO", resumeSave:"CONTINUAR", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
     objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", interact:"E • INTERACTUAR", enter:"E • ENTRAR AL VEHÍCULO", exit:"E • SALIR DEL VEHÍCULO",
     walk:"WASD • RATÓN PARA MIRAR • E INTERACTUAR", mobile:"Usa los controles • arrastra el lado derecho para mirar",
-    market:"MERCADO 24H", garage:"TALLER CENTRAL", clothing:"ATELIER URBANO", fuelStation:"GASOLINERA ALAMEDA", fuel:"Combustible", leave:"SALIR DE LA TIENDA", buy:"COMPRAR", close:"CERRAR",
+    market:"MERCADO 24H", garage:"TALLER CENTRAL", clothing:"ATELIER URBANO", fuelStation:"GASOLINERA ALAMEDA", fuel:"Combustible", leave:"SALIR DE LA TIENDA", facilityExit:"E • SALIR DEL EDIFICIO", facilityEnter:"E • ENTRAR AL EDIFICIO", buy:"COMPRAR", close:"CERRAR",
     snack:"Merienda", repair:"Revisión del vehículo", outfit:"Nuevo estilo", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Vehículo revisado.",
     talk:"Habla con Joana en el taller", find:"Encuentra los documentos en el antiguo depósito", return:"Regresa al taller y habla con Joana",
     done:"Capítulo completado", titleline:"Una ciudad viva. Nuevas historias. Un nuevo comienzo.", pauseHint:"ESC • CONTINUAR",
@@ -494,9 +494,9 @@ function createFacilityInterior(kind){
     lamp.position.set(x,5.8,0);room.add(lamp);
     const panel=box(room,2.4,0.08,1.2,mat(0xd8ded9,0.6),x,6.65,0);
   }
-  box(room,8.6,0.18,2.2,trim,0,0.14,-6.5);
-  box(room,8.2,1.25,1.8,plaster,0,0.85,-6.5);
-  box(room,5.2,0.12,0.12,glass,0,1.58,-7.45);
+  box(room,8.6,0.18,2.2,trim,6,0.14,-6.5);
+  box(room,8.2,1.25,1.8,plaster,6,0.85,-6.5);
+  box(room,5.2,0.12,0.12,glass,6,1.58,-7.45);
   for(const x of [-10,-5,5,10]){
     box(room,2.1,0.18,0.8,trim,x,0.52,5.5);
     box(room,2.1,0.72,0.15,plaster,x,0.95,5.82);
@@ -535,13 +535,13 @@ function createFacilityInterior(kind){
     {x:anchor.x,z:anchor.z+depth/2,hw:width/2,hd:0.28},
     {x:anchor.x-11,z:anchor.z-depth/2,hw:5.5,hd:0.28},
     {x:anchor.x+11,z:anchor.z-depth/2,hw:5.5,hd:0.28},
-    {x:anchor.x,z:anchor.z-6.5,hw:4.4,hd:1.2}
+    {x:anchor.x+6,z:anchor.z-6.5,hw:4.4,hd:1.2}
   ];
   const facility={
     id:kind==="hospitalBuilding"?"hospital":kind==="townHall"?"cityHall":kind==="fireStation"?"fireStation":"policeStation",
     kind,title,anchor,room,interiorColliders,
     entry:{x:anchor.x,z:anchor.z-anchor.d/2-7},
-    spawn:{x:anchor.x,z:anchor.z-8}
+    spawn:{x:anchor.x,z:anchor.z-9}
   };
   facilityGroups.push(facility);return facility;
 }
@@ -1538,7 +1538,7 @@ function enterFacility(facility){
   if(anchor.model)anchor.model.visible=false;
   anchor.fallback.visible=false;
   facility.room.visible=true;
-  for(const collider of facility.interiorColliders)staticColliders.push(collider);
+  for(const collider of facility.interiorColliders){staticColliders.push(collider);cameraOcclusionBoxes.push(collider);}
   insideFacility=facility;
   player.position.set(facility.spawn.x,0,facility.spawn.z);
   setFacilityStaffVisible(facility,true);
@@ -1553,6 +1553,7 @@ function leaveFacility(){
   facility.room.visible=false;
   for(const collider of facility.interiorColliders){
     const index=staticColliders.indexOf(collider);if(index>=0)staticColliders.splice(index,1);
+    const cameraIndex=cameraOcclusionBoxes.indexOf(collider);if(cameraIndex>=0)cameraOcclusionBoxes.splice(cameraIndex,1);
   }
   staticColliders.push(anchor.collider);cameraOcclusionBoxes.push(anchor.collider);
   if(anchor.model)anchor.model.visible=true;else anchor.fallback.visible=true;
@@ -1769,6 +1770,12 @@ function interact() {
       energy=100;updateMoney();toast("Atendimento no hospital concluído. Vigor restaurado.");
     }else if(missionIndex>=4&&actor.id==="davi"){
       toast("Davi: confira os horários nos pontos de transporte da cidade.");
+    }else if(missionIndex>=4&&actor.id==="bruno"){
+      toast("Bruno: os avisos municipais e serviços públicos estão disponíveis neste prédio.");
+    }else if(missionIndex>=4&&actor.id==="paulo"){
+      toast("Paulo: o quartel mantém atendimento de emergência à comunidade.");
+    }else if(missionIndex>=4&&actor.id==="ines"){
+      toast("Ines: o balcão de atendimento pode orientar sobre objetos perdidos.");
     }else progressMission(actor);
     return;
   }
@@ -2172,9 +2179,11 @@ function updateMarker(now) {
 }
 function updateContextHint() {
   if(insideStore){setText("#context-hint",t("leave"));return;}
-  if(insideFacility){setText("#context-hint","E • SAIR DE "+insideFacility.title.toUpperCase());return;}
+  if(insideFacility){setText("#context-hint",t("facilityExit"));return;}
   if(inVehicle){setText("#context-hint",t("exit")+" • WASD");return;}
   if(nearestVehicle(5.5)){setText("#context-hint",t("enter"));return;}
+  const facility=nearestFacility();
+  if(facility){setText("#context-hint",t("facilityEnter")+" • "+facility.title);return;}
   const shop=nearestShop();
   if(shop){setText("#context-hint",t("interact")+" • "+shop.title);return;}
   const actor=nearestStoryActor(5);
@@ -2242,9 +2251,15 @@ function updateMinimap(dt=0,force=false){
     ctx.fillRect(x-1.8,y-1.8,3.6,3.6);
   }
   for(const person of storyActors){
+    if(!person.group.visible)continue;
     const x=px(person.group.position.x),y=py(person.group.position.z);
     if(x<2||x>w-2||y<2||y>h-2)continue;
     ctx.fillStyle="#d9bb83";ctx.beginPath();ctx.arc(x,y,2.6,0,Math.PI*2);ctx.fill();
+  }
+  for(const facility of facilityGroups){
+    const x=px(facility.entry.x),y=py(facility.entry.z);
+    if(x<2||x>w-2||y<2||y>h-2)continue;
+    ctx.fillStyle="#8fc1d0";ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x+4,y);ctx.lineTo(x,y+4);ctx.lineTo(x-4,y);ctx.closePath();ctx.fill();
   }
   // Current mission target.
   const target=missionTarget();
@@ -2329,8 +2344,8 @@ function animate() {
   }else{
     player.visible=!inVehicle&&!insideStore;
     const lookAt=new THREE.Vector3(focus.x,1.3,focus.z);
-    const dist=insideStore?5.1:(inVehicle?9.4:6.4);
-    const cameraHeight=insideStore?2.35:(inVehicle?3.7:2.55);
+    const dist=insideFacility?4.7:insideStore?5.1:(inVehicle?9.4:6.4);
+    const cameraHeight=insideFacility?2.1:insideStore?2.35:(inVehicle?3.7:2.55);
     const desired=new THREE.Vector3(focus.x-Math.sin(cameraHeading)*dist,focus.y+cameraHeight+cameraPitch*3.2,focus.z-Math.cos(cameraHeading)*dist);
     const rayX=desired.x-lookAt.x,rayZ=desired.z-lookAt.z;
     let nearestWall=1;
