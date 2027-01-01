@@ -2032,7 +2032,13 @@ function initAudio() {
   const ambience=ctx.createBufferSource();ambience.buffer=ambienceBuffer;ambience.loop=true;
   const ambienceFilter=ctx.createBiquadFilter();ambienceFilter.type="lowpass";ambienceFilter.frequency.value=260;
   const ambienceGain=ctx.createGain();ambienceGain.gain.value=0.012;ambience.connect(ambienceFilter);ambienceFilter.connect(ambienceGain);ambienceGain.connect(master);ambience.start();
-  audio={ctx,master,engine1,engine2,engineGain,ambienceGain};
+  const rainBuffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),rainData=rainBuffer.getChannelData(0);
+  for(let i=0;i<rainData.length;i++)rainData[i]=(Math.random()*2-1)*0.23;
+  const rainSource=ctx.createBufferSource();rainSource.buffer=rainBuffer;rainSource.loop=true;
+  const rainFilter=ctx.createBiquadFilter();rainFilter.type="lowpass";rainFilter.frequency.value=850;
+  const rainGain=ctx.createGain();rainGain.gain.value=0;
+  rainSource.connect(rainFilter);rainFilter.connect(rainGain);rainGain.connect(master);rainSource.start();
+  audio={ctx,master,engine1,engine2,engineGain,ambienceGain,rainGain};
   initRealSfx();
 }
 function playFootstep() {
@@ -2513,6 +2519,56 @@ function updateWorldLabels() {
   for(const actor of storyActors){if(actor.group.visible)show(actor.label,actor.group.position);else actor.label.style.display="none";}
 }
 const clock=new THREE.Clock();
+const rainDropCount=isMobile?460:1450;
+const rainPositions=new Float32Array(rainDropCount*6);
+for(let i=0;i<rainDropCount;i++){
+  const j=i*6,x=range(-82,82),y=range(5,58),z=range(-82,82);
+  rainPositions[j]=x;rainPositions[j+1]=y;rainPositions[j+2]=z;
+  rainPositions[j+3]=x-0.18;rainPositions[j+4]=y-1.55;rainPositions[j+5]=z-0.12;
+}
+const rainGeometry=new THREE.BufferGeometry();
+rainGeometry.setAttribute("position",new THREE.BufferAttribute(rainPositions,3).setUsage(THREE.DynamicDrawUsage));
+rainGeometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,28,0),125);
+const rainMaterial=new THREE.LineBasicMaterial({color:0xb9d0d8,transparent:true,opacity:0,depthWrite:false});
+const rainGroup=new THREE.Group();
+const rainLines=new THREE.LineSegments(rainGeometry,rainMaterial);
+rainGroup.add(rainLines);scene.add(rainGroup);
+let rainIntensity=0;
+function updateWeather(dt,now,daylight){
+  const phase=(now%420)/420;
+  const target=(phase>0.63&&phase<0.82)?0.82:0;
+  rainIntensity=THREE.MathUtils.damp(rainIntensity,target,0.22,dt);
+  const raining=rainIntensity>0.015;
+  rainGroup.visible=raining;
+  if(raining){
+    const focus=inVehicle&&activeVehicle?activeVehicle.root.position:player.position;
+    rainGroup.position.set(focus.x,0,focus.z);
+    const wind=2.4+Math.sin(now*0.17)*1.8,fallSpeed=34+rainIntensity*12;
+    for(let i=0;i<rainDropCount;i++){
+      const j=i*6;
+      rainPositions[j]+=wind*dt;
+      rainPositions[j+1]-=fallSpeed*dt;
+      rainPositions[j+2]+=wind*0.22*dt;
+      rainPositions[j+3]=rainPositions[j]-0.18;
+      rainPositions[j+4]=rainPositions[j+1]-1.55;
+      rainPositions[j+5]=rainPositions[j+2]-0.12;
+      if(rainPositions[j+1]<0){
+        const x=range(-82,82),y=range(34,60),z=range(-82,82);
+        rainPositions[j]=x;rainPositions[j+1]=y;rainPositions[j+2]=z;
+        rainPositions[j+3]=x-0.18;rainPositions[j+4]=y-1.55;rainPositions[j+5]=z-0.12;
+      }
+    }
+    rainGeometry.attributes.position.needsUpdate=true;
+  }
+  rainMaterial.opacity=rainIntensity*0.34;
+  roadMaterial.roughness=THREE.MathUtils.lerp(0.98,0.48,rainIntensity);
+  roadMaterial.metalness=THREE.MathUtils.lerp(0,0.12,rainIntensity);
+  roadMaterial.color.setScalar(1-rainIntensity*0.105);
+  scene.fog.density=0.00082+rainIntensity*0.00034;
+  scene.environmentIntensity=0.82-rainIntensity*0.2;
+  if(audio?.rainGain)audio.rainGain.gain.setTargetAtTime(rainIntensity*0.035,audio.ctx.currentTime,0.8);
+}
+
 const skyDay=new THREE.Color(0x9aaeb8),skyNight=new THREE.Color(0x101c2b);
 const fogColor=new THREE.Color();
 function animate() {
@@ -2520,7 +2576,9 @@ function animate() {
   const dt=Math.min(clock.getDelta(),0.04),now=clock.elapsedTime;
   treeWindTime.value=now;
   const daylight=0.5+0.5*Math.sin(now*0.012+0.9);
-  sun.intensity=0.04+2.2*daylight;hemi.intensity=0.22+1.25*daylight;
+  updateWeather(dt,now,daylight);
+  sun.intensity=(0.04+2.2*daylight)*(1-rainIntensity*0.28);
+  hemi.intensity=(0.22+1.25*daylight)*(1-rainIntensity*0.16);
   const solarAngle=now*0.012+0.9;
   sun.position.set(Math.cos(solarAngle)*260,25+daylight*330,Math.sin(solarAngle)*180);
   fogColor.lerpColors(skyNight,skyDay,daylight);scene.fog.color.copy(fogColor);
