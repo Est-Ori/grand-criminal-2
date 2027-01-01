@@ -2256,7 +2256,7 @@ function interact() {
   }
   const vehicle=nearestVehicle(5.5);
   if(vehicle){
-    inVehicle=true;activeVehicle=vehicle;lastUsedVehicleIndex=vehicles.indexOf(vehicle);vehicle.ai=false;vehicle.parked=false;vehicle.speed=0;vehicle.velocity.set(0,0,0);vehicle.driver.visible=false;
+    inVehicle=true;activeVehicle=vehicle;lastUsedVehicleIndex=vehicles.indexOf(vehicle);vehicle.ai=false;vehicle.parked=false;vehicle.speed=0;vehicle.velocity.set(0,0,0);vehicle.driver.visible=cameraMode===0;
     if(!vehicle.headlights.length&&vehicle.kind!=="bike"){
       for(const side of [-1,1]){
         const headlight=new THREE.SpotLight(0xffedcf,0,46,0.29,0.54,2);
@@ -2511,6 +2511,7 @@ function moveTowards(value, target, step) {
 }
 function updateVehicles(dt) {
   for (const v of vehicles) {
+    if(v===activeVehicle)v.driver.visible=cameraMode===0;
     if(v.doorCloseTimer>0){
       v.doorCloseTimer-=dt;
       if(v.doorCloseTimer<=0)v.doorTarget=0;
