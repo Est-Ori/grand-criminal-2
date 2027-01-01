@@ -545,8 +545,8 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
   const fallback = new THREE.Group(); chassis.add(fallback);
   const paint = mat([0x273e4b,0x8a3430,0x9fa7a7,0x22262a,0x8a744f,0x3f6558][vehicles.length % 6], 0.26, 0.58);
   const isBike=kind==="bike",isBus=kind==="bus";
-  const bodyW=isBike?0.65:isBus?2.65:2.05;
-  const bodyL=isBike?2:isBus?11.8:variant==="fireTruck"?10.53:variant==="ambulance"?7.29:variant==="deliveryVan"?5.95:variant==="police"?5.22:variant==="pickup"?5.3:variant==="minivan"?5.15:variant==="hatchback"?4.1:variant==="suv"?4.65:variant==="taxi"?4.7:4.91;
+  const bodyW=isBike?0.65:isBus?2.49:2.05;
+  const bodyL=isBike?2:isBus?11:variant==="fireTruck"?10.53:variant==="ambulance"?7.29:variant==="deliveryVan"?5.95:variant==="police"?5.22:variant==="pickup"?5.3:variant==="minivan"?5.15:variant==="hatchback"?4.1:variant==="suv"?4.65:variant==="taxi"?4.7:4.91;
   if (kind === "bike") {
     const wheelMat = mat(0x111416, 0.95);
     for (const zz of [-0.74, 0.74]) {
@@ -619,7 +619,7 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
     speed:ai?(isBus?range(6,9):range(7,12)):0,
     aiCruiseSpeed:ai?(isBus?range(8,11):range(9,14)):0,
     velocity:new THREE.Vector3(),steeringAngle:0,
-    wheelBase:isBike?1.32:isBus?6.65:variant==="fireTruck"?5.7:variant==="ambulance"?4.1:variant==="deliveryVan"?3.45:variant==="police"?2.9:variant==="pickup"?3.25:2.72,
+    wheelBase:isBike?1.32:isBus?6.1:variant==="fireTruck"?5.7:variant==="ambulance"?4.1:variant==="deliveryVan"?3.45:variant==="police"?2.9:variant==="pickup"?3.25:2.72,
     maxForwardSpeed:isBike?24:isBus?27:variant==="fireTruck"?25:variant==="ambulance"?31:variant==="deliveryVan"?30:variant==="police"?38:42,
     maxReverseSpeed:isBike?5.5:isBus?4.5:9,
     engineAcceleration:isBike?5.0:isBus?2.4:variant==="fireTruck"?2.5:variant==="ambulance"?3.2:variant==="deliveryVan"?2.9:3.5,
@@ -627,8 +627,8 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
     brakeAcceleration:isBike?10.5:isBus?8.2:9.2,
     rollingResistance:0.48,airDrag:0.017,
     lateralGrip:isBike?5.5:isBus?6.2:8.5,
-    halfW:isBike?0.56:isBus?1.48:variant==="fireTruck"?1.68:variant==="ambulance"?1.34:variant==="deliveryVan"?1.3:1.18,
-    halfL:isBike?1.28:isBus?6.2:variant==="fireTruck"?5.45:variant==="ambulance"?3.78:variant==="deliveryVan"?3.1:variant==="police"?2.72:variant==="pickup"?2.8:variant==="minivan"?2.72:variant==="hatchback"?2.1:variant==="suv"?2.45:2.55,
+    halfW:isBike?0.56:isBus?1.34:variant==="fireTruck"?1.68:variant==="ambulance"?1.34:variant==="deliveryVan"?1.3:1.18,
+    halfL:isBike?1.28:isBus?5.6:variant==="fireTruck"?5.45:variant==="ambulance"?3.78:variant==="deliveryVan"?3.1:variant==="police"?2.72:variant==="pickup"?2.8:variant==="minivan"?2.72:variant==="hatchback"?2.1:variant==="suv"?2.45:2.55,
     wheelRadius:isBike?0.34:isBus?0.48:0.36,
     health:100,fuel:100,wheels:[],wheelSpin:0,steeringParts:[],steeringWheel:null,steeringWheelRest:null,parked:!ai,model:null,doors:[],driverDoor:null,driverDoorRest:null,doorAngle:0,doorTarget:0,doorCloseTimer:0
   };
@@ -758,7 +758,7 @@ const ASSETS = {
   fireTruck:"https://tevy.dev/models/fire-engine/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   deliveryVan:"https://tevy.dev/models/delivery-van/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   wasteBin:"https://tevy.dev/models/waste-bin/v1/lod2.glb",
-  bus:"https://tevy.dev/models/city-bus/v1/lod2.glb",
+  bus:"https://tevy.dev/models/non-step-city-bus/v1/lod2.glb",
   fuelStation:"https://tevy.dev/models/fuel-station/v2/lod2.glb",
   cityLamp:"https://tevy.dev/models/city-street-lamp/v1/lod2.glb",
   trafficLight:"https://tevy.dev/models/traffic-light/v1/lod2.glb",
