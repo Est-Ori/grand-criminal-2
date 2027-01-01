@@ -143,6 +143,8 @@ function makeGroundTexture(color, speckle) {
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500), mat(0x52605b, 1));
 ground.rotation.x = -Math.PI / 2; ground.position.y = -0.22; ground.receiveShadow = true; scene.add(ground);
 const roadMaterial = mat(0xffffff, 0.98, 0, { map: makeGroundTexture("#292f31", true) });
+const sidewalkNSMaterial = M.sidewalk.clone();
+const sidewalkEWMaterial = M.sidewalk.clone();
 const staticColliders = [];
 const buildingAnchors = [];
 const ROAD = 20, GRID = 100, EXTENT = 700;
@@ -158,8 +160,8 @@ function addRoadsAndStreets() {
     addGroundStrip(1450,ROAD,0,road,roadMaterial,-0.1);
     for(const side of [-1,1]){
       const sideX=road+side*(ROAD/2+3),sideZ=road+side*(ROAD/2+3);
-      addGroundStrip(6,1450,sideX,0,M.sidewalk,-0.012);
-      addGroundStrip(1450,6,0,sideZ,M.sidewalk,-0.012);
+      addGroundStrip(6,1450,sideX,0,sidewalkNSMaterial,-0.012);
+      addGroundStrip(1450,6,0,sideZ,sidewalkEWMaterial,-0.012);
       box(scene,0.24,0.24,1450,M.curb,road+side*(ROAD/2+6.15),0.06,0);
       box(scene,1450,0.24,0.24,M.curb,0,0.06,road+side*(ROAD/2+6.15));
       for(let p=-650;p<=650;p+=100){
@@ -634,7 +636,8 @@ async function loadPbrSurface(slug, tileMeters, material, repeatX = 1, repeatY =
 async function loadWorldMaterials() {
   const jobs = [
     loadPbrSurface("asphalt",4,roadMaterial,ROAD/4,1450/4),
-    loadPbrSurface("paving-slabs",2,M.sidewalk,3,725),
+    loadPbrSurface("paving-slabs",2,sidewalkNSMaterial,3,725),
+    loadPbrSurface("paving-slabs",2,sidewalkEWMaterial,725,3),
     loadPbrSurface("runoff-turf",2,ground.material,360,360)
   ];
   const results=await Promise.allSettled(jobs);
