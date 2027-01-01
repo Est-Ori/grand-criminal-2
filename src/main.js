@@ -26,7 +26,7 @@ let lastUsedVehicleIndex=Number.isInteger(savedGame?.vehicle?.index)?savedGame.v
 const I18N = {
   "pt-BR": {
     start:"INICIAR JOGO", resumeSave:"CONTINUAR", newCampaign:"NOVA CAMPANHA", confirmNewCampaign:"Iniciar uma nova campanha? O progresso salvo será substituído.", options:"OPÇÕES", home:"TELA INICIAL", low:"Baixa", medium:"Média", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Qualidade gráfica", volume:"Volume geral", language:"Idioma",
-    objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", weatherClear:"TEMPO LIMPO", weatherRain:"CHUVA", interact:"E • INTERAGIR", enter:"E • ENTRAR NO VEÍCULO", exit:"E • SAIR DO VEÍCULO",
+    objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", weatherClear:"TEMPO LIMPO", weatherRain:"CHUVA", interact:"E • INTERAGIR", enter:"E • ENTRAR NO VEÍCULO", exit:"E • SAIR DO VEÍCULO", hornEnter:"Entre em um veículo para usar a buzina.",
     walk:"WASD • MOUSE PARA OLHAR • E INTERAGIR", mobile:"Use os controles • arraste o lado direito para olhar",
     market:"MERCADO 24H", garage:"OFICINA CENTRAL", clothing:"ATELIÊ URBANO", fuelStation:"POSTO ALAMEDA", fuel:"Combustível", leave:"SAIR DA LOJA", facilityExit:"E • SAIR DO PRÉDIO", facilityEnter:"E • ENTRAR NO PRÉDIO", facilityWelcome:"Você entrou em", facilityGoodbye:"Você saiu de", hospitalName:"Hospital Alameda", cityHallName:"Prefeitura de Alameda", fireStationName:"Quartel de Bombeiros", policeStationName:"Delegacia Central", buy:"COMPRAR", close:"FECHAR",
     snack:"Lanche", repair:"Revisão do veículo", engineTune:"Preparação do motor", handlingTune:"Melhoria de dirigibilidade", engineDesc:"Aumenta aceleração e velocidade máxima. Até 2 níveis.", handlingDesc:"Melhora aderência e frenagem. Até 2 níveis.", maxUpgrade:"Esta melhoria já está no nível máximo.",parkVehicle:"Estacione um veículo perto da oficina para revisar ou preparar.", outfit:"Novo visual", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Veículo revisado.",
@@ -42,7 +42,7 @@ const I18N = {
   },
   en: {
     start:"START GAME", resumeSave:"CONTINUE", newCampaign:"NEW GAME", confirmNewCampaign:"Start a new campaign? The current saved progress will be replaced.", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
-    objective:"OBJECTIVE", money:"BALANCE", district:"ALAMEDA DOWNTOWN", weatherClear:"CLEAR", weatherRain:"RAIN", interact:"E • INTERACT", enter:"E • ENTER VEHICLE", exit:"E • EXIT VEHICLE",
+    objective:"OBJECTIVE", money:"BALANCE", district:"ALAMEDA DOWNTOWN", weatherClear:"CLEAR", weatherRain:"RAIN", interact:"E • INTERACT", enter:"E • ENTER VEHICLE", exit:"E • EXIT VEHICLE", hornEnter:"Enter a vehicle to use the horn.",
     walk:"WASD • MOUSE LOOK • E INTERACT", mobile:"Use the controls • drag the right side to look",
     market:"24H MARKET", garage:"CENTRAL GARAGE", clothing:"URBAN ATELIER", fuelStation:"ALAMEDA FUEL", fuel:"Fuel", leave:"LEAVE STORE", facilityExit:"E • LEAVE BUILDING", facilityEnter:"E • ENTER BUILDING", facilityWelcome:"You entered", facilityGoodbye:"You left", hospitalName:"Alameda Hospital", cityHallName:"Alameda City Hall", fireStationName:"Fire Station", policeStationName:"Central Police Station", buy:"BUY", close:"CLOSE",
     snack:"Snack", repair:"Vehicle service", engineTune:"Engine tune", handlingTune:"Handling upgrade", engineDesc:"Improves acceleration and top speed. Up to 2 levels.", handlingDesc:"Improves grip and braking. Up to 2 levels.", maxUpgrade:"This upgrade is already at the maximum level.",parkVehicle:"Park a vehicle near the garage for service or tuning.", outfit:"New outfit", noMoney:"Not enough money.", bought:"Purchase complete.", repaired:"Vehicle serviced.",
@@ -58,7 +58,7 @@ const I18N = {
   },
   es: {
     start:"INICIAR JUEGO", resumeSave:"CONTINUAR", newCampaign:"NUEVA CAMPAÑA", confirmNewCampaign:"¿Iniciar una nueva campaña? Se reemplazará el progreso guardado.", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
-    objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", weatherClear:"DESPEJADO", weatherRain:"LLUVIA", interact:"E • INTERACTUAR", enter:"E • ENTRAR AL VEHÍCULO", exit:"E • SALIR DEL VEHÍCULO",
+    objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", weatherClear:"DESPEJADO", weatherRain:"LLUVIA", interact:"E • INTERACTUAR", enter:"E • ENTRAR AL VEHÍCULO", exit:"E • SALIR DEL VEHÍCULO", hornEnter:"Entra en un vehículo para usar la bocina.",
     walk:"WASD • RATÓN PARA MIRAR • E INTERACTUAR", mobile:"Usa los controles • arrastra el lado derecho para mirar",
     market:"MERCADO 24H", garage:"TALLER CENTRAL", clothing:"ATELIER URBANO", fuelStation:"GASOLINERA ALAMEDA", fuel:"Combustible", leave:"SALIR DE LA TIENDA", facilityExit:"E • SALIR DEL EDIFICIO", facilityEnter:"E • ENTRAR AL EDIFICIO", facilityWelcome:"Has entrado en", facilityGoodbye:"Has salido de", hospitalName:"Hospital Alameda", cityHallName:"Ayuntamiento de Alameda", fireStationName:"Parque de Bomberos", policeStationName:"Comisaría Central", buy:"COMPRAR", close:"CERRAR",
     snack:"Merienda", repair:"Revisión del vehículo", engineTune:"Ajuste del motor", handlingTune:"Mejora de conducción", engineDesc:"Aumenta la aceleración y velocidad máxima. Hasta 2 niveles.", handlingDesc:"Mejora el agarre y el frenado. Hasta 2 niveles.", maxUpgrade:"Esta mejora ya está al nivel máximo.",parkVehicle:"Estaciona un vehículo cerca del taller para revisarlo o mejorarlo.", outfit:"Nuevo estilo", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Vehículo revisado.",
@@ -2318,7 +2318,7 @@ function updateEngineSound(speed,proximity=0,vehicle=null){
   realSfx.currentEngine=selected;
 }
 function playVehicleHorn(){
-  if(!started||paused||!inVehicle||!activeVehicle){toast("Entre em um veículo para usar a buzina.");return;}
+  if(!started||paused||!inVehicle||!activeVehicle){toast(t("hornEnter"));return;}
   initAudio();
   const ctx=audio?.ctx;if(!ctx)return;
   if(ctx.state==="suspended")ctx.resume();
