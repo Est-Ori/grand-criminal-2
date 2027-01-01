@@ -316,11 +316,11 @@ function makeSeatedDriver(parent, bike = false) {
   torso.position.set(x, baseY + 0.24, front); torso.rotation.x = -0.2; driver.add(torso);
   sphere(driver, 0.145, M.skin, x, baseY + 0.62, front + 0.06);
   sphere(driver, 0.15, M.hair, x, baseY + 0.72, front + 0.06);
-  segment(driver, [x - 0.13, baseY + 0.28, front], [x - 0.22, baseY + 0.16, front + 0.35], 0.07, shirt);
-  segment(driver, [x + 0.13, baseY + 0.28, front], [x + 0.22, baseY + 0.16, front + 0.35], 0.07, shirt);
+  const armL=segment(driver, [x - 0.13, baseY + 0.28, front], [x - 0.22, baseY + 0.16, front + 0.35], 0.07, shirt);
+  const armR=segment(driver, [x + 0.13, baseY + 0.28, front], [x + 0.22, baseY + 0.16, front + 0.35], 0.07, shirt);
   segment(driver, [x - 0.12, baseY + 0.04, front], [x - 0.16, baseY - 0.1, front + 0.32], 0.09, trousers);
   segment(driver, [x + 0.12, baseY + 0.04, front], [x + 0.16, baseY - 0.1, front + 0.32], 0.09, trousers);
-  driver.userData.steeringArms = true; return driver;
+  driver.userData.steeringArms = true; driver.userData.armL=armL; driver.userData.armR=armR; return driver;
 }
 function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1) {
   const root = new THREE.Group(); scene.add(root); root.position.set(x, 0, z); root.rotation.y = angle;
@@ -447,8 +447,8 @@ const ASSETS = {
   walker:"https://tevy.dev/models/casual-walker/v1/lod1.glb",
   woman:"https://tevy.dev/models/hiker/v1/lod1.glb",
   worker:"https://tevy.dev/models/road-worker/v1/lod1.glb",
-  tower:"https://tevy.dev/models/office-tower/v2/lod1.glb",
-  pencil:"https://tevy.dev/models/pencil-building/v1/lod1.glb",
+  tower:"https://tevy.dev/models/office-tower/v2/lod2.glb",
+  pencil:"https://tevy.dev/models/pencil-building/v1/lod2.glb",
   shop:"https://tevy.dev/models/supermarket-shell/v2/lod1.glb",
   sedan:"https://tevy.dev/models/family-sedan/v1/lod1.glb",
   taxi:"https://tevy.dev/models/city-taxi/v1/lod1.glb",
@@ -505,7 +505,6 @@ function applyBuildingModel(anchor, gltf) {
   const clone = gltf.scene.clone(true); prepModel(clone);
   fitModelToDimensions(clone, new THREE.Vector3(anchor.w, anchor.h, anchor.d));
   clone.position.add(new THREE.Vector3(anchor.x, 0, anchor.z));
-  if(anchor.kind==="pencil") clone.rotation.y=rand()>0.5?0:Math.PI/2;
   scene.add(clone); anchor.fallback.visible=false;
 }
 function applyVehicleModel(vehicle, gltf) {
@@ -832,6 +831,7 @@ function updateVehicles(dt) {
       player.position.copy(v.root.position);
       if(v.kind==="bike")v.root.rotation.z=THREE.MathUtils.damp(v.root.rotation.z,-steer*0.13,5,dt);
       if(v.steeringParts)for(const part of v.steeringParts)part.rotation.y=steer*0.3;
+      if(v.driver.userData.armL){v.driver.userData.armL.rotation.y=steer*0.22;v.driver.userData.armR.rotation.y=steer*0.22;}
     }
     v.wheelSpin+=(v===activeVehicle?v.speed:v.ai?v.speed*v.dir:0)*dt*1.4;
     for(const wheel of v.wheels)wheel.rotation.x=v.wheelSpin;
