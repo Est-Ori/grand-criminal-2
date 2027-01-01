@@ -57,7 +57,7 @@ canvas{position:fixed;inset:0;z-index:0;display:block}
 .move-pad>.up{display:block;margin:0 auto 5px}
 .move-pad>div{display:flex;gap:6px}
 .action-pad{display:flex;gap:9px}
-.action-pad button{border-radius:50%;width:60px;height:60px;font-weight:900}
+.action-pad button{border-radius:50%;width:60px;height:60px;font-weight:900}.action-pad #mobile-camera{border-radius:13px;width:47px;height:42px;font-size:10px;letter-spacing:.04em}.action-pad #mobile-sprint{border-radius:13px;width:47px;height:42px;font-size:9px;letter-spacing:.04em;background:rgba(33,55,48,.84)}
 #mobile-interact{background:rgba(176,143,86,.82);border-color:#e7cf9f;color:#111}
 #toast{position:fixed;z-index:9;left:50%;bottom:19%;transform:translateX(-50%);padding:13px 19px;background:rgba(12,23,28,.94);border:1px solid #b89c6a;color:#fff;font-size:12px;letter-spacing:.045em;max-width:88vw;text-align:center;box-shadow:0 12px 35px #0007}
 .world-label,.npc-label{position:fixed;z-index:2;transform:translate(-50%,-50%);padding:5px 9px;background:rgba(9,18,22,.87);border:1px solid #b99d6b;color:#ead8b4;font-size:9px;font-weight:850;letter-spacing:.14em;white-space:nowrap;pointer-events:none}
@@ -73,7 +73,7 @@ canvas{position:fixed;inset:0;z-index:0;display:block}
   #context-hint{bottom:105px;left:15px;font-size:10px;max-width:65vw}
   #mobile-controls{bottom:14px;left:11px;right:11px}
   .move-pad button,.action-pad button{width:47px;height:47px}
-  .action-pad button{width:54px;height:54px}
+  .action-pad button{width:54px;height:54px}.action-pad #mobile-camera,.action-pad #mobile-sprint{width:43px;height:38px}
   .store-item{align-items:flex-start}.store-item button{min-width:105px;font-size:9px}
   .store-footer{font-size:10px}
 }
