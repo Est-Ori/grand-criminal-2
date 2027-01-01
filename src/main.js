@@ -223,10 +223,11 @@ const BUILDING_FACADE_TEXTURE=makeFacadeTexture();
 function makeFallbackBuilding(x, z, w, d, h, palette) {
   const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
   const colors = [0x727d80, 0x9a9b93, 0x5a686d, 0xa8a59a, 0x596873, 0x867c72];
-  const shell = mat(colors[palette % colors.length], 0.9, 0.04,{map:BUILDING_FACADE_TEXTURE,bumpMap:BUILDING_FACADE_TEXTURE,bumpScale:0.018});
-  const facade = box(g, w, h, d, shell, 0, h / 2, 0);
-  facade.material.map.repeat.set(Math.max(2,w/8),Math.max(2,h/8));
-  facade.material.bumpMap.repeat.copy(facade.material.map.repeat);
+  const facadeTexture = BUILDING_FACADE_TEXTURE.clone();
+  facadeTexture.repeat.set(Math.max(2,w/8),Math.max(2,h/8));
+  facadeTexture.needsUpdate = true;
+  const shell = mat(colors[palette % colors.length], 0.9, 0.04,{map:facadeTexture,bumpMap:facadeTexture,bumpScale:0.018});
+  box(g, w, h, d, shell, 0, h / 2, 0);
   box(g, w + 0.8, 0.7, d + 0.8, M.concrete, 0, 0.4, 0);
   const floors = Math.min(8, Math.max(2, Math.floor(h / 6.2)));
   const cols = Math.min(7, Math.max(2, Math.floor(w / 4.5)));
