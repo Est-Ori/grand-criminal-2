@@ -887,7 +887,7 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
   }
   const car = {
     root,chassis,kind,variant,fallback,driver,passengers,ai,axis,dir,
-    brakeLights:fallback.userData.brakeLights||[],headlights:[],
+    brakeLights:fallback.userData.brakeLights||[],headlights:[],turnIndicatorLights:{left:[],right:[]},turnSignal:"off",turnSignalHold:0,
     speed:ai?(isBus?range(6,9):range(7,12)):0,
     aiCruiseSpeed:ai?(isBus?range(8,11):range(9,14)):0,
     velocity:new THREE.Vector3(),steeringAngle:0,
@@ -910,6 +910,16 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
   };
   car.upgrades={engine:0,handling:0};
   applyVehicleUpgrades(car);
+  for(const side of [-1,1]){
+    const direction=side<0?"left":"right";
+    for(const z of [bodyL*0.43,-bodyL*0.43]){
+      const indicatorMat=mat(0x5b3815,0.36,0.05,{emissive:0xff9a24,emissiveIntensity:0.025});
+      const lamp=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.09,0.12),indicatorMat);
+      lamp.position.set(side*(bodyW*0.48),isBus?1.28:0.69,z);
+      lamp.castShadow=false;car.chassis.add(lamp);
+      car.turnIndicatorLights[direction].push(indicatorMat);
+    }
+  }
   root.userData.vehicle = car; vehicles.push(car); return car;
 }
 function addTraffic() {
@@ -2178,6 +2188,8 @@ function interact() {
       }
     }
     inVehicle=false;activeVehicle.speed=0;activeVehicle.velocity.set(0,0,0);activeVehicle.parked=true;activeVehicle.driver.visible=false;
+    activeVehicle.turnSignal="off";activeVehicle.turnSignalHold=0;
+    for(const side of ["left","right"])for(const material of activeVehicle.turnIndicatorLights[side])material.emissiveIntensity=0.025;
     for(const lamp of activeVehicle.headlights)lamp.intensity=0;
     activeVehicle.doorTarget=1;activeVehicle.doorCloseTimer=0.85;player.visible=true;
     const a=activeVehicle.root.rotation.y;
@@ -2510,6 +2522,13 @@ function updateVehicles(dt) {
       const maxSteerAngle = (v.kind === "bike" ? 0.44 : 0.52) / (1 + (v.speed * v.speed) / 60);
       const desiredSteer = steerInput * maxSteerAngle;
       v.steeringAngle = THREE.MathUtils.damp(v.steeringAngle, desiredSteer, 7.5, dt);
+      if(Math.abs(steerInput)>0.32&&Math.abs(v.speed)>2.2){
+        v.turnSignal=steerInput>0?"right":"left";
+        v.turnSignalHold=1.25;
+      }else if(v.turnSignalHold>0){
+        v.turnSignalHold=Math.max(0,v.turnSignalHold-dt);
+        if(v.turnSignalHold===0&&Math.abs(v.steeringAngle)<0.045)v.turnSignal="off";
+      }else if(Math.abs(v.steeringAngle)<0.045)v.turnSignal="off";
 
       // Bicycle-model steering: positive D/right input rotates the heading to the right.
       const oldForward = new THREE.Vector3(Math.sin(v.root.rotation.y),0,Math.cos(v.root.rotation.y));
@@ -2571,6 +2590,11 @@ function updateVehicles(dt) {
         const daylight=0.5+0.5*Math.sin(clock.elapsedTime*0.012+0.9);
         const nightFactor=THREE.MathUtils.clamp((0.42-daylight)/0.42,0,1);
         for(const lamp of v.headlights)lamp.intensity=nightFactor*38;
+      }
+      const signalBlink=Math.sin(clock.elapsedTime*Math.PI*4)>0;
+      for(const side of ["left","right"]){
+        const activeSignal=v.turnSignal===side&&signalBlink;
+        for(const material of v.turnIndicatorLights[side])material.emissiveIntensity=activeSignal?2.1:0.025;
       }
       v.lastAcceleration = (v.speed - currentSpeed) / Math.max(dt, 0.0001);
     }
