@@ -208,6 +208,12 @@ function addRoadsAndStreets() {
     addGroundStrip(1450,ROAD,0,road,roadMaterial,-0.1);
     for(const side of [-1,1]){
       const sideX=road+side*(ROAD/2+3),sideZ=road+side*(ROAD/2+3);
+      if(Math.abs(i)<=2){
+        for(let p=-96;p<=96;p+=72){
+          sidewalkModuleAnchors.push({x:sideX,z:p,yaw:side>0?Math.PI:0});
+          sidewalkModuleAnchors.push({x:p,z:sideZ,yaw:side>0?Math.PI/2:-Math.PI/2});
+        }
+      }
       addGroundStrip(6,1450,sideX,0,sidewalkNSMaterial,-0.012);
       addGroundStrip(1450,6,0,sideZ,sidewalkEWMaterial,-0.012);
       box(scene,0.24,0.24,1450,M.curb,road+side*(ROAD/2+6.15),0.06,0);
@@ -246,6 +252,7 @@ function addRoadsAndStreets() {
 }
 const dynamicStreetLights=[];
 const streetLampAnchors=[];
+const sidewalkModuleAnchors=[];
 const streetTreeAnchors=[];
 const parkTreeAnchors=[];
 const trafficSignals=[];
@@ -262,7 +269,7 @@ function createTrafficSignal(x,z,yaw,axis){
   sphere(group,0.112,red,0,3.39,0.227);
   sphere(group,0.112,amber,0,3.06,0.227);
   sphere(group,0.112,green,0,2.73,0.227);
-  trafficSignals.push({axis,red,amber,green});
+  trafficSignals.push({axis,red,amber,green,root,x,z,yaw});
   staticColliders.push({x,z,hw:0.2,hd:0.2});
 }
 function trafficSignalState(axis,now){
@@ -723,6 +730,10 @@ const ASSETS = {
   fuelStation:"https://tevy.dev/models/fuel-station/v2/lod2.glb",
   cityLamp:"https://tevy.dev/models/city-street-lamp/v1/lod2.glb",
   trafficLight:"https://tevy.dev/models/traffic-light/v1/lod2.glb",
+  horizontalSignal:"https://tevy.dev/models/horizontal-traffic-signal/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  sidewalkFence:"https://tevy.dev/models/city-sidewalk-guard-fence-12-m/v1/lod2.glb",
+  stopSign:"https://tevy.dev/models/stop-sign/v1/lod2.glb",
+  streetBin:"https://tevy.dev/models/city-litter-bin/v1/lod2.glb"
   planter:"https://tevy.dev/models/concrete-planter/v1/lod2.glb",
   bench:"https://tevy.dev/models/park-bench/v1/lod2.glb",
   hydrant:"https://tevy.dev/models/fire-hydrant/v1/lod2.glb",
@@ -882,7 +893,48 @@ function applyVehicleModel(vehicle, gltf) {
     }
   });
 }
+function addImportedSidewalkModules(){
+  if(loadedModels.sidewalkFence){
+    for(const section of sidewalkModuleAnchors){
+      const clone=loadedModels.sidewalkFence.scene.clone(true);
+      prepModel(clone);
+      fitModelToDimensions(clone,new THREE.Vector3(6,0.98,12));
+      clone.position.set(section.x,0.02,section.z);
+      clone.rotation.y=section.yaw;
+      scene.add(clone);
+    }
+  }
+}
 function addImportedStreetProps(){
+  if(loadedModels.horizontalSignal){
+    for(let i=0;i<trafficSignals.length;i+=4){
+      const signal=trafficSignals[i];
+      const model=loadedModels.horizontalSignal.scene.clone(true);prepModel(model);
+      fitModelToDimensions(model,new THREE.Vector3(5.21,6.06,0.66));
+      model.position.set(signal.x,0,signal.z);
+      model.rotation.y=signal.yaw;
+      scene.add(model);
+      signal.root.visible=false;
+    }
+  }
+  if(loadedModels.stopSign){
+    const stops=[[-52,113,Math.PI/2],[148,-113,-Math.PI/2],[-248,-13,0],[352,113,Math.PI],[ -452,-113,0],[452,213,Math.PI/2]];
+    for(const [x,z,yaw] of stops){
+      const sign=loadedModels.stopSign.scene.clone(true);prepModel(sign);
+      fitModelToDimensions(sign,new THREE.Vector3(0.9,2.95,0.09));
+      sign.position.set(x,0,z);sign.rotation.y=yaw;scene.add(sign);
+      staticColliders.push({x,z,hw:0.12,hd:0.12});
+    }
+  }
+  if(loadedModels.streetBin){
+    const bins=[[-16,-66],[16,-166],[-16,134],[16,234],[-116,-16],[84,16],[184,-16],[284,16]];
+    for(const [x,z] of bins){
+      const bin=loadedModels.streetBin.scene.clone(true);prepModel(bin);
+      fitModelToDimensions(bin,new THREE.Vector3(0.63,1.08,0.68));
+      bin.position.set(x,0,z);scene.add(bin);
+      staticColliders.push({x,z,hw:0.3,hd:0.32});
+    }
+  }
   const place=(key,target,position,yaw=0,collider=null)=>{
     const source=loadedModels[key];if(!source)return null;
     const clone=source.scene.clone(true);prepModel(clone);fitModelToDimensions(clone,target);
@@ -1083,6 +1135,7 @@ async function loadProductionAssets() {
       tree.position.set(anchor.x,0,anchor.z);scene.add(tree);anchor.root.visible=false;
     }
   }
+  addImportedSidewalkModules();
   addImportedStreetProps();
   console.info("Carregamento de modelos concluído. Fallbacks permanecem ativos para assets indisponíveis.");
 }
