@@ -383,21 +383,25 @@ function makeFallbackBuilding(x, z, w, d, h, palette) {
 function addCityBlocks() {
   addRoadsAndStreets();
   for (let gx = -6; gx <= 6; gx++) for (let gz = -6; gz <= 6; gz++) {
-    if ((gx === 0 && gz === 0) || (gx === 0 && gz === -1) || (gx === 2 && gz === -2) || (gx === 1 && gz === 0) || (gx === -2 && gz === 0) || (gx === -3 && gz === 2) || (gx === 3 && gz === -3) || (gx === -4 && gz === 3)) continue;
+    if ((gx === 0 && gz === 0) || (gx === 0 && gz === -1) || (gx === 2 && gz === -2) || (gx === 1 && gz === 0) || (gx === -2 && gz === 0) || (gx === -3 && gz === 2) || (gx === 3 && gz === -3) || (gx === -4 && gz === 3) || (gx === -3 && gz === -3) || (gx === 3 && gz === 3) || (gx === 4 && gz === -3)) continue;
     const centerX = gx * GRID + GRID / 2, centerZ = gz * GRID + GRID / 2;
     const count = (Math.abs(gx) < 3 && Math.abs(gz) < 3) ? 1 : (rand() > 0.55 ? 2 : 1);
     for (let k = 0; k < count; k++) {
       const roll=rand();
       const central=Math.abs(gx)<3&&Math.abs(gz)<3;
-      const kind=(gx===4&&gz===1&&k===0)?"townHall":
+      const kind=(gx===-3&&gz===-3&&k===0)?"fireStation":
+        (gx===3&&gz===3&&k===0)?"policeStation":
+        (gx===4&&gz===-3&&k===0)?"hospitalBuilding":
+        (gx===4&&gz===1&&k===0)?"townHall":
         central&&roll>0.72?"tower":
         roll<0.15?"koreanVilla":
         roll<0.34?"mixedTenant":
         roll<0.52?"apartmentBlock":
         roll<0.67?"apartment":
         roll<0.83?"pencil":"fallback";
-      const x=centerX+(k===0?-17:18)+range(-4,4);
-      const z=centerZ+(k===0?13:-15)+range(-4,4);
+      const specialLandmark=kind==="fireStation"||kind==="policeStation"||kind==="hospitalBuilding";
+      const x=specialLandmark?centerX:centerX+(k===0?-17:18)+range(-4,4);
+      const z=specialLandmark?centerZ:centerZ+(k===0?13:-15)+range(-4,4);
       const dimensions={
         tower:[46.6,29.3,70.9],
         apartment:[42.2,18.5,63.2],
@@ -405,7 +409,10 @@ function addCityBlocks() {
         mixedTenant:[12.28,11.62,25.45],
         apartmentBlock:[30.24,17.3,22.32],
         koreanVilla:[12.59,11.9,15.67],
-        townHall:[36,34,31.22]
+        townHall:[36,34,31.22],
+        fireStation:[30.835,32,18.4],
+        policeStation:[31.175,29.5,19.36],
+        hospitalBuilding:[54,38.5,32.34]
       };
       const dims=dimensions[kind]||[range(22,36),range(20,34),range(18,62)];
       const [w,d,h]=dims;
@@ -738,6 +745,9 @@ const ASSETS = {
   apartmentBlock:"https://tevy.dev/models/apartment-block/v2/lod1.glb",
   koreanVilla:"https://tevy.dev/models/korean-villa-block/v1/lod1.glb",
   townHall:"https://tevy.dev/models/town-hall/v1/lod2.glb",
+  fireStation:"https://tevy.dev/models/fire-station/v1/lod2.glb",
+  policeStation:"https://tevy.dev/models/police-station/v1/lod2.glb",
+  hospitalBuilding:"https://tevy.dev/models/hospital-building/v2/lod2.glb",
   bollard:"https://tevy.dev/models/black-steel-street-bollard/v1/lod2.glb",
   parkingSign:"https://tevy.dev/models/parking-sign/v1/lod2.glb",
   noParkingSign:"https://tevy.dev/models/no-parking-sign/v1/lod2.glb",
