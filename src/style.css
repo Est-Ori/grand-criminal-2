@@ -120,3 +120,7 @@ canvas{position:fixed;inset:0;z-index:0;display:block}
   #store-panel #store-description{font-size:11px;margin:-8px 0 12px}
   #store-panel .store-item{padding:9px 0}
 }
+
+
+#minimap{position:absolute;right:17px;top:116px;width:176px;height:176px;border-radius:50%;border:1px solid rgba(226,235,226,.52);background:rgba(8,16,19,.82);box-shadow:0 12px 34px rgba(0,0,0,.35);pointer-events:none;opacity:.96}
+@media(max-width:760px){#minimap{right:10px;top:103px;width:132px;height:132px;border-width:1px}}
