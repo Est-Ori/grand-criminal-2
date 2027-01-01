@@ -1181,6 +1181,26 @@ function addImportedSignalModels(){
     signal.greenBulb.position.set(0.43,5.38,0.42);
   }
 }
+function addFallbackBusShelter(x,z,yaw=0){
+  const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=yaw;scene.add(group);
+  const steel=mat(0x3f5054,0.45,0.7);
+  const glass=mat(0x8ba5a6,0.22,0.24,{transparent:true,opacity:0.42});
+  const roof=mat(0x303b40,0.32,0.62);
+  box(group,5.1,0.18,1.95,roof,0,2.45,0);
+  for(const side of [-2.35,2.35]){
+    for(const depth of [-0.78,0.78]){
+      box(group,0.12,2.4,0.12,steel,side,1.2,depth);
+    }
+    box(group,0.08,1.9,1.35,glass,side,1.18,0);
+  }
+  box(group,4.5,1.65,0.08,glass,0,1.25,0.86);
+  box(group,3.6,0.14,0.55,steel,0,0.62,-0.38);
+  box(group,3.6,0.62,0.12,steel,0,0.95,-0.62);
+  box(group,1.05,1.2,0.12,steel,1.85,1.85,-0.8);
+  box(group,0.9,0.88,0.04,mat(0xacc3bf,0.55,0.04),1.85,1.92,-0.89);
+  box(group,3.3,0.08,0.09,mat(0xe0d0ac,0.65,0.04),0,2.54,0);
+  return group;
+}
 function addImportedStreetProps(){
   if(loadedModels.stopSign){
     const stops=[[-52,113,Math.PI/2],[148,-113,-Math.PI/2],[-248,-13,0],[352,113,Math.PI],[ -452,-113,0],[452,213,Math.PI/2]];
@@ -1228,9 +1248,11 @@ function addImportedStreetProps(){
   for(const [x,z] of benches)place("bench",new THREE.Vector3(1.8,0.92,0.68),{x,z},Math.PI,{hw:0.95,hd:0.38});
   const hydrants=[[-13,-190],[13,-90],[-13,110],[13,210],[-113,-13],[87,13],[213,-13],[313,13]];
   for(const [x,z] of hydrants)place("hydrant",new THREE.Vector3(0.39,0.83,0.36),{x,z},0,{hw:0.22,hd:0.2});
-  place("busShelter",new THREE.Vector3(4.64,2.5,1.66),{x:18,z:87},0,{hw:2.35,hd:0.9});
-  place("busShelter",new THREE.Vector3(4.64,2.5,1.66),{x:-185,z:187},Math.PI/2,{hw:0.9,hd:2.35});
-  place("busShelter",new THREE.Vector3(4.64,2.5,1.66),{x:215,z:-213},Math.PI/2,{hw:0.9,hd:2.35});
+  const busStops=[{x:18,z:87,yaw:0},{x:-185,z:187,yaw:Math.PI/2},{x:215,z:-213,yaw:Math.PI/2}];
+  for(const stop of busStops){
+    if(loadedModels.busShelter)place("busShelter",new THREE.Vector3(4.64,2.5,1.66),{x:stop.x,z:stop.z},stop.yaw,{hw:2.35,hd:0.9});
+    else addFallbackBusShelter(stop.x,stop.z,stop.yaw);
+  }
   const binSpots=[];
   for(let x=-560;x<=560;x+=80){
     for(const z of [-14,14])binSpots.push([x,z]);
