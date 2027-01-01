@@ -931,7 +931,7 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
   }
   const car = {
     root,chassis,kind,variant,fallback,driver,passengers,ai,axis,dir,
-    brakeLights:fallback.userData.brakeLights||[],headlights:[],emergency:["police","ambulance","fireTruck"].includes(variant),sirenActive:false,sirenAudio:null,sirenLights:[],paintMaterials:[paint],paintHex:paint.color.getHex(),turnIndicatorLights:{left:[],right:[]},turnSignal:"off",turnSignalHold:0,
+    brakeLights:fallback.userData.brakeLights||[],headlights:[],wipers:[],emergency:["police","ambulance","fireTruck"].includes(variant),sirenActive:false,sirenAudio:null,sirenLights:[],paintMaterials:[paint],paintHex:paint.color.getHex(),turnIndicatorLights:{left:[],right:[]},turnSignal:"off",turnSignalHold:0,
     speed:ai?(isBus?range(6,9):range(7,12)):0,
     aiCruiseSpeed:ai?(isBus?range(8,11):range(9,14)):0,
     velocity:new THREE.Vector3(),steeringAngle:0,
@@ -962,6 +962,19 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
       lamp.position.set(side*(bodyW*0.48),isBus?1.28:0.69,z);
       lamp.castShadow=false;car.chassis.add(lamp);
       car.turnIndicatorLights[direction].push(indicatorMat);
+    }
+  }
+  if(kind!=="bike"){
+    const count=isBus?1:2;
+    for(let i=0;i<count;i++){
+      const side=count===1?0:(i===0?-1:1);
+      const pivot=new THREE.Group();
+      pivot.position.set(side*(isBus?0.62:0.38),isBus?2.52:1.48,isBus?bodyL*0.475:bodyL*0.385);
+      chassis.add(pivot);
+      const bladeLength=isBus?1.55:1.08;
+      box(pivot,bladeLength,0.035,0.055,mat(0x1c2327,0.62,0.22),side*bladeLength*0.32,0,0);
+      sphere(pivot,0.055,mat(0x20282c,0.52,0.3),0,0,0);
+      car.wipers.push({pivot,side:side||1});
     }
   }
   if(car.emergency){
@@ -1333,6 +1346,7 @@ function applyVehicleModel(vehicle, gltf) {
   vehicle.chassis.add(clone); vehicle.model=clone; vehicle.fallback.visible=false;
   clone.traverse(o=>{
     const n=o.name.toLowerCase();
+    if(n.includes("wiper"))vehicle.wipers.push({node:o,rest:o.quaternion.clone(),side:/left|_l/.test(n)?-1:1});
     if(n.startsWith("wheel_")&&!n.includes("steering_wheel")){
       vehicle.wheels.push({node:o,rest:o.quaternion.clone(),front:/wheel_fl|wheel_fr/.test(n)});
     }
@@ -2655,6 +2669,16 @@ function updateVehicles(dt) {
       for(const door of v.busDoorNodes){
         const swing=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),door.sign*0.62*v.busDoorOpen);
         door.node.quaternion.copy(door.rest).multiply(swing);
+      }
+    }
+    if(v.wipers.length){
+      const wipeAmount=rainIntensity>0.18?Math.sin(clock.elapsedTime*8.5)*0.58:0;
+      for(const wiper of v.wipers){
+        if(wiper.pivot)wiper.pivot.rotation.y=wipeAmount*(wiper.side||1);
+        else if(wiper.node&&wiper.rest){
+          const sweep=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),wipeAmount*(wiper.side||1));
+          wiper.node.quaternion.copy(wiper.rest).multiply(sweep);
+        }
       }
     }
     if(v.doorCloseTimer>0){
