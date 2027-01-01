@@ -79,6 +79,13 @@ Páginas de origem: https://tevy.dev/materials/asphalt · https://tevy.dev/mater
 
 Os arquivos são CC0 1.0 e carregados por URL direta; as páginas descrevem efeitos gerados por IA e dedicados ao domínio público. O sistema alterna amostras de motor conforme veículo, velocidade e proximidade; os passos acompanham o movimento do personagem. Os veículos também animam limpadores de para-brisa durante a chuva, usando os pivôs do modelo quando disponíveis e peças alternativas quando necessário. Faróis automáticos acendem nos veículos próximos durante a noite e são removidos da cena quando deixam de ser necessários. Se a conexão externa estiver indisponível, o motor sintetizado continua como fallback.
 
+## Controles compatíveis
+
+- Teclado: WASD/setas para movimentação e direção, Espaço para frear, Shift para correr, E para interagir, V para alternar câmera, H para buzina e G para sirene de veículos de emergência.
+- Toque: direcional virtual, interação, freio, corrida, câmera, buzina e sirene contextual.
+- Gamepad padrão: analógico esquerdo ou direcional para mover/dirigir, RT para acelerar, LT para frear, analógico direito para câmera, A para interagir, B para alternar câmera, X para buzina, Y para sirene e Start para pausar.
+- As entradas de teclado, toque e gamepad são mantidas separadamente para que um dispositivo não solte uma tecla ainda pressionada por outro.
+
 ## Carregamento e desempenho
 
 - O GLTFLoader usa MeshoptDecoder e KTX2Loader para os modelos e mapas comprimidos.
