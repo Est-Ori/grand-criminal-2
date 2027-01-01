@@ -87,8 +87,8 @@ Os arquivos são CC0 1.0 e carregados por URL direta; as páginas descrevem efei
 
 ## Estado atual das simulações
 
-- A direção usa um modelo cinemático com aceleração progressiva, marcha à ré, frenagem, grip lateral e inclinação da carroceria; não é uma simulação completa de suspensão, pneus e deformação.
+- A direção usa um modelo cinemático com aceleração progressiva, marcha à ré, frenagem, grip lateral e inclinação da carroceria. Colisões reduzem a condição do veículo, o motor perde desempenho conforme o desgaste e a oficina restaura o veículo; não é uma simulação completa de suspensão, pneus e deformação.
 - As árvores importadas usam o atributo de vento dos modelos e balançam suavemente; as colisões de pedestres, prédios e veículos usam círculos e caixas orientadas (OBB/SAT), não corpos rígidos com deformação.
 - O trânsito segue rotas em faixas, respeita fases de semáforos e reduz a velocidade diante de obstáculos. O ônibus urbano possui fileiras de assentos e passageiros sentados; ainda não existe navegação urbana complexa com mudança de faixa e rotas dinâmicas.
-- O áudio de motor, passos e ambiente é sintetizado via Web Audio, não gravações de estúdio.
+- O HUD veicular exibe velocidade, marcha, combustível e condição mecânica. O áudio de motor, passos e ambiente combina amostras externas com síntese Web Audio de fallback.
 - O mercado, a oficina, o ateliê, o posto e os interiores do hospital, prefeitura, quartel e delegacia são acessíveis. Há compras, revisão, abastecimento, recuperação de vigor, funcionários interativos e quatro capítulos de campanha.
