@@ -528,21 +528,21 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
 }
 function addTraffic() {
   const lanes = [-500,-300,-100,100,300,500];
-  for (let i = 0; i < 22; i++) {
+  for (let i = 0; i < (isMobile ? 18 : 30); i++) {
     const axis = i % 2 ? "x" : "z", lane = lanes[Math.floor(i / 2) % lanes.length] + (i % 4 < 2 ? -4.5 : 4.5);
     const dir = i % 4 < 2 ? 1 : -1;
-    const pos = range(-620, 620);
+    const pos = rand() < 0.58 ? range(-260,260) : range(-620,620);
     const variant = i % 9 === 0 ? "pickup" : i % 4 === 0 ? "taxi" : "sedan";
     makeVehicle("car", axis === "x" ? pos : lane, axis === "x" ? lane : pos,
       axis === "x" ? (dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (dir > 0 ? 0 : Math.PI),
       true, axis, dir, variant);
   }
   for (let i = 0; i < 3; i++) makeVehicle("bike", range(-90,90), range(170,280), Math.PI / 2, true, "x", 1);
-  makeVehicle("bus",-580,104.5,Math.PI/2,true,"x",1,"bus");
+  makeVehicle("bus",-240,104.5,Math.PI/2,true,"x",1,"bus");
   // Vehicles intentionally parked at reachable curbside spaces.
-  makeVehicle("car", 20, 34, Math.PI / 2, false);
-  makeVehicle("car", 165, 60, -Math.PI / 2, false);
-  makeVehicle("bike", -165, -34, Math.PI, false);
+  makeVehicle("car", 17, 42, Math.PI / 2, false);
+  makeVehicle("car", 151, 47, -Math.PI / 2, false);
+  makeVehicle("bike", -150, -42, Math.PI, false);
 }
 addTraffic();
 
@@ -1279,7 +1279,7 @@ function animate() {
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),0.04),now=clock.elapsedTime;
   const daylight=0.5+0.5*Math.sin(now*0.012+0.9);
-  sun.intensity=0.24+2.05*daylight;hemi.intensity=0.42+1.12*daylight;
+  sun.intensity=0.04+2.2*daylight;hemi.intensity=0.22+1.25*daylight;
   fogColor.lerpColors(skyNight,skyDay,daylight);scene.fog.color.copy(fogColor);
   const skyName=daylight>0.28?"day":daylight>0.11?"dusk":"night";
   if(skyTextures[skyName]&&activeSkyName!==skyName){
