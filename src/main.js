@@ -215,7 +215,7 @@ function makeFallbackBuilding(x, z, w, d, h, palette) {
 function addCityBlocks() {
   addRoadsAndStreets();
   for (let gx = -6; gx <= 6; gx++) for (let gz = -6; gz <= 6; gz++) {
-    if ((gx === 0 && gz === 0) || (gx === 2 && gz === -2) || (gx === 1 && gz === 0) || (gx === -2 && gz === 0)) continue;
+    if ((gx === 0 && gz === 0) || (gx === 0 && gz === -1) || (gx === 2 && gz === -2) || (gx === 1 && gz === 0) || (gx === -2 && gz === 0) || (gx === -3 && gz === 2)) continue;
     const centerX = gx * GRID + GRID / 2, centerZ = gz * GRID + GRID / 2;
     const count = (Math.abs(gx) < 3 && Math.abs(gz) < 3) ? 1 : (rand() > 0.55 ? 2 : 1);
     for (let k = 0; k < count; k++) {
@@ -343,7 +343,7 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1) {
       box(fallback, 0.35, 0.16, 0.08, mat(0xb32c26, 0.4, 0.1, { emissive:0x5e100b }), xx, 0.7, 2.42);
     }
   }
-  const driver = makeSeatedDriver(root, kind === "bike");
+  const driver = makeSeatedDriver(root, kind === "bike");driver.visible=ai;
   const car = {
     root, kind, fallback, driver, ai, axis, dir, speed: ai ? range(5, 9) : 0,
     halfW: kind === "bike" ? 0.56 : 1.18, halfL: kind === "bike" ? 1.28 : 2.55,
@@ -644,14 +644,14 @@ function buyStoreItem(id,shop) {
 function interact() {
   if(insideStore){leaveShop();return;}
   if(inVehicle&&activeVehicle){
-    inVehicle=false;activeVehicle.speed=0;activeVehicle.parked=true;player.visible=true;
+    inVehicle=false;activeVehicle.speed=0;activeVehicle.parked=true;activeVehicle.driver.visible=false;player.visible=true;
     const a=activeVehicle.root.rotation.y;
     player.position.set(activeVehicle.root.position.x+Math.cos(a)*2.6,0,activeVehicle.root.position.z-Math.sin(a)*2.6);
     activeVehicle=null;toast(t("exit"));return;
   }
   const vehicle=nearestVehicle(5.5);
   if(vehicle){
-    inVehicle=true;activeVehicle=vehicle;vehicle.ai=false;vehicle.parked=false;vehicle.speed=0;
+    inVehicle=true;activeVehicle=vehicle;vehicle.ai=false;vehicle.parked=false;vehicle.speed=0;vehicle.driver.visible=false;
     player.visible=false;player.position.copy(vehicle.root.position);toast("Veículo ocupado.");return;
   }
   const shop=nearestShop();
@@ -691,12 +691,12 @@ function playFootstep() {
   const gain=ctx.createGain();gain.gain.setValueAtTime(0.045,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.075);
   src.connect(filter);filter.connect(gain);gain.connect(master);src.start();
 }
-function updateEngineSound(speed) {
+function updateEngineSound(speed,proximity=0) {
   if(!audio)return;
   const s=Math.abs(speed),{ctx,engine1,engine2,engineGain}=audio;
   engine1.frequency.setTargetAtTime(42+s*4.2,ctx.currentTime,0.08);
   engine2.frequency.setTargetAtTime(21+s*2.1,ctx.currentTime,0.08);
-  engineGain.gain.setTargetAtTime(inVehicle?Math.min(0.075,0.012+s*0.0018):0,ctx.currentTime,0.12);
+  engineGain.gain.setTargetAtTime(Math.min(0.075,0.009+s*0.0016)*proximity,ctx.currentTime,0.12);
 }
 function applyVolume() { if(audio)audio.master.gain.setTargetAtTime(settings.volume,audio.ctx.currentTime,0.05); }
 
@@ -788,7 +788,12 @@ function updateVehicles(dt) {
     v.wheelSpin+=(v===activeVehicle?v.speed:v.ai?v.speed*v.dir:0)*dt*1.4;
     for(const wheel of v.wheels)wheel.rotation.x=v.wheelSpin;
   }
-  updateEngineSound(activeVehicle?activeVehicle.speed:0);
+  if(activeVehicle)updateEngineSound(activeVehicle.speed,1);
+  else {
+    let heard=null,dist=72;
+    for(const v of vehicles){if(!v.ai)continue;const d=Math.hypot(v.root.position.x-player.position.x,v.root.position.z-player.position.z);if(d<dist){dist=d;heard=v;}}
+    updateEngineSound(heard?heard.speed:0,heard?Math.pow(1-dist/72,1.7)*0.3:0);
+  }
 }
 function updatePedestrians(dt,now) {
   for(const p of people) {
