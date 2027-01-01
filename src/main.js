@@ -2661,6 +2661,9 @@ function updateVehicles(dt) {
           dx=target.x-v.root.position.x;dz=target.z-v.root.position.z;
           distance=Math.hypot(dx,dz);
         }
+        if(v.busDwell>0){
+          v.speed=moveTowards(v.speed,0,(v.brakeAcceleration||8.2)*dt);
+        }else{
         const wantedYaw=Math.atan2(dx,dz);
         const yawDelta=THREE.MathUtils.euclideanModulo(wantedYaw-v.root.rotation.y+Math.PI,Math.PI*2)-Math.PI;
         v.root.rotation.y+=yawDelta*(1-Math.exp(-5.2*dt));
@@ -2682,6 +2685,7 @@ function updateVehicles(dt) {
           v.root.position.x=nx;v.root.position.z=nz;
         }else{
           v.speed=moveTowards(v.speed,0,9*dt);
+        }
         }
       }
       const yielding=v.speed<v.aiCruiseSpeed*0.72;
