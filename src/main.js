@@ -2327,6 +2327,11 @@ function updateVehicles(dt) {
     updateEngineSound(heard ? heard.speed : 0, heard ? Math.pow(1 - dist / 72, 1.7) * 0.3 : 0);
   }
 }
+function relaxPedestrianPose(p,dt){
+  if(p.actions&&Object.keys(p.actions).length)return;
+  for(const leg of p.legs||[])leg.rotation.x=THREE.MathUtils.damp(leg.rotation.x,0,8,dt);
+  for(const arm of p.arms||[])arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,0,8,dt);
+}
 function updatePedestrians(dt,now) {
   for(const p of people) {
     if(p.mixer)p.mixer.update(dt);
@@ -2334,9 +2339,9 @@ function updatePedestrians(dt,now) {
     const dx=p.target.x-p.group.position.x,dz=p.target.z-p.group.position.z,d=Math.hypot(dx,dz);
     if(d<0.75){
       p.routeIndex=(p.routeIndex+1)%p.route.length;p.target=p.route[p.routeIndex];
-      p.stopTimer=range(0.8,2.6);p.blockedTimer=0;playActor(p,"idle");continue;
+      p.stopTimer=range(0.8,2.6);p.blockedTimer=0;playActor(p,"idle");relaxPedestrianPose(p,dt);continue;
     }
-    if(p.stopTimer>0){p.stopTimer-=dt;playActor(p,"idle");continue;}
+    if(p.stopTimer>0){p.stopTimer-=dt;playActor(p,"idle");relaxPedestrianPose(p,dt);continue;}
     const nx=p.group.position.x+dx/d*p.speed*dt,nz=p.group.position.z+dz/d*p.speed*dt;
     if(canPlayerMove(nx,nz,p.group)){
       p.group.position.x=nx;p.group.position.z=nz;p.blockedTimer=0;
@@ -2344,7 +2349,7 @@ function updatePedestrians(dt,now) {
       p.blockedTimer=(p.blockedTimer||0)+dt;
       if(p.blockedTimer>1.35){
         p.routeIndex=(p.routeIndex+1)%p.route.length;p.target=p.route[p.routeIndex];
-        p.stopTimer=range(0.35,0.8);p.blockedTimer=0;
+        p.stopTimer=range(0.35,0.8);p.blockedTimer=0;playActor(p,"idle");relaxPedestrianPose(p,dt);
       }
     }
     faceDirectionSmooth(p.group,Math.atan2(dx,dz),dt,7.5);playActor(p,"walk");setActorWalkRate(p,p.speed);
@@ -2566,7 +2571,7 @@ function updateWeather(dt,now,daylight){
   roadMaterial.color.setScalar(1-rainIntensity*0.105);
   scene.fog.density=0.00082+rainIntensity*0.00034;
   scene.environmentIntensity=0.82-rainIntensity*0.2;
-  if(audio?.rainGain)audio.rainGain.gain.setTargetAtTime(rainIntensity*0.035,audio.ctx.currentTime,0.8);
+  if(audio?.rainGain)audio.rainGain.gain.setTargetAtTime((started&&!paused?rainIntensity:0)*0.035,audio.ctx.currentTime,0.8);
 }
 
 const skyDay=new THREE.Color(0x9aaeb8),skyNight=new THREE.Color(0x101c2b);
