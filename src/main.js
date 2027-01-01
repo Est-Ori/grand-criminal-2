@@ -518,7 +518,7 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
   const paint = mat([0x273e4b,0x8a3430,0x9fa7a7,0x22262a,0x8a744f,0x3f6558][vehicles.length % 6], 0.26, 0.58);
   const isBike=kind==="bike",isBus=kind==="bus";
   const bodyW=isBike?0.65:isBus?2.65:2.05;
-  const bodyL=isBike?2:isBus?11.8:variant==="pickup"?5.3:variant==="minivan"?5.15:variant==="hatchback"?4.1:variant==="suv"?4.65:variant==="taxi"?4.7:4.91;
+  const bodyL=isBike?2:isBus?11.8:variant==="fireTruck"?10.53:variant==="ambulance"?7.29:variant==="deliveryVan"?5.95:variant==="police"?5.22:variant==="pickup"?5.3:variant==="minivan"?5.15:variant==="hatchback"?4.1:variant==="suv"?4.65:variant==="taxi"?4.7:4.91;
   if (kind === "bike") {
     const wheelMat = mat(0x111416, 0.95);
     for (const zz of [-0.74, 0.74]) {
@@ -571,16 +571,16 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
     speed:ai?(isBus?range(6,9):range(7,12)):0,
     aiCruiseSpeed:ai?(isBus?range(8,11):range(9,14)):0,
     velocity:new THREE.Vector3(),steeringAngle:0,
-    wheelBase:isBike?1.32:isBus?6.65:2.72,
-    maxForwardSpeed:isBike?24:isBus?27:42,
+    wheelBase:isBike?1.32:isBus?6.65:variant==="fireTruck"?5.7:variant==="ambulance"?4.1:variant==="deliveryVan"?3.45:variant==="police"?2.9:variant==="pickup"?3.25:2.72,
+    maxForwardSpeed:isBike?24:isBus?27:variant==="fireTruck"?25:variant==="ambulance"?31:variant==="deliveryVan"?30:variant==="police"?38:42,
     maxReverseSpeed:isBike?5.5:isBus?4.5:9,
-    engineAcceleration:isBike?5.0:isBus?2.4:3.5,
+    engineAcceleration:isBike?5.0:isBus?2.4:variant==="fireTruck"?2.5:variant==="ambulance"?3.2:variant==="deliveryVan"?2.9:3.5,
     reverseAcceleration:isBike?2.8:isBus?1.3:2.1,
     brakeAcceleration:isBike?10.5:isBus?8.2:9.2,
     rollingResistance:0.48,airDrag:0.017,
     lateralGrip:isBike?5.5:isBus?6.2:8.5,
-    halfW:isBike?0.56:isBus?1.48:1.18,
-    halfL:isBike?1.28:isBus?6.2:variant==="pickup"?2.8:variant==="minivan"?2.72:variant==="hatchback"?2.1:variant==="suv"?2.45:2.55,
+    halfW:isBike?0.56:isBus?1.48:variant==="fireTruck"?1.68:variant==="ambulance"?1.34:variant==="deliveryVan"?1.3:1.18,
+    halfL:isBike?1.28:isBus?6.2:variant==="fireTruck"?5.45:variant==="ambulance"?3.78:variant==="deliveryVan"?3.1:variant==="police"?2.72:variant==="pickup"?2.8:variant==="minivan"?2.72:variant==="hatchback"?2.1:variant==="suv"?2.45:2.55,
     wheelRadius:isBike?0.34:isBus?0.48:0.36,
     health:100,fuel:100,wheels:[],wheelSpin:0,steeringParts:[],steeringWheel:null,steeringWheelRest:null,parked:!ai,model:null,doors:[],driverDoor:null,driverDoorRest:null,doorAngle:0,doorTarget:0,doorCloseTimer:0
   };
@@ -592,13 +592,16 @@ function addTraffic() {
     const axis = i % 2 ? "x" : "z", lane = lanes[Math.floor(i / 2) % lanes.length] + (i % 4 < 2 ? -4.5 : 4.5);
     const dir = i % 4 < 2 ? 1 : -1;
     const pos = rand() < 0.58 ? range(-260,260) : range(-620,620);
-    const variant=i%13===0?"minivan":i%11===0?"suv":i%9===0?"pickup":i%7===0?"hatchback":i%4===0?"taxi":"sedan";
+    const variant=i%17===0?"deliveryVan":i%13===0?"minivan":i%11===0?"suv":i%9===0?"pickup":i%7===0?"hatchback":i%4===0?"taxi":"sedan";
     makeVehicle("car", axis === "x" ? pos : lane, axis === "x" ? lane : pos,
       axis === "x" ? (dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (dir > 0 ? 0 : Math.PI),
       true, axis, dir, variant);
   }
   for (let i = 0; i < 3; i++) makeVehicle("bike", range(-90,90), range(170,280), Math.PI / 2, true, "x", 1);
   makeVehicle("bus",-240,104.5,Math.PI/2,true,"x",1,"bus");
+  makeVehicle("car",-420,-204.5,Math.PI/2,true,"x",1,"ambulance");
+  makeVehicle("car",365,4.5,Math.PI/2,true,"x",1,"fireTruck");
+  makeVehicle("car",120,-104.5,Math.PI/2,true,"x",1,"police");
   // Vehicles intentionally parked at reachable curbside spaces.
   makeVehicle("car", 17, 42, Math.PI / 2, false);
   makeVehicle("car", 151, 47, -Math.PI / 2, false);
@@ -700,6 +703,11 @@ const ASSETS = {
   pickup:"https://tevy.dev/models/pickup-truck/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   taxi:"https://tevy.dev/models/city-taxi/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   bike:"https://tevy.dev/models/sport-motorcycle/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  police:"https://tevy.dev/models/police-car/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  ambulance:"https://tevy.dev/models/ambulance/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  fireTruck:"https://tevy.dev/models/fire-engine/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  deliveryVan:"https://tevy.dev/models/delivery-van/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  wasteBin:"https://tevy.dev/models/waste-bin/v1/lod2.glb",
   bus:"https://tevy.dev/models/city-bus/v1/lod2.glb",
   fuelStation:"https://tevy.dev/models/fuel-station/v2/lod2.glb",
   cityLamp:"https://tevy.dev/models/city-street-lamp/v1/lod2.glb",
@@ -774,17 +782,25 @@ function applyVehicleModel(vehicle, gltf) {
     ? new THREE.Vector3(0.7,1.09,2.05)
     : vehicle.kind === "bus"
       ? new THREE.Vector3(2.89,3.1,12.4)
-      : vehicle.variant === "pickup"
-        ? new THREE.Vector3(2.21,1.82,5.3)
-        : vehicle.variant === "suv"
-          ? new THREE.Vector3(2.14,1.7,4.65)
-          : vehicle.variant === "hatchback"
-            ? new THREE.Vector3(2.03,1.47,4.1)
-            : vehicle.variant === "minivan"
-              ? new THREE.Vector3(2.25,1.74,5.15)
-              : vehicle.variant === "taxi"
-                ? new THREE.Vector3(1.75,1.73,4.7)
-                : new THREE.Vector3(2.1,1.45,4.91);
+      : vehicle.variant === "fireTruck"
+        ? new THREE.Vector3(3.21,3.68,10.53)
+        : vehicle.variant === "ambulance"
+          ? new THREE.Vector3(2.55,3.01,7.29)
+          : vehicle.variant === "deliveryVan"
+            ? new THREE.Vector3(2.46,2.55,5.95)
+            : vehicle.variant === "police"
+              ? new THREE.Vector3(2.13,1.6,5.22)
+              : vehicle.variant === "pickup"
+                ? new THREE.Vector3(2.21,1.82,5.3)
+                : vehicle.variant === "suv"
+                  ? new THREE.Vector3(2.14,1.7,4.65)
+                  : vehicle.variant === "hatchback"
+                    ? new THREE.Vector3(2.03,1.47,4.1)
+                    : vehicle.variant === "minivan"
+                      ? new THREE.Vector3(2.25,1.74,5.15)
+                      : vehicle.variant === "taxi"
+                        ? new THREE.Vector3(1.75,1.73,4.7)
+                        : new THREE.Vector3(2.1,1.45,4.91);
   fitModelToDimensions(clone, target);
   vehicle.chassis.add(clone); vehicle.model=clone; vehicle.fallback.visible=false;
   clone.traverse(o=>{
@@ -854,6 +870,17 @@ function addImportedStreetProps(){
   const hydrants=[[-13,-190],[13,-90],[-13,110],[13,210],[-113,-13],[87,13],[213,-13],[313,13]];
   for(const [x,z] of hydrants)place("hydrant",new THREE.Vector3(0.39,0.83,0.36),{x,z},0,{hw:0.22,hd:0.2});
   place("busShelter",new THREE.Vector3(4.64,2.5,1.66),{x:18,z:87},0,{hw:2.35,hd:0.9});
+  const binSpots=[];
+  for(let x=-560;x<=560;x+=80){
+    for(const z of [-14,14])binSpots.push([x,z]);
+  }
+  for(let z=-560;z<=560;z+=80){
+    for(const x of [-14,14])binSpots.push([x,z]);
+  }
+  for(let i=0;i<binSpots.length;i++){
+    const [x,z]=binSpots[i];
+    if(i%3===0)place("wasteBin",new THREE.Vector3(0.43,1.24,0.5),{x:x+(i%2?2:-2),z},0,{hw:0.22,hd:0.25});
+  }
   const bollards=[];
   for(let i=-3;i<=3;i++){
     bollards.push([i*8,-33],[i*8,33],[-33,i*8],[33,i*8]);
