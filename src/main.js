@@ -300,7 +300,7 @@ const pLegs = [-0.18, 0.18].map(x => box(playerFallback, 0.22, 0.78, 0.25, M.pan
 const pArms = [-0.42, 0.42].map(x => box(playerFallback, 0.18, 0.68, 0.2, M.shirt, x, 1.08, 0));
 let playerActor = { mixer:null, actions:{}, current:"idle" };
 const people = [], storyActors = [], vehicles = [];
-let playerSpeed = 0, cameraYaw = 0, cameraPitch = 0.13;
+let playerSpeed = 0, cameraYaw = 0, cameraPitch = 0.13, vehicleCameraOffset = 0;
 let started = false, paused = false, insideStore = null, inVehicle = false, activeVehicle = null;
 let money = 350, energy = 100, missionStage = 0, missionIndex = 0, toastTime = 0, footstepTime = 0;
 const missionMarker = new THREE.Group();
@@ -803,14 +803,14 @@ addEventListener("keydown",e=>{
 });
 addEventListener("keyup",e=>keys.delete(e.code));
 renderer.domElement.addEventListener("click",()=>{if(started&&!paused&&!isMobile)renderer.domElement.requestPointerLock?.();});
-addEventListener("mousemove",e=>{if(document.pointerLockElement===renderer.domElement){cameraYaw-=e.movementX*0.002;cameraPitch=THREE.MathUtils.clamp(cameraPitch-e.movementY*0.0015,-0.18,0.58);}});
+addEventListener("mousemove",e=>{if(document.pointerLockElement===renderer.domElement){if(inVehicle)vehicleCameraOffset-=e.movementX*0.002;else cameraYaw-=e.movementX*0.002;cameraPitch=THREE.MathUtils.clamp(cameraPitch-e.movementY*0.0015,-0.18,0.58);}});
 let lookPointer=null,lastTouchX=0,lastTouchY=0;
 renderer.domElement.addEventListener("pointerdown",e=>{
   if(isMobile&&started&&!paused&&e.clientX>innerWidth*0.42){lookPointer=e.pointerId;lastTouchX=e.clientX;lastTouchY=e.clientY;renderer.domElement.setPointerCapture?.(e.pointerId);}
 });
 renderer.domElement.addEventListener("pointermove",e=>{
   if(e.pointerId!==lookPointer)return;
-  cameraYaw-=(e.clientX-lastTouchX)*0.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch-(e.clientY-lastTouchY)*0.004,-0.18,0.58);
+  if(inVehicle)vehicleCameraOffset-=(e.clientX-lastTouchX)*0.006;else cameraYaw-=(e.clientX-lastTouchX)*0.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch-(e.clientY-lastTouchY)*0.004,-0.18,0.58);
   lastTouchX=e.clientX;lastTouchY=e.clientY;
 });
 renderer.domElement.addEventListener("pointerup",e=>{if(e.pointerId===lookPointer)lookPointer=null;});
@@ -824,39 +824,89 @@ $("#mobile-brake").onpointerdown=()=>keys.add("Space");
 $("#mobile-brake").onpointerup=()=>keys.delete("Space");
 $("#mobile-brake").onpointercancel=()=>keys.delete("Space");
 
+function moveTowards(value, target, step) {
+  if (value < target) return Math.min(target, value + step);
+  return Math.max(target, value - step);
+}
 function updateVehicles(dt) {
-  for(const v of vehicles) {
-    if(v.ai) {
-      const next=v.root.position[v.axis]+v.speed*v.dir*dt;
-      if(next>665||next<-665)v.dir*=-1;
-      else if(canVehicleMove(v,v.axis==="x"?next:v.root.position.x,v.axis==="z"?next:v.root.position.z))v.root.position[v.axis]=next;
-      else v.speed=Math.max(2,v.speed*0.6);
-      v.root.rotation.y=v.axis==="x"?(v.dir>0?Math.PI/2:-Math.PI/2):(v.dir>0?0:Math.PI);
+  for (const v of vehicles) {
+    if (v.ai) {
+      const next = v.root.position[v.axis] + v.speed * v.dir * dt;
+      if (next > 665 || next < -665) v.dir *= -1;
+      else if (canVehicleMove(v, v.axis === "x" ? next : v.root.position.x, v.axis === "z" ? next : v.root.position.z)) v.root.position[v.axis] = next;
+      else v.speed = Math.max(2, v.speed * 0.6);
+      v.root.rotation.y = v.axis === "x" ? (v.dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (v.dir > 0 ? 0 : Math.PI);
     }
-    if(v===activeVehicle) {
-      const forward=(keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(keys.has("KeyS")||keys.has("ArrowDown")?1:0);
-      const steer=(keys.has("KeyD")||keys.has("ArrowRight")?1:0)-(keys.has("KeyA")||keys.has("ArrowLeft")?1:0);
-      const max=v.kind==="bike"?26:34,acc=v.kind==="bike"?18:13;
-      v.speed=THREE.MathUtils.damp(v.speed,forward*max,acc,dt);
-      if(keys.has("Space"))v.speed=THREE.MathUtils.damp(v.speed,0,9,dt);
-      v.root.rotation.y-=steer*dt*(0.5+Math.abs(v.speed)*0.025)*(v.speed>=0?1:-1);
-      const nx=v.root.position.x+Math.sin(v.root.rotation.y)*v.speed*dt;
-      const nz=v.root.position.z+Math.cos(v.root.rotation.y)*v.speed*dt;
-      if(canVehicleMove(v,nx,nz)){v.root.position.x=nx;v.root.position.z=nz;}else{v.speed=0;v.health=Math.max(0,v.health-1.5); }
+
+    if (v === activeVehicle) {
+      const throttle = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
+      const steerInput = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
+      const forward = new THREE.Vector3(Math.sin(v.root.rotation.y), 0, Math.cos(v.root.rotation.y));
+      const currentSpeed = v.speed;
+      const braking = keys.has("Space");
+
+      if (braking) {
+        v.speed = moveTowards(v.speed, 0, v.brakeAcceleration * dt);
+      } else if (throttle > 0) {
+        if (v.speed < 0) v.speed = moveTowards(v.speed, 0, v.brakeAcceleration * dt);
+        else v.speed = Math.min(v.maxForwardSpeed, v.speed + v.engineAcceleration * dt);
+      } else if (throttle < 0) {
+        if (v.speed > 0.15) v.speed = moveTowards(v.speed, 0, v.brakeAcceleration * dt);
+        else v.speed = Math.max(-v.maxReverseSpeed, v.speed - v.reverseAcceleration * dt);
+      } else {
+        const drag = v.rollingResistance + Math.abs(v.speed) * v.airDrag;
+        v.speed = moveTowards(v.speed, 0, drag * dt);
+      }
+
+      const speedRatio = THREE.MathUtils.clamp(Math.abs(v.speed) / v.maxForwardSpeed, 0, 1);
+      const maxSteerAngle = THREE.MathUtils.lerp(v.kind === "bike" ? 0.42 : 0.52, v.kind === "bike" ? 0.17 : 0.19, speedRatio);
+      const desiredSteer = steerInput * maxSteerAngle;
+      v.steeringAngle = THREE.MathUtils.damp(v.steeringAngle, desiredSteer, 7.5, dt);
+
+      // Bicycle-model steering: positive D/right input rotates the heading to the right.
+      const yawRate = (v.speed / v.wheelBase) * Math.tan(v.steeringAngle);
+      v.root.rotation.y += yawRate * dt;
+
+      const heading = new THREE.Vector3(Math.sin(v.root.rotation.y), 0, Math.cos(v.root.rotation.y));
+      const nx = v.root.position.x + heading.x * v.speed * dt;
+      const nz = v.root.position.z + heading.z * v.speed * dt;
+      if (Math.abs(v.speed) > 0.01 && canVehicleMove(v, nx, nz)) {
+        v.root.position.x = nx;
+        v.root.position.z = nz;
+      } else if (Math.abs(v.speed) > 0.01) {
+        if (Math.abs(v.speed) > 5) v.health = Math.max(0, v.health - Math.min(8, Math.abs(v.speed) * 0.12));
+        v.speed = 0;
+      }
       player.position.copy(v.root.position);
-      if(v.kind==="bike")v.root.rotation.z=THREE.MathUtils.damp(v.root.rotation.z,-steer*0.13,5,dt);
-      if(v.steeringParts)for(const part of v.steeringParts)part.rotation.y=steer*0.3;
-      if(v.steeringWheel)v.steeringWheel.rotation.z=steer*0.5;
-      if(v.driver.userData.armL){v.driver.userData.armL.rotation.y=steer*0.22;v.driver.userData.armR.rotation.y=steer*0.22;}
+
+      if (v.kind === "bike") {
+        const lean = -steerInput * THREE.MathUtils.clamp(Math.abs(v.speed) / 20, 0, 1) * 0.16;
+        v.root.rotation.z = THREE.MathUtils.damp(v.root.rotation.z, lean, 4.5, dt);
+      }
+      if (v.steeringParts) {
+        for (const part of v.steeringParts) part.rotation.y = v.steeringAngle;
+      }
+      if (v.steeringWheel) v.steeringWheel.rotation.z = -v.steeringAngle * 1.8;
+      if (v.driver.userData.armL) {
+        v.driver.userData.armL.rotation.y = v.steeringAngle * 0.5;
+        v.driver.userData.armR.rotation.y = v.steeringAngle * 0.5;
+      }
+      v.lastAcceleration = (v.speed - currentSpeed) / Math.max(dt, 0.0001);
     }
-    v.wheelSpin+=(v===activeVehicle?v.speed:v.ai?v.speed*v.dir:0)*dt*1.4;
-    for(const wheel of v.wheels)wheel.rotation.x=v.wheelSpin;
+
+    v.wheelSpin += (v === activeVehicle ? v.speed : v.ai ? v.speed * v.dir : 0) * dt * 1.4;
+    for (const wheel of v.wheels) wheel.rotation.x = v.wheelSpin;
   }
-  if(activeVehicle)updateEngineSound(activeVehicle.speed,1);
+
+  if (activeVehicle) updateEngineSound(activeVehicle.speed, 1);
   else {
-    let heard=null,dist=72;
-    for(const v of vehicles){if(!v.ai)continue;const d=Math.hypot(v.root.position.x-player.position.x,v.root.position.z-player.position.z);if(d<dist){dist=d;heard=v;}}
-    updateEngineSound(heard?heard.speed:0,heard?Math.pow(1-dist/72,1.7)*0.3:0);
+    let heard = null, dist = 72;
+    for (const v of vehicles) {
+      if (!v.ai) continue;
+      const d = Math.hypot(v.root.position.x - player.position.x, v.root.position.z - player.position.z);
+      if (d < dist) { dist = d; heard = v; }
+    }
+    updateEngineSound(heard ? heard.speed : 0, heard ? Math.pow(1 - dist / 72, 1.7) * 0.3 : 0);
   }
 }
 function updatePedestrians(dt,now) {
@@ -939,8 +989,9 @@ function animate() {
   } else if(started) updateVehicles(0);
   const focus=inVehicle&&activeVehicle?activeVehicle.root.position:player.position;
   const lookAt=new THREE.Vector3(focus.x,1.25,focus.z);
+  const cameraHeading=inVehicle&&activeVehicle?activeVehicle.root.rotation.y+vehicleCameraOffset:cameraYaw;
   const dist=inVehicle?10:7.4;
-  const desired=new THREE.Vector3(focus.x-Math.sin(cameraYaw)*dist,focus.y+(inVehicle?4.4:3.45)+cameraPitch*4,focus.z-Math.cos(cameraYaw)*dist);
+  const desired=new THREE.Vector3(focus.x-Math.sin(cameraHeading)*dist,focus.y+(inVehicle?4.4:3.45)+cameraPitch*4,focus.z-Math.cos(cameraHeading)*dist);
   camera.position.lerp(desired,0.085);camera.lookAt(lookAt);
   updateWorldLabels();renderer.render(scene,camera);
 }
