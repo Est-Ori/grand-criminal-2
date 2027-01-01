@@ -1054,7 +1054,7 @@ if(Number.isInteger(lastUsedVehicleIndex)&&vehicles[lastUsedVehicleIndex]&&!vehi
 function createFallbackPerson(parent, x, z, color = 0x536b73) {
   const actor = makeFallbackHumanoid(parent,color,0xb88468);
   const group = actor.root; group.position.set(x,0,z);
-  return { group, mixer:null, actions:{}, current:"idle", legs:actor.legs, arms:actor.arms, phase:rand()*6, speed:range(0.4,0.85), route:[] };
+  return { group, mixer:null, actions:{}, current:"idle", legs:actor.legs, arms:actor.arms, phase:rand()*6, speed:range(0.4,0.85), route:[], umbrellaPreference:rand()>0.32, umbrella:null };
 }
 function createStoreInteriors() {
   for (const shop of shopGroups) {
@@ -2932,6 +2932,20 @@ function updateVehicles(dt) {
     updateEngineSound(heard ? heard.speed : 0, heard ? Math.pow(1 - dist / 72, 1.7) * 0.3 : 0);
   }
 }
+function createPedestrianUmbrella(parent,phase=0){
+  const umbrella=new THREE.Group();
+  umbrella.position.set(0,0,0);
+  const palette=[0x3d6278,0x9b5148,0x596c52,0x665678,0xb08b53];
+  const fabric=mat(palette[Math.floor(Math.abs(Math.sin(phase))*palette.length)%palette.length],0.72,0.03,{side:THREE.DoubleSide});
+  const canopy=new THREE.Mesh(new THREE.SphereGeometry(0.68,16,8,0,Math.PI*2,0,Math.PI/2),fabric);
+  canopy.position.y=2.42;canopy.scale.y=0.42;canopy.castShadow=true;umbrella.add(canopy);
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.022,0.96,7),M.metal);
+  shaft.position.set(0,1.94,0);umbrella.add(shaft);
+  const handle=new THREE.Mesh(new THREE.TorusGeometry(0.065,0.018,5,10,Math.PI),M.metal);
+  handle.rotation.set(Math.PI/2,0,Math.PI);handle.position.set(0,1.49,0);umbrella.add(handle);
+  parent.add(umbrella);
+  return umbrella;
+}
 function relaxPedestrianPose(p,dt){
   if(p.actions&&Object.keys(p.actions).length)return;
   for(const leg of p.legs||[])leg.rotation.x=THREE.MathUtils.damp(leg.rotation.x,0,8,dt);
@@ -2945,6 +2959,13 @@ function updatePedestrians(dt,now) {
     const pdx=p.group.position.x-focus.x,pdz=p.group.position.z-focus.z;
     const distanceSq=pdx*pdx+pdz*pdz;
     p.group.visible=distanceSq<drawRange*drawRange;
+    if(p.umbrellaPreference){
+      if(rainIntensity>0.28&&!p.umbrella)p.umbrella=createPedestrianUmbrella(p.group,p.phase);
+      if(p.umbrella){
+        p.umbrella.visible=rainIntensity>0.2;
+        p.umbrella.rotation.z=Math.sin(now*1.15+p.phase)*0.018;
+      }
+    }
     const animStep=distanceSq<nearAnimationRange*nearAnimationRange?0:distanceSq<drawRange*drawRange?0.1:Infinity;
     let animateActor=animStep===0,animationDt=dt;
     if(Number.isFinite(animStep)&&animStep>0){
