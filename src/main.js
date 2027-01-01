@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import "./style.css";
 
 const app = document.querySelector("#app");
@@ -43,6 +44,7 @@ function cylinder(parent,r1,r2,h,material,x,y,z,segments=12){const m=new THREE.M
 let seed=981723; const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(1500,1500),mat(0x53605d,1));ground.rotation.x=-Math.PI/2;ground.position.y=-.18;ground.receiveShadow=true;scene.add(ground);
 const colliders=[];
+const placeholderBuildings=[];
 for(let n=-7;n<=7;n++){
  box(scene,17,.15,1500,mats.asphalt,n*90,0,0);box(scene,1500,.15,17,mats.asphalt,0,0,n*90);
  for(let k=-7;k<=7;k++){if(k%2===0){box(scene,.16,.025,1500,mats.line,n*90-4,.09,0);box(scene,1500,.025,.16,mats.line,0,.09,n*90-4);}}
@@ -55,7 +57,7 @@ for(let gx=-7;gx<=7;gx++)for(let gz=-7;gz<=7;gz++){
  const cx=gx*90+45,cz=gz*90+45,count=1+Math.floor(rand()*3);
  for(let k=0;k<count;k++){
   const w=19+rand()*22,d=19+rand()*22,h=24+Math.pow(rand(),1.55)*(Math.abs(gx)<4&&Math.abs(gz)<4?190:82);
-  const x=cx+(rand()-.5)*39,z=cz+(rand()-.5)*39,group=new THREE.Group();group.position.set(x,0,z);scene.add(group);
+  const x=cx+(rand()-.5)*39,z=cz+(rand()-.5)*39,group=new THREE.Group();group.position.set(x,0,z);scene.add(group);placeholderBuildings.push(group);
   const fm=buildingMats[Math.floor(rand()*buildingMats.length)];box(group,w,h,d,fm,0,h/2,0);
   box(group,w+1,1,d+1,mats.concrete,0,1,0);
   if(h>50){
@@ -94,18 +96,19 @@ const body=box(player,.72,1.08,.38,mats.cloth,0,1.45,0);const head=new THREE.Mes
 const legs=[];for(const x of [-.2,.2])legs.push(box(player,.25,.86,.3,mats.pants,x,.52,0));
 const arms=[];for(const x of [-.48,.48])arms.push(box(player,.2,.76,.22,mats.cloth,x,1.48,0));
 player.position.set(0,0,12);
+const npcGroups=[];
 function makeDriver(parent){
  const g=new THREE.Group();const shirt=mat(0x48545a);box(g,.34,.5,.26,shirt,0,1.02,0);const h=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),mats.skin);h.position.y=1.35;g.add(h);g.position.set(0,.15,.15);parent.add(g);return g;
 }
 const traffic=[],carColors=[0x263e51,0x7a2928,0xa7aaa7,0x202326,0x9b773c,0x315b4b,0x465c70];
 function makeCar(color=0x30495b,withDriver=true){
- const g=new THREE.Group(),paint=mat(color,.28,.68),rubber=mat(0x111416,1),wheelGeo=new THREE.CylinderGeometry(.39,.39,.24,16);
- box(g,2.18,.72,4.55,paint,0,.78,0);box(g,1.78,.7,2.35,mats.glass,0,1.47,-.08);
- box(g,1.95,.12,.3,mat(0xbfc5c4,.3,.7),0,.46,-2.18);
- for(const x of [-1,1])for(const z of [-1.45,1.45]){const w=new THREE.Mesh(wheelGeo,rubber);w.rotation.z=Math.PI/2;w.position.set(x,.4,z);g.add(w);}
- for(const x of [-.7,.7]){const light=box(g,.38,.2,.08,lampMat,x,.77,-2.31);light.userData.headlight=true;}
+ const g=new THREE.Group(),visual=new THREE.Group(),paint=mat(color,.28,.68),rubber=mat(0x111416,1),wheelGeo=new THREE.CylinderGeometry(.39,.39,.24,16);g.add(visual);
+ box(visual,2.18,.72,4.55,paint,0,.78,0);box(visual,1.78,.7,2.35,mats.glass,0,1.47,-.08);
+ box(visual,1.95,.12,.3,mat(0xbfc5c4,.3,.7),0,.46,-2.18);
+ for(const x of [-1,1])for(const z of [-1.45,1.45]){const w=new THREE.Mesh(wheelGeo,rubber);w.rotation.z=Math.PI/2;w.position.set(x,.4,z);visual.add(w);}
+ for(const x of [-.7,.7]){const light=box(visual,.38,.2,.08,lampMat,x,.77,-2.31);light.userData.headlight=true;}
  if(withDriver)makeDriver(g);
- return g;
+ g.userData.visual=visual;return g;
 }
 for(let i=0;i<(mobile?12:28);i++){
  const car=makeCar(carColors[i%carColors.length]),axis=i%2?"x":"z",lane=(Math.floor(i/2)%7-3)*90+(i%3-1)*3,dir=i%4<2?1:-1;
@@ -134,8 +137,81 @@ const missionPoints=[{x:125,z:45},{x:210,z:-130},{x:20,z:-17}];
 const marker=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(2.6,.16,10,32),mat(0xf0bd57,.35,.25,{emissive:0x9b5c12,emissiveIntensity:.7}));ring.rotation.x=Math.PI/2;ring.position.y=.25;marker.add(ring);
 const beam=new THREE.Mesh(new THREE.CylinderGeometry(.15,.75,8,12,1,true),new THREE.MeshBasicMaterial({color:0xffc75e,transparent:true,opacity:.22,side:THREE.DoubleSide}));beam.position.y=4;marker.add(beam);scene.add(marker);
 const people=[];
-function makePerson(x,z,color=0x536c76){const g=new THREE.Group();box(g,.52,.9,.3,mat(color),0,1.25,0);const h=new THREE.Mesh(new THREE.SphereGeometry(.2,14,12),mats.skin);h.position.y=1.86;g.add(h);const l1=box(g,.19,.7,.22,mats.pants,-.14,.42,0),l2=box(g,.19,.7,.22,mats.pants,.14,.42,0);g.position.set(x,0,z);scene.add(g);people.push({g,l1,l2,phase:rand()*6,speed:1+rand()});}
+function makePerson(x,z,color=0x536c76){const g=new THREE.Group();box(g,.52,.9,.3,mat(color),0,1.25,0);const h=new THREE.Mesh(new THREE.SphereGeometry(.2,14,12),mats.skin);h.position.y=1.86;g.add(h);const l1=box(g,.19,.7,.22,mats.pants,-.14,.42,0),l2=box(g,.19,.7,.22,mats.pants,.14,.42,0);g.position.set(x,0,z);scene.add(g);people.push({g,l1,l2,phase:rand()*6,speed:1+rand()});npcGroups.push(g);}
 for(let i=0;i<18;i++){const x=(rand()-.5)*470,z=(rand()-.5)*470;if(Math.abs(x%90)<12||Math.abs(z%90)<12)continue;makePerson(x,z,facadeColors[i%facadeColors.length]);}
+
+// Authored CC0 GLB assets replace the blockout meshes as soon as they load.
+const assetLoader = new GLTFLoader();
+const assetURLs = {
+  building: "https://mint.gg/free-3d-models/download/realistic-city-building.glb",
+  human: "https://mint.gg/free-3d-models/download/realistic-human.glb",
+  car: "https://cdn.mint.gg/owned-artifacts/a60a5a2cef62fb81063937cdadca51d8dce06bd6f2336c466f22bbfd9282a922"
+};
+function loadGLB(url) {
+  return new Promise((resolve, reject) => assetLoader.load(url, file => resolve(file.scene), undefined, reject));
+}
+function prepareModel(root) {
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true;
+    o.receiveShadow = true;
+    if (o.material) {
+      const materials = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of materials) {
+        if ("envMapIntensity" in m) m.envMapIntensity = 1.15;
+        if ("roughness" in m && m.roughness < .08) m.roughness = .08;
+      }
+    }
+  });
+}
+async function loadProductionAssets() {
+  const jobs = [
+    loadGLB(assetURLs.building).then(model => {
+      prepareModel(model);
+      const candidates = placeholderBuildings.filter((_,i) => i % (mobile ? 13 : 6) === 0).slice(0, mobile ? 14 : 38);
+      for (const placeholder of candidates) {
+        const clone = model.clone(true);
+        clone.position.copy(placeholder.position);
+        clone.scale.setScalar(20);
+        clone.rotation.y = rand() > .5 ? Math.PI / 2 : 0;
+        scene.add(clone);
+        placeholder.visible = false;
+      }
+      console.info("GLB urbano carregado:", candidates.length, "fachadas detalhadas.");
+    }).catch(error => console.warn("Modelo de edifício não carregou; mantendo cenário alternativo.", error)),
+    loadGLB(assetURLs.human).then(model => {
+      prepareModel(model);
+      const protagonist = model.clone(true);
+      protagonist.scale.setScalar(1.05);
+      protagonist.position.y = 0;
+      player.children.forEach(child => { child.visible = false; });
+      player.add(protagonist);
+      for (const group of npcGroups) {
+        const npc = model.clone(true);
+        npc.scale.setScalar(.98);
+        group.children.forEach(child => { child.visible = false; });
+        group.add(npc);
+      }
+      console.info("Modelo humano realista carregado para protagonista e pedestres.");
+    }).catch(error => console.warn("Modelo humano não carregou; mantendo personagens provisórios.", error)),
+    loadGLB(assetURLs.car).then(model => {
+      prepareModel(model);
+      for (const car of traffic) {
+        if (car.userData.bike) continue;
+        const visual = car.userData.visual;
+        if (!visual) continue;
+        visual.visible = false;
+        const vehicleModel = model.clone(true);
+        vehicleModel.scale.setScalar(2.3);
+        vehicleModel.position.y = .03;
+        car.add(vehicleModel);
+      }
+      console.info("Modelo de carro detalhado carregado para o trânsito.");
+    }).catch(error => console.warn("Modelo de carro não carregou; mantendo veículos provisórios.", error))
+  ];
+  await Promise.allSettled(jobs);
+}
+
 const playerRadius=.55;
 function collides(x,z,rad=playerRadius){
  if(Math.abs(x)>680||Math.abs(z)>680)return true;
@@ -226,4 +302,4 @@ function animate(){
  if(screenPos.z<1){shopText.style.display="block";shopText.style.left=((screenPos.x*.5+.5)*innerWidth)+"px";shopText.style.top=((-screenPos.y*.5+.5)*innerHeight)+"px";}else shopText.style.display="none";
  renderer.render(scene,camera);
 }
-const clock=new THREE.Clock();updateHud();animate();
+const clock=new THREE.Clock();updateHud();animate();loadProductionAssets();
