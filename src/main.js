@@ -1097,7 +1097,8 @@ function interact() {
     if(servicePoint&&servicePoint.type==="fuel"&&Math.hypot(activeVehicle.root.position.x-servicePoint.x,activeVehicle.root.position.z-servicePoint.z)<16){
       enterShop(servicePoint);return;
     }
-    inVehicle=false;activeVehicle.speed=0;activeVehicle.parked=true;activeVehicle.driver.visible=false;
+    inVehicle=false;activeVehicle.speed=0;activeVehicle.velocity.set(0,0,0);activeVehicle.parked=true;activeVehicle.driver.visible=false;
+    for(const lamp of activeVehicle.headlights)lamp.intensity=0;
     activeVehicle.doorTarget=1;activeVehicle.doorCloseTimer=0.85;player.visible=true;
     const a=activeVehicle.root.rotation.y;
     player.position.set(activeVehicle.root.position.x+Math.cos(a)*2.6,0,activeVehicle.root.position.z-Math.sin(a)*2.6);
