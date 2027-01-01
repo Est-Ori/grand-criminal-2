@@ -111,8 +111,8 @@ function makeCar(color=0x30495b,withDriver=true){
  g.userData.visual=visual;return g;
 }
 for(let i=0;i<(mobile?12:28);i++){
- const car=makeCar(carColors[i%carColors.length]),axis=i%2?"x":"z",lane=(Math.floor(i/2)%7-3)*90+(i%3-1)*3,dir=i%4<2?1:-1;
- car.userData={axis,lane,dir,speed:7+rand()*9,ai:i>=4};if(axis==="x")car.position.set((rand()-.5)*1200,0,lane);else car.position.set(lane,0,(rand()-.5)*1200);
+ const car=makeCar(carColors[i%carColors.length]),axis=i%2?"x":"z",lane=(Math.floor(i/2)%7-3)*90+(i%3-1)*3,dir=i%4<2?1:-1,visual=car.userData.visual;
+ car.userData={visual,axis,lane,dir,speed:7+rand()*9,ai:i>=4};if(axis==="x")car.position.set((rand()-.5)*1200,0,lane);else car.position.set(lane,0,(rand()-.5)*1200);
  car.rotation.y=axis==="x"?(dir>0?Math.PI/2:-Math.PI/2):(dir>0?Math.PI:0);scene.add(car);traffic.push(car);
 }
 // One motorcycle is available near the central plaza.
