@@ -17,10 +17,14 @@ const defaults = { quality: isMobile ? "medium" : "ultra", volume: 0.62, languag
 let settings = { ...defaults };
 try { settings = { ...defaults, ...JSON.parse(localStorage.getItem("gc2-settings") || "{}") }; } catch {}
 const saveSettings = () => { try { localStorage.setItem("gc2-settings", JSON.stringify(settings)); } catch {} };
+let savedGame=null;
+try{savedGame=JSON.parse(localStorage.getItem("gc2-save")||"null");}catch{}
+let hasSave=Boolean(savedGame&&savedGame.version===1);
+
 
 const I18N = {
   "pt-BR": {
-    start:"INICIAR JOGO", options:"OPÇÕES", home:"TELA INICIAL", low:"Baixa", medium:"Média", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Qualidade gráfica", volume:"Volume geral", language:"Idioma",
+    start:"INICIAR JOGO", resumeSave:"CONTINUAR", options:"OPÇÕES", home:"TELA INICIAL", low:"Baixa", medium:"Média", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Qualidade gráfica", volume:"Volume geral", language:"Idioma",
     objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", interact:"E • INTERAGIR", enter:"E • ENTRAR NO VEÍCULO", exit:"E • SAIR DO VEÍCULO",
     walk:"WASD • MOUSE PARA OLHAR • E INTERAGIR", mobile:"Use os controles • arraste o lado direito para olhar",
     market:"MERCADO 24H", garage:"OFICINA CENTRAL", clothing:"ATELIÊ URBANO", fuelStation:"POSTO ALAMEDA", fuel:"Combustível", leave:"SAIR DA LOJA", buy:"COMPRAR", close:"FECHAR",
@@ -33,7 +37,7 @@ const I18N = {
     chapter3:"A cidade está organizando uma campanha comunitária de saúde. Ajude Lia a coordenar os avisos pela cidade.", chapter4:"Davi está ajudando a atualizar as rotas de transporte. Faça a conferência dos pontos de serviço."
   },
   en: {
-    start:"START GAME", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
+    start:"START GAME", resumeSave:"CONTINUE", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
     objective:"OBJECTIVE", money:"BALANCE", district:"ALAMEDA DOWNTOWN", interact:"E • INTERACT", enter:"E • ENTER VEHICLE", exit:"E • EXIT VEHICLE",
     walk:"WASD • MOUSE LOOK • E INTERACT", mobile:"Use the controls • drag the right side to look",
     market:"24H MARKET", garage:"CENTRAL GARAGE", clothing:"URBAN ATELIER", fuelStation:"ALAMEDA FUEL", fuel:"Fuel", leave:"LEAVE STORE", buy:"BUY", close:"CLOSE",
@@ -46,7 +50,7 @@ const I18N = {
     chapter3:"The city is organizing a community health campaign. Help Lia coordinate public notices.", chapter4:"Davi is helping update transit routes. Check the public service stops."
   },
   es: {
-    start:"INICIAR JUEGO", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
+    start:"INICIAR JUEGO", resumeSave:"CONTINUAR", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
     objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", interact:"E • INTERACTUAR", enter:"E • ENTRAR AL VEHÍCULO", exit:"E • SALIR DEL VEHÍCULO",
     walk:"WASD • RATÓN PARA MIRAR • E INTERACTUAR", mobile:"Usa los controles • arrastra el lado derecho para mirar",
     market:"MERCADO 24H", garage:"TALLER CENTRAL", clothing:"ATELIER URBANO", fuelStation:"GASOLINERA ALAMEDA", fuel:"Combustible", leave:"SALIR DE LA TIENDA", buy:"COMPRAR", close:"CERRAR",
@@ -73,7 +77,7 @@ app.innerHTML = [
 
 const $ = selector => document.querySelector(selector);
 const setText = (selector, value) => { const el = $(selector); if (el) el.textContent = value; };
-setText("#start", t("start")); setText("#options-open", t("options")); setText("#resume", t("continue"));
+setText("#start", hasSave?t("resumeSave"):t("start")); setText("#options-open", t("options")); setText("#resume", t("continue"));
 setText("#title-line", t("titleline")); setText("#quality-label", t("quality")); setText("#volume-label", t("volume")); setText("#language-label", t("language"));
 $("#quality").value = settings.quality; $("#volume").value = settings.volume; $("#language").value = settings.language;
 
@@ -563,9 +567,41 @@ const pLegs = playerFallbackActor.legs;
 const pArms = playerFallbackActor.arms;
 let playerActor = { mixer:null, actions:{}, current:"idle" };
 const people = [], storyActors = [], vehicles = [];
-let playerSpeed = 0, cameraYaw = 0, cameraPitch = 0.13, vehicleCameraOffset = 0;
-let started = false, paused = false, insideStore = null, inVehicle = false, activeVehicle = null, cameraMode = 0;
-let money = 350, energy = 100, missionStage = 0, missionIndex = 0, toastTime = 0, footstepTime = 0;
+let playerSpeed=0,cameraYaw=Number.isFinite(savedGame?.cameraYaw)?savedGame.cameraYaw:0,cameraPitch=0.13,vehicleCameraOffset=0;
+let started=false,paused=false,insideStore=null,inVehicle=false,activeVehicle=null,cameraMode=0;
+let money=Number.isFinite(savedGame?.money)?Math.max(0,savedGame.money):350;
+let energy=Number.isFinite(savedGame?.energy)?THREE.MathUtils.clamp(savedGame.energy,0,100):100;
+let missionStage=Number.isInteger(savedGame?.missionStage)?Math.max(0,savedGame.missionStage):0;
+let missionIndex=Number.isInteger(savedGame?.missionIndex)?THREE.MathUtils.clamp(savedGame.missionIndex,0,4):0;
+let toastTime=0,footstepTime=0,saveTimer=0;
+if(savedGame?.player&&Number.isFinite(savedGame.player.x)&&Number.isFinite(savedGame.player.z)){
+  player.position.set(savedGame.player.x,0,savedGame.player.z);
+  if(Number.isFinite(savedGame.player.yaw))player.rotation.y=savedGame.player.yaw;
+}
+function saveGameState(){
+  if(!started&& !hasSave)return;
+  let px=player.position.x,pz=player.position.z,vehicleState=null;
+  if(inVehicle&&activeVehicle){
+    const angle=activeVehicle.root.rotation.y,index=vehicles.indexOf(activeVehicle);
+    px=activeVehicle.root.position.x+Math.cos(angle)*2.6;
+    pz=activeVehicle.root.position.z-Math.sin(angle)*2.6;
+    vehicleState={
+      index,x:activeVehicle.root.position.x,z:activeVehicle.root.position.z,
+      yaw:angle,fuel:activeVehicle.fuel,health:activeVehicle.health
+    };
+  }
+  const state={
+    version:1,money,energy,missionIndex,missionStage,cameraYaw,
+    player:{x:px,z:pz,yaw:player.rotation.y},
+    vehicle:vehicleState,
+    savedAt:Date.now()
+  };
+  try{
+    localStorage.setItem("gc2-save",JSON.stringify(state));
+    savedGame=state;hasSave=true;
+    const startButton=$("#start");if(startButton&&!started)setText("#start",t("resumeSave"));
+  }catch(error){console.warn("Não foi possível salvar a campanha.",error);}
+}
 const missionMarker = new THREE.Group();
 const markerRing = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.13, 10, 32), mat(0xf0bd57, 0.32, 0.2, { emissive:0x9f661e, emissiveIntensity:0.65 }));
 markerRing.rotation.x = Math.PI / 2; markerRing.position.y = 0.22; missionMarker.add(markerRing);
@@ -706,6 +742,19 @@ function addTraffic() {
   makeVehicle("bike", -150, -42, Math.PI, false);
 }
 addTraffic();
+if(savedGame?.vehicle&&Number.isInteger(savedGame.vehicle.index)){
+  const savedVehicle=vehicles[savedGame.vehicle.index];
+  if(savedVehicle&&Number.isFinite(savedGame.vehicle.x)&&Number.isFinite(savedGame.vehicle.z)){
+    savedVehicle.root.position.set(savedGame.vehicle.x,0,savedGame.vehicle.z);
+    savedVehicle.root.rotation.y=Number.isFinite(savedGame.vehicle.yaw)?savedGame.vehicle.yaw:0;
+    savedVehicle.speed=0;savedVehicle.velocity.set(0,0,0);
+    savedVehicle.fuel=Number.isFinite(savedGame.vehicle.fuel)?THREE.MathUtils.clamp(savedGame.vehicle.fuel,0,100):100;
+    savedVehicle.health=Number.isFinite(savedGame.vehicle.health)?THREE.MathUtils.clamp(savedGame.vehicle.health,0,100):100;
+    savedVehicle.ai=false;savedVehicle.parked=true;savedVehicle.driver.visible=false;
+    const a=savedVehicle.root.rotation.y;
+    player.position.set(savedVehicle.root.position.x+Math.cos(a)*2.6,0,savedVehicle.root.position.z-Math.sin(a)*2.6);
+  }
+}
 
 function createFallbackPerson(parent, x, z, color = 0x536b73) {
   const actor = makeFallbackHumanoid(parent,color,0xb88468);
@@ -1400,6 +1449,7 @@ function updateMissionUI() {
   const steps=[3,4,4,4][Math.min(missionIndex,3)]||4;
   const width=missionIndex>=4?100:((missionStage+1)/steps)*100;
   $("#mission-progress").style.width=width+"%";
+  if(started)saveGameState();
 }
 function toast(message) {
   setText("#toast",message);$("#toast").classList.remove("hidden");toastTime=2.8;
@@ -1519,7 +1569,7 @@ function buyStoreItem(id,shop) {
     if(playerActor.model)playerActor.model.traverse(o=>{if(o.isMesh&&o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(m.color&&/shirt|hood|top|jacket|cloth/i.test(o.name+" "+m.name))m.color.setHex(tint);}}});
     toast(t("bought"));
   }
-  updateMoney();renderShop(shop);
+  updateMoney();saveGameState();renderShop(shop);
 }
 function interact() {
   if(insideStore){leaveShop();return;}
@@ -1688,7 +1738,7 @@ function applyQuality() {
 applyQuality();
 
 function refreshLanguage() {
-  setText("#start",t("start"));setText("#options-open",t("options"));setText("#resume",t("continue"));
+  setText("#start",hasSave?t("resumeSave"):t("start"));setText("#options-open",t("options"));setText("#resume",t("continue"));
   setText("#quality-label",t("quality"));setText("#volume-label",t("volume"));setText("#language-label",t("language"));
   setText("#paused-title",t("paused"));setText("#title-line",t("titleline"));setText("#context-hint",isMobile?t("mobile"):t("walk"));
   setText("#store-leave",t("leave"));setText("#pause-options",t("options"));setText("#to-title",t("home"));setText("#options h2",t("options"));
@@ -2005,6 +2055,8 @@ function animate() {
   if(started&&!paused){
     updatePlayer(dt);updateVehicles(dt);updatePedestrians(dt,now);updateMarker(now);updateContextHint();
     if(toastTime>0){toastTime-=dt;if(toastTime<=0)$("#toast").classList.add("hidden");}
+    saveTimer+=dt;
+    if(saveTimer>=8){saveGameState();saveTimer=0;}
   }
   const focus=inVehicle&&activeVehicle?activeVehicle.root.position:player.position;
   const cameraHeading=inVehicle&&activeVehicle?activeVehicle.root.rotation.y+vehicleCameraOffset:cameraYaw;
