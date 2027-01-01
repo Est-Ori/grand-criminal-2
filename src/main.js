@@ -329,7 +329,7 @@ function createTrafficSignal(x,z,yaw,axis){
   const amberBulb=sphere(lampGroup,0.112,amber,0,3.06,0.227);
   const greenBulb=sphere(lampGroup,0.112,green,0,2.73,0.227);
   trafficSignals.push({axis,red,amber,green,root:group,body,lampGroup,redBulb,amberBulb,greenBulb,x,z,yaw,modelLamps:{red:[],amber:[],green:[]}});
-  staticColliders.push({x,z,hw:0.2,hd:0.2});
+  addStaticCollider({x,z,hw:0.2,hd:0.2});
 }
 function trafficSignalState(axis,now){
   const phase=((now+1.5)%48+48)%48;
@@ -366,7 +366,7 @@ function addStreetFurniture(x, z) {
   cylinder(pole, 0.065, 0.09, 5.4, M.metal, 0, 2.7, 0, 8);
   box(pole,1.1,0.08,0.08,M.metal,0.45,5.25,0);
   sphere(pole, 0.16, M.lamp, 0.96, 5.1, 0);
-  staticColliders.push({x,z,hw:0.18,hd:0.18});
+  addStaticCollider({x,z,hw:0.18,hd:0.18});
   if(rand()>0.91){const light=new THREE.PointLight(0xffd6a2,0,34,2);light.position.set(x+0.96,5.0,z);scene.add(light);dynamicStreetLights.push(light);}
   if (rand() > 0.4) {
     const tx=x+range(-3,3),tz=z+range(-3,3),trunkH=2.3;
@@ -375,7 +375,7 @@ function addStreetFurniture(x, z) {
     const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(range(1.7,2.9),1),M.leaves);
     crown.position.y=3.7;crown.castShadow=true;treeRoot.add(crown);
     streetTreeAnchors.push({root:treeRoot,x:tx,z:tz});
-    staticColliders.push({x:tx,z:tz,hw:0.3,hd:0.3});
+    addStaticCollider({x:tx,z:tz,hw:0.3,hd:0.3});
   }
 }
 const BUILDING_WINDOW_GEOMETRY = new THREE.BoxGeometry(1.15, 1.65, 0.06);
@@ -476,7 +476,7 @@ function addCityBlocks() {
       const fallback = makeFallbackBuilding(x, z, w, d, h, Math.floor(rand() * 6));
       const buildingCollider={x,z,hw:w/2+1,hd:d/2+1};
       buildingAnchors.push({x,z,kind,fallback,w,d,h,collider:buildingCollider,model:null,hasStorefront:kind==="fallback"&&rand()>0.38});
-      staticColliders.push(buildingCollider);cameraOcclusionBoxes.push(buildingCollider);
+      addStaticCollider(buildingCollider);cameraOcclusionBoxes.push(buildingCollider);
     }
   }
   // Central public square with grass, planters, paths and seating.
@@ -491,14 +491,14 @@ function addCityBlocks() {
     const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(range(1.6,2.5),1),M.leaves);
     crown.position.y=3.5;crown.castShadow=true;treeRoot.add(crown);
     parkTreeAnchors.push({root:treeRoot,x,z});
-    staticColliders.push({x,z,hw:0.32,hd:0.32});
+    addStaticCollider({x,z,hw:0.32,hd:0.32});
   }
   for (let i = -2; i <= 2; i++) {
     const bench = new THREE.Group(); bench.position.set(i * 10, 0, 25); park.add(bench);
     box(bench, 2.2, 0.15, 0.65, mat(0x795d3f), 0, 0.55, 0);
     box(bench, 2.2, 0.65, 0.14, mat(0x795d3f), 0, 0.9, 0.25);
     for (const x of [-0.8, 0.8]) cylinder(bench, 0.05, 0.05, 0.5, M.metal, x, 0.25, 0, 8);
-    staticColliders.push({x:i*10,z:25,hw:1.15,hd:0.55});
+    addStaticCollider({x:i*10,z:25,hw:1.15,hd:0.55});
   }
 }
 
@@ -646,7 +646,7 @@ function makeShopShell(def) {
     {x:def.x-7,z:def.z-7.9,hw:3.5,hd:0.4},
     {x:def.x+7,z:def.z-7.9,hw:3.5,hd:0.4}
   ]:[];
-  for(const collider of exteriorColliders)staticColliders.push(collider);
+  for(const collider of exteriorColliders)addStaticCollider(collider);
   const interiorColliders=[
     {x:def.x-10.5,z:def.z,hw:0.22,hd:7.5},
     {x:def.x+10.5,z:def.z,hw:0.22,hd:7.5},
@@ -939,12 +939,12 @@ box(depotGroup,12,4.2,0.18,mat(0x252d31),0,2.35,-12.1);
 for(let y=0.5;y<4;y+=0.55)box(depotGroup,11.8,0.06,0.22,mat(0x687174),0,y,-12.25);
 box(depotGroup,8,0.5,0.3,mat(0xc1a16c,0.55,0.1,{emissive:0x47351c,emissiveIntensity:0.22}),0,7.0,-12.4);
 for(const x of [-12,12]){box(depotGroup,1.2,1.6,1.2,M.metal,x,8.8,6);cylinder(depotGroup,0.45,0.45,1.2,M.concrete,x,9.5,-5,10);}
-staticColliders.push({x:-252,z:246,hw:17.2,hd:12.2});
+addStaticCollider({x:-252,z:246,hw:17.2,hd:12.2});
 const terminalGroup=new THREE.Group();terminalGroup.position.set(350,0,-250);scene.add(terminalGroup);
 box(terminalGroup,0.9,1.25,0.72,mat(0x343f43),0,0.63,0);
 const terminalScreen=box(terminalGroup,0.72,0.68,0.08,mat(0x153a48,0.2,0.2,{emissive:0x12506b,emissiveIntensity:0.85}),0,1.25,-0.38);terminalScreen.rotation.x=-0.12;
 box(terminalGroup,1.3,0.12,1.1,M.concrete,0,0.06,0);
-staticColliders.push({x:350,z:-250,hw:0.75,hd:0.7});
+addStaticCollider({x:350,z:-250,hw:0.75,hd:0.7});
 function addStoryPerson(id, name, x, z, color) {
   const fallback = createFallbackPerson(scene,x,z,color); fallback.group.userData.storyId=id;
   const label = document.createElement("div"); label.className="npc-label"; label.textContent=name; app.appendChild(label);
@@ -1248,7 +1248,7 @@ function addImportedStreetProps(){
       const sign=loadedModels.stopSign.scene.clone(true);prepModel(sign);
       fitModelToDimensions(sign,new THREE.Vector3(0.9,2.95,0.09));
       sign.position.set(x,0,z);sign.rotation.y=yaw;scene.add(sign);
-      staticColliders.push({x,z,hw:0.12,hd:0.12});
+      addStaticCollider({x,z,hw:0.12,hd:0.12});
     }
   }
   if(loadedModels.streetBin){
@@ -1257,14 +1257,14 @@ function addImportedStreetProps(){
       const bin=loadedModels.streetBin.scene.clone(true);prepModel(bin);
       fitModelToDimensions(bin,new THREE.Vector3(0.63,1.08,0.68));
       bin.position.set(x,0,z);scene.add(bin);
-      staticColliders.push({x,z,hw:0.3,hd:0.32});
+      addStaticCollider({x,z,hw:0.3,hd:0.32});
     }
   }
   const place=(key,target,position,yaw=0,collider=null)=>{
     const source=loadedModels[key];if(!source)return null;
     const clone=source.scene.clone(true);prepModel(clone);fitModelToDimensions(clone,target);
     clone.position.add(new THREE.Vector3(position.x,0,position.z));clone.rotation.y=yaw;scene.add(clone);
-    if(collider)staticColliders.push({x:position.x,z:position.z,hw:collider.hw,hd:collider.hd});
+    if(collider)addStaticCollider({x:position.x,z:position.z,hw:collider.hw,hd:collider.hd});
     return clone;
   };
   const lamps=streetLampAnchors.filter((a,i)=>i%13===0&&Math.abs(a.x)<360&&Math.abs(a.z)<360);
@@ -1616,7 +1616,7 @@ function enterFacility(facility){
   if(anchor.model)anchor.model.visible=false;
   anchor.fallback.visible=false;
   facility.room.visible=true;
-  for(const collider of facility.interiorColliders){staticColliders.push(collider);cameraOcclusionBoxes.push(collider);}
+  for(const collider of facility.interiorColliders){addStaticCollider(collider);cameraOcclusionBoxes.push(collider);}
   insideFacility=facility;
   player.position.set(facility.spawn.x,0,facility.spawn.z);
   setFacilityStaffVisible(facility,true);
@@ -1635,7 +1635,7 @@ function leaveFacility(){
     removeStaticCollider(collider);
     const cameraIndex=cameraOcclusionBoxes.indexOf(collider);if(cameraIndex>=0)cameraOcclusionBoxes.splice(cameraIndex,1);
   }
-  staticColliders.push(anchor.collider);cameraOcclusionBoxes.push(anchor.collider);
+  addStaticCollider(anchor.collider);cameraOcclusionBoxes.push(anchor.collider);
   if(anchor.model)anchor.model.visible=true;else anchor.fallback.visible=true;
   setFacilityStaffVisible(facility,false);
   player.visible=true;
@@ -1784,7 +1784,7 @@ function enterShop(shop) {
     for(const collider of shop.exteriorColliders){
       removeStaticCollider(collider);
     }
-    for(const collider of shop.interiorColliders)staticColliders.push(collider);
+    for(const collider of shop.interiorColliders)addStaticCollider(collider);
     player.position.set(shop.x,0,shop.z-3.2);
     player.visible=true;
   }else{
@@ -1803,7 +1803,7 @@ function leaveShop() {
     for(const collider of leaving.interiorColliders){
       removeStaticCollider(collider);
     }
-    for(const collider of leaving.exteriorColliders)staticColliders.push(collider);
+    for(const collider of leaving.exteriorColliders)addStaticCollider(collider);
   }
   player.visible=true;player.position.copy(leaving.returnPosition||new THREE.Vector3(leaving.x,0,leaving.z-12));
   $("#store-panel").classList.add("hidden");insideStore=null;
