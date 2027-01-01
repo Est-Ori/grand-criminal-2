@@ -173,6 +173,7 @@ const roadMaterial = mat(0xffffff, 0.98, 0, { map: makeGroundTexture("#292f31", 
 const sidewalkNSMaterial = M.sidewalk.clone();
 const sidewalkEWMaterial = M.sidewalk.clone();
 const staticColliders = [];
+const cameraOcclusionBoxes = [];
 const buildingAnchors = [];
 const parkGrassMaterial = mat(0x65745e, 0.98);
 const ROAD = 20, GRID = 100, EXTENT = 700;
@@ -391,7 +392,8 @@ function addCityBlocks() {
       const [w,d,h]=dims;
       const fallback = makeFallbackBuilding(x, z, w, d, h, Math.floor(rand() * 6));
       buildingAnchors.push({ x, z, kind, fallback, w, d, h, hasStorefront:kind==="fallback"&&rand()>0.38 });
-      staticColliders.push({ x, z, hw: w / 2 + 1, hd: d / 2 + 1 });
+      const buildingCollider={x,z,hw:w/2+1,hd:d/2+1};
+      staticColliders.push(buildingCollider);cameraOcclusionBoxes.push(buildingCollider);
     }
   }
   // Central public square with grass, planters, paths and seating.
@@ -1666,11 +1668,33 @@ function animate() {
     if(toastTime>0){toastTime-=dt;if(toastTime<=0)$("#toast").classList.add("hidden");}
   } else if(started) updateVehicles(0);
   const focus=inVehicle&&activeVehicle?activeVehicle.root.position:player.position;
-  const lookAt=new THREE.Vector3(focus.x,1.25,focus.z);
+  const lookAt=new THREE.Vector3(focus.x,1.3,focus.z);
   const cameraHeading=inVehicle&&activeVehicle?activeVehicle.root.rotation.y+vehicleCameraOffset:cameraYaw;
-  const dist=inVehicle?10:7.4;
-  const desired=new THREE.Vector3(focus.x-Math.sin(cameraHeading)*dist,focus.y+(inVehicle?4.4:3.45)+cameraPitch*4,focus.z-Math.cos(cameraHeading)*dist);
-  camera.position.lerp(desired,0.085);camera.lookAt(lookAt);
+  const dist=inVehicle?10.8:8.1;
+  const desired=new THREE.Vector3(focus.x-Math.sin(cameraHeading)*dist,focus.y+(inVehicle?4.0:3.05)+cameraPitch*4,focus.z-Math.cos(cameraHeading)*dist);
+  const rayX=desired.x-lookAt.x,rayZ=desired.z-lookAt.z;
+  let nearestWall=1;
+  for(const collider of cameraOcclusionBoxes){
+    let enter=0,leave=nearestWall;
+    if(Math.abs(rayX)<1e-6){
+      if(lookAt.x<collider.x-collider.hw||lookAt.x>collider.x+collider.hw)continue;
+    }else{
+      let a=(collider.x-collider.hw-lookAt.x)/rayX,b=(collider.x+collider.hw-lookAt.x)/rayX;
+      if(a>b){const swap=a;a=b;b=swap;}
+      enter=Math.max(enter,a);leave=Math.min(leave,b);
+    }
+    if(Math.abs(rayZ)<1e-6){
+      if(lookAt.z<collider.z-collider.hd||lookAt.z>collider.z+collider.hd)continue;
+    }else{
+      let a=(collider.z-collider.hd-lookAt.z)/rayZ,b=(collider.z+collider.hd-lookAt.z)/rayZ;
+      if(a>b){const swap=a;a=b;b=swap;}
+      enter=Math.max(enter,a);leave=Math.min(leave,b);
+    }
+    if(enter<=leave&&leave>0)nearestWall=Math.min(nearestWall,Math.max(0.14,enter-0.035));
+  }
+  const cameraTarget=lookAt.clone().lerp(desired,nearestWall);
+  camera.position.lerp(cameraTarget,nearestWall<0.98?0.22:0.085);
+  camera.lookAt(lookAt);
   updateWorldLabels();renderer.render(scene,camera);
 }
 refreshLanguage();
