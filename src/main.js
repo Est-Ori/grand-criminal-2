@@ -34,7 +34,10 @@ const I18N = {
     story1:"Joana precisa de ajuda para localizar os documentos perdidos da oficina.", story2:"Os documentos estão no antigo depósito, perto da zona industrial.", story3:"Você encontrou os documentos. Volte à oficina.", meetMateus:"Converse com Mateus no mercado", inspectTerminal:"Visite o terminal público no distrito leste", visitSquare:"Passe pela praça central", returnMateus:"Volte ao mercado e fale com Mateus",
     meetLia:"Converse com Lia na recepção do hospital", cityHall:"Leve o comunicado à prefeitura", busStop:"Confira o novo mapa no ponto de ônibus", returnLia:"Volte ao hospital e fale com Lia",
     meetDavi:"Converse com Davi no ponto de ônibus", inspectDepot:"Confira os horários no terminal de transporte", visitFireStation:"Leve o relatório ao quartel de bombeiros", returnDavi:"Volte ao ponto e fale com Davi",
-    chapter3:"A cidade está organizando uma campanha comunitária de saúde. Ajude Lia a coordenar os avisos pela cidade.", chapter4:"Davi está ajudando a atualizar as rotas de transporte. Faça a conferência dos pontos de serviço."
+    chapter3:"A cidade está organizando uma campanha comunitária de saúde. Ajude Lia a coordenar os avisos pela cidade.", chapter4:"Davi está ajudando a atualizar as rotas de transporte. Faça a conferência dos pontos de serviço.",
+    civic0:"Visite a entrada do hospital",civic1:"Passe no quartel de bombeiros",civic2:"Atravesse a praça central",civic3:"Retorne à prefeitura e fale com Bruno",
+    transit0:"Confira o terminal de transporte",transit1:"Visite o ponto do distrito industrial",transit2:"Visite o ponto do distrito sul",transit3:"Volte ao ponto central e fale com Davi",
+    civicJob:"Bruno oferece uma rota de inspeção dos serviços públicos.",transitJob:"Davi oferece uma conferência dos pontos de ônibus."
   },
   en: {
     start:"START GAME", resumeSave:"CONTINUE", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
@@ -47,7 +50,10 @@ const I18N = {
     story1:"Joana needs help finding the garage's missing documents.", story2:"The documents are at the old depot near the industrial district.", story3:"You found the documents. Return to the garage.", meetMateus:"Talk to Mateus at the market", inspectTerminal:"Visit the public terminal in the east district", visitSquare:"Visit the central square", returnMateus:"Return to the market and talk to Mateus",
     meetLia:"Talk to Lia at the hospital reception", cityHall:"Take the public notice to city hall", busStop:"Check the updated map at the bus stop", returnLia:"Return to the hospital and talk to Lia",
     meetDavi:"Talk to Davi at the bus stop", inspectDepot:"Check the schedule at the transport terminal", visitFireStation:"Deliver the report to the fire station", returnDavi:"Return to the bus stop and talk to Davi",
-    chapter3:"The city is organizing a community health campaign. Help Lia coordinate public notices.", chapter4:"Davi is helping update transit routes. Check the public service stops."
+    chapter3:"The city is organizing a community health campaign. Help Lia coordinate public notices.", chapter4:"Davi is helping update transit routes. Check the public service stops.",
+    civic0:"Visit the hospital entrance",civic1:"Stop by the fire station",civic2:"Cross the central square",civic3:"Return to city hall and talk to Bruno",
+    transit0:"Check the transport terminal",transit1:"Visit the industrial district stop",transit2:"Visit the south district stop",transit3:"Return to the central stop and talk to Davi",
+    civicJob:"Bruno offers a public-service inspection route.",transitJob:"Davi offers a check of the city bus stops."
   },
   es: {
     start:"INICIAR JUEGO", resumeSave:"CONTINUAR", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
@@ -60,7 +66,10 @@ const I18N = {
     story1:"Joana necesita ayuda para encontrar los documentos perdidos del taller.", story2:"Los documentos están en el antiguo depósito, cerca de la zona industrial.", story3:"Encontraste los documentos. Regresa al taller.", meetMateus:"Habla con Mateus en el mercado", inspectTerminal:"Visita el terminal público del distrito este", visitSquare:"Pasa por la plaza central", returnMateus:"Regresa al mercado y habla con Mateus",
     meetLia:"Habla con Lia en la recepción del hospital", cityHall:"Lleva el aviso al ayuntamiento", busStop:"Revisa el nuevo mapa en la parada", returnLia:"Regresa al hospital y habla con Lia",
     meetDavi:"Habla con Davi en la parada de autobús", inspectDepot:"Consulta los horarios en la terminal", visitFireStation:"Lleva el informe al parque de bomberos", returnDavi:"Regresa a la parada y habla con Davi",
-    chapter3:"La ciudad organiza una campaña comunitaria de salud. Ayuda a Lia con los avisos públicos.", chapter4:"Davi está actualizando las rutas de transporte. Revisa las paradas de servicio."
+    chapter3:"La ciudad organiza una campaña comunitaria de salud. Ayuda a Lia con los avisos públicos.", chapter4:"Davi está actualizando las rutas de transporte. Revisa las paradas de servicio.",
+    civic0:"Visita la entrada del hospital",civic1:"Pasa por el parque de bomberos",civic2:"Cruza la plaza central",civic3:"Regresa al ayuntamiento y habla con Bruno",
+    transit0:"Consulta la terminal de transporte",transit1:"Visita la parada del distrito industrial",transit2:"Visita la parada del distrito sur",transit3:"Regresa a la parada central y habla con Davi",
+    civicJob:"Bruno propone una ruta de inspección de servicios públicos.",transitJob:"Davi propone revisar las paradas de autobús de la ciudad."
   }
 };
 const t = key => (I18N[settings.language] || I18N["pt-BR"])[key] || I18N["pt-BR"][key] || key;
@@ -669,6 +678,7 @@ let money=Number.isFinite(savedGame?.money)?Math.max(0,savedGame.money):350;
 let energy=Number.isFinite(savedGame?.energy)?THREE.MathUtils.clamp(savedGame.energy,0,100):100;
 let missionStage=Number.isInteger(savedGame?.missionStage)?Math.max(0,savedGame.missionStage):0;
 let missionIndex=Number.isInteger(savedGame?.missionIndex)?THREE.MathUtils.clamp(savedGame.missionIndex,0,4):0;
+let sideMission=savedGame?.sideMission&&["civicRoute","transitCheck"].includes(savedGame.sideMission.id)?{id:savedGame.sideMission.id,stage:THREE.MathUtils.clamp(Number(savedGame.sideMission.stage)||0,0,3)}:null;
 let toastTime=0,footstepTime=0,saveTimer=0;
 if(savedGame?.player&&Number.isFinite(savedGame.player.x)&&Number.isFinite(savedGame.player.z)){
   player.position.set(savedGame.player.x,0,savedGame.player.z);
@@ -687,7 +697,7 @@ function saveGameState(){
     };
   }
   const state={
-    version:1,money,energy,missionIndex,missionStage,cameraYaw,
+    version:1,money,energy,missionIndex,missionStage,sideMission,cameraYaw,
     player:{x:px,z:pz,yaw:player.rotation.y},
     vehicle:vehicleState,
     savedAt:Date.now()
