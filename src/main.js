@@ -180,14 +180,16 @@ const dynamicStreetLights=[];
 function addStreetFurniture(x, z) {
   const pole = new THREE.Group(); pole.position.set(x, 0, z); scene.add(pole);
   cylinder(pole, 0.065, 0.09, 5.4, M.metal, 0, 2.7, 0, 8);
-  const arm = box(pole, 1.1, 0.08, 0.08, M.metal, 0.45, 5.25, 0);
+  box(pole,1.1,0.08,0.08,M.metal,0.45,5.25,0);
   sphere(pole, 0.16, M.lamp, 0.96, 5.1, 0);
+  staticColliders.push({x,z,hw:0.18,hd:0.18});
   if(rand()>0.91){const light=new THREE.PointLight(0xffd6a2,0,34,2);light.position.set(x+0.96,5.0,z);scene.add(light);dynamicStreetLights.push(light);}
   if (rand() > 0.4) {
-    const trunkH = 2.3;
-    cylinder(scene, 0.15, 0.23, trunkH, M.bark, x + range(-3, 3), trunkH / 2, z + range(-3, 3), 8);
+    const tx=x+range(-3,3),tz=z+range(-3,3),trunkH=2.3;
+    cylinder(scene, 0.15, 0.23, trunkH, M.bark, tx, trunkH / 2, tz, 8);
     const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(range(1.7, 2.9), 1), M.leaves);
-    crown.position.set(x + range(-3, 3), 3.7, z + range(-3, 3)); crown.castShadow = true; scene.add(crown);
+    crown.position.set(tx, 3.7, tz); crown.castShadow = true; scene.add(crown);
+    staticColliders.push({x:tx,z:tz,hw:0.3,hd:0.3});
   }
 }
 const BUILDING_WINDOW_GEOMETRY = new THREE.BoxGeometry(1.15, 1.65, 0.06);
@@ -248,12 +250,14 @@ function addCityBlocks() {
     cylinder(park, 0.18, 0.28, 2.4, M.bark, x, 1.2, z, 8);
     const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(range(1.6, 2.5), 1), M.leaves);
     crown.position.set(x, 3.5, z); crown.castShadow = true; park.add(crown);
+    staticColliders.push({x,z,hw:0.32,hd:0.32});
   }
   for (let i = -2; i <= 2; i++) {
     const bench = new THREE.Group(); bench.position.set(i * 10, 0, 25); park.add(bench);
     box(bench, 2.2, 0.15, 0.65, mat(0x795d3f), 0, 0.55, 0);
     box(bench, 2.2, 0.65, 0.14, mat(0x795d3f), 0, 0.9, 0.25);
     for (const x of [-0.8, 0.8]) cylinder(bench, 0.05, 0.05, 0.5, M.metal, x, 0.25, 0, 8);
+    staticColliders.push({x:i*10,z:25,hw:1.15,hd:0.55});
   }
 }
 
@@ -471,9 +475,11 @@ function addPedestrian(x, z, routeIndex) {
     : [new THREE.Vector3(x,0,z),new THREE.Vector3(x+range(-5,5),0,z+range(4,9)),new THREE.Vector3(x+range(-6,6),0,z)];
   p.route=way; p.routeIndex=0; p.target=way[1]; people.push(p);
 }
-for (let i=0;i<(isMobile?16:32);i++) {
-  const gx=Math.floor(range(-5,6)), gz=Math.floor(range(-5,6));
-  addPedestrian(gx*100+range(13,36),gz*100+range(13,36),i);
+for (let i=0;i<(isMobile?20:48);i++) {
+  const road=Math.round(range(-6,6))*GRID,side=rand()>0.5?1:-1;
+  const along=range(-630,630);
+  if(i%2===0)addPedestrian(road+side*(ROAD/2+3.2),along,i);
+  else addPedestrian(along,road+side*(ROAD/2+3.2),i);
 }
 
 const ASSETS = {
@@ -987,7 +993,7 @@ function updateVehicles(dt) {
       v.lastAcceleration = (v.speed - currentSpeed) / Math.max(dt, 0.0001);
     }
 
-    v.wheelSpin += (v === activeVehicle ? v.speed : v.ai ? v.speed * v.dir : 0) * dt * 1.4;
+    v.wheelSpin += (v === activeVehicle ? v.speed : v.ai ? v.speed * v.dir : 0) * dt * 2.65;
     for (const wheel of v.wheels) wheel.rotation.x = v.wheelSpin;
   }
 
