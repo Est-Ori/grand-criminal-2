@@ -2731,21 +2731,77 @@ function toggleCameraMode(){
 function setPaused(value) {
   if(dialogueOpen)return;
   paused=value;$("#pause-screen").classList.toggle("hidden",!paused);
-  if(paused){$("#mobile-horn").classList.add("hidden");$("#mobile-siren").classList.add("hidden");stopAllVehicleSirens();keys.clear();stopFootsteps();if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.carStart,realSfx.bikeIdle,realSfx.bikeStart,realSfx.busIdle])stopSample(sample);realSfx.currentEngine=null;}document.exitPointerLock?.();}
+  if(paused){$("#mobile-horn").classList.add("hidden");$("#mobile-siren").classList.add("hidden");stopAllVehicleSirens();clearAllInputSources();stopFootsteps();if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.carStart,realSfx.bikeIdle,realSfx.bikeStart,realSfx.busIdle])stopSample(sample);realSfx.currentEngine=null;}document.exitPointerLock?.();}
 }
 
 const keys=new Set();
+const keyboardKeys=new Set(),touchKeys=new Set(),gamepadKeys=new Set();
+function syncInputKey(source,code,pressed){
+  if(pressed)source.add(code);else source.delete(code);
+  if(keyboardKeys.has(code)||touchKeys.has(code)||gamepadKeys.has(code))keys.add(code);
+  else keys.delete(code);
+}
+function clearAllInputSources(){
+  keyboardKeys.clear();touchKeys.clear();gamepadKeys.clear();keys.clear();
+}
+let activeGamepadButtons=new Set();
+function updateGamepadInput(dt){
+  const pads=typeof navigator!=="undefined"&&navigator.getGamepads?Array.from(navigator.getGamepads()||[]):[];
+  const pad=pads.find(item=>item&&item.connected);
+  const desired=new Set(),buttons=pad?.buttons||[];
+  const buttonPressed=index=>Boolean(buttons[index]?.pressed||((buttons[index]?.value||0)>0.62));
+  if(pad&&started&&!paused&&!dialogueOpen){
+    const axisX=pad.axes?.[0]||0,axisY=pad.axes?.[1]||0;
+    if(axisY<-0.2)desired.add("KeyW");
+    if(axisY>0.2)desired.add("KeyS");
+    if(axisX<-0.2)desired.add("KeyA");
+    if(axisX>0.2)desired.add("KeyD");
+    if((buttons[7]?.value||0)>0.22)desired.add("KeyW");
+    if((buttons[6]?.value||0)>0.22)desired.add("KeyS");
+    if(buttonPressed(4))desired.add("ShiftLeft");
+    if(buttonPressed(12))desired.add("KeyW");
+    if(buttonPressed(13))desired.add("KeyS");
+    if(buttonPressed(14))desired.add("KeyA");
+    if(buttonPressed(15))desired.add("KeyD");
+    const lookX=pad.axes?.[2]||0,lookY=pad.axes?.[3]||0;
+    if(Math.abs(lookX)>0.12){
+      if(inVehicle)vehicleCameraOffset-=lookX*2.25*dt;
+      else cameraYaw-=lookX*2.25*dt;
+    }
+    if(Math.abs(lookY)>0.12)cameraPitch=THREE.MathUtils.clamp(cameraPitch+lookY*1.65*dt,-0.18,0.58);
+  }
+  for(const code of gamepadKeys)if(!desired.has(code))syncInputKey(gamepadKeys,code,false);
+  for(const code of desired)if(!gamepadKeys.has(code))syncInputKey(gamepadKeys,code,true);
+
+  const currentButtons=new Set();
+  if(pad&&started){
+    if(buttonPressed(9))currentButtons.add("pause");
+    if(!paused){
+      if(buttonPressed(0))currentButtons.add("interact");
+      if(buttonPressed(1))currentButtons.add("camera");
+      if(buttonPressed(2))currentButtons.add("horn");
+      if(buttonPressed(3))currentButtons.add("siren");
+    }
+  }
+  const rising=name=>currentButtons.has(name)&&!activeGamepadButtons.has(name);
+  if(rising("interact")){if(dialogueOpen)advanceDialogue();else interact();}
+  if(rising("camera")&&!insideStore)toggleCameraMode();
+  if(rising("horn"))playVehicleHorn();
+  if(rising("siren"))toggleVehicleSiren();
+  if(rising("pause")&&!insideStore&&!dialogueOpen)setPaused(!paused);
+  activeGamepadButtons=currentButtons;
+}
 addEventListener("keydown",e=>{
   if(dialogueOpen){if(["Enter","Space","KeyE"].includes(e.code)){e.preventDefault();advanceDialogue();}else if(e.code==="Escape"){e.preventDefault();closeDialogue();}return;}
   if(e.code==="Escape"&&started&&!insideStore){setPaused(!paused);return;}
   if(e.code==="KeyH"&&!e.repeat&&started&&!paused){playVehicleHorn();return;}
   if(e.code==="KeyG"&&!e.repeat&&started&&!paused){toggleVehicleSiren();return;}
   if(e.code==="KeyV"&&!e.repeat&&started&&!paused&&!insideStore){toggleCameraMode();return;}
-  keys.add(e.code);
+  syncInputKey(keyboardKeys,e.code,true);
   if(e.code==="KeyE"&&!e.repeat&&started&&!paused)interact();
   if(["Space","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();
 });
-addEventListener("keyup",e=>keys.delete(e.code));
+addEventListener("keyup",e=>syncInputKey(keyboardKeys,e.code,false));
 addEventListener("pagehide",saveGameState);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){saveGameState();stopAllVehicleSirens();}});
 renderer.domElement.addEventListener("click",()=>{if(started&&!paused&&!isMobile)renderer.domElement.requestPointerLock?.();});
@@ -2762,17 +2818,17 @@ renderer.domElement.addEventListener("pointermove",e=>{
 renderer.domElement.addEventListener("pointerup",e=>{if(e.pointerId===lookPointer)lookPointer=null;});
 for(const btn of document.querySelectorAll("[data-key]")){
   const code=btn.dataset.key;
-  btn.addEventListener("pointerdown",e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);keys.add(code);});
-  for(const ev of ["pointerup","pointercancel","lostpointercapture"])btn.addEventListener(ev,()=>keys.delete(code));
+  btn.addEventListener("pointerdown",e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);syncInputKey(touchKeys,code,true);});
+  for(const ev of ["pointerup","pointercancel","lostpointercapture"])btn.addEventListener(ev,()=>syncInputKey(touchKeys,code,false));
 }
 $("#mobile-interact").onclick=interact;
 $("#mobile-horn").onclick=playVehicleHorn;
 $("#mobile-siren").onclick=toggleVehicleSiren;
 $("#dialogue-next").onclick=advanceDialogue;
 $("#mobile-camera").onclick=()=>toggleCameraMode();
-$("#mobile-brake").onpointerdown=()=>keys.add("Space");
-$("#mobile-brake").onpointerup=()=>keys.delete("Space");
-$("#mobile-brake").onpointercancel=()=>keys.delete("Space");
+$("#mobile-brake").onpointerdown=()=>syncInputKey(touchKeys,"Space",true);
+$("#mobile-brake").onpointerup=()=>syncInputKey(touchKeys,"Space",false);
+$("#mobile-brake").onpointercancel=()=>syncInputKey(touchKeys,"Space",false);
 
 function ensureVehicleParticleEffect(vehicle,key,color,count,size){
   if(vehicle[key])return vehicle[key];
@@ -3620,6 +3676,7 @@ function animate() {
   });
   for(const light of dynamicStreetLights)light.intensity=(1-daylight)*0.95;
   updateTrafficSignals(now);
+  updateGamepadInput(dt);
   if(started&&!paused){
     updatePlayer(dt);updateVehicles(dt);updatePedestrians(dt,now);updateMarker(now);updateContextHint();
     updateMinimap(dt);
