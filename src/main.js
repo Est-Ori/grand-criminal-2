@@ -20,6 +20,7 @@ const saveSettings = () => { try { localStorage.setItem("gc2-settings", JSON.str
 let savedGame=null;
 try{savedGame=JSON.parse(localStorage.getItem("gc2-save")||"null");}catch{}
 let hasSave=Boolean(savedGame&&savedGame.version===1);
+let lastUsedVehicleIndex=Number.isInteger(savedGame?.vehicle?.index)?savedGame.vehicle.index:null;
 
 
 const I18N = {
@@ -685,22 +686,27 @@ if(savedGame?.player&&Number.isFinite(savedGame.player.x)&&Number.isFinite(saved
   if(Number.isFinite(savedGame.player.yaw))player.rotation.y=savedGame.player.yaw;
 }
 function saveGameState(){
-  if(!started&& !hasSave)return;
-  let px=insideFacility&&facilityReturnPosition?facilityReturnPosition.x:player.position.x,pz=insideFacility&&facilityReturnPosition?facilityReturnPosition.z:player.position.z,vehicleState=null;
+  if(!started&&!hasSave)return;
+  let px=insideFacility&&facilityReturnPosition?facilityReturnPosition.x:player.position.x;
+  let pz=insideFacility&&facilityReturnPosition?facilityReturnPosition.z:player.position.z;
+  let vehicleState=null;
   if(inVehicle&&activeVehicle){
-    const angle=activeVehicle.root.rotation.y,index=vehicles.indexOf(activeVehicle);
+    lastUsedVehicleIndex=vehicles.indexOf(activeVehicle);
+    const angle=activeVehicle.root.rotation.y;
     px=activeVehicle.root.position.x+Math.cos(angle)*2.6;
     pz=activeVehicle.root.position.z-Math.sin(angle)*2.6;
+  }
+  const parkedVehicle=Number.isInteger(lastUsedVehicleIndex)?vehicles[lastUsedVehicleIndex]:null;
+  if(parkedVehicle){
     vehicleState={
-      index,x:activeVehicle.root.position.x,z:activeVehicle.root.position.z,
-      yaw:angle,fuel:activeVehicle.fuel,health:activeVehicle.health
+      index:lastUsedVehicleIndex,x:parkedVehicle.root.position.x,z:parkedVehicle.root.position.z,
+      yaw:parkedVehicle.root.rotation.y,fuel:parkedVehicle.fuel,health:parkedVehicle.health
     };
   }
   const state={
     version:1,money,energy,missionIndex,missionStage,sideMission,cameraYaw,
     player:{x:px,z:pz,yaw:player.rotation.y},
-    vehicle:vehicleState,
-    savedAt:Date.now()
+    vehicle:vehicleState,savedAt:Date.now()
   };
   try{
     localStorage.setItem("gc2-save",JSON.stringify(state));
@@ -857,8 +863,7 @@ if(savedGame?.vehicle&&Number.isInteger(savedGame.vehicle.index)){
     savedVehicle.fuel=Number.isFinite(savedGame.vehicle.fuel)?THREE.MathUtils.clamp(savedGame.vehicle.fuel,0,100):100;
     savedVehicle.health=Number.isFinite(savedGame.vehicle.health)?THREE.MathUtils.clamp(savedGame.vehicle.health,0,100):100;
     savedVehicle.ai=false;savedVehicle.parked=true;savedVehicle.driver.visible=false;
-    const a=savedVehicle.root.rotation.y;
-    player.position.set(savedVehicle.root.position.x+Math.cos(a)*2.6,0,savedVehicle.root.position.z-Math.sin(a)*2.6);
+    lastUsedVehicleIndex=savedGame.vehicle.index;
   }
 }
 
@@ -1866,11 +1871,11 @@ function interact() {
     activeVehicle.doorTarget=1;activeVehicle.doorCloseTimer=0.85;player.visible=true;
     const a=activeVehicle.root.rotation.y;
     player.position.set(activeVehicle.root.position.x+Math.cos(a)*2.6,0,activeVehicle.root.position.z-Math.sin(a)*2.6);
-    activeVehicle=null;toast(t("exit"));return;
+    activeVehicle=null;toast(t("exit"));saveGameState();return;
   }
   const vehicle=nearestVehicle(5.5);
   if(vehicle){
-    inVehicle=true;activeVehicle=vehicle;vehicle.ai=false;vehicle.parked=false;vehicle.speed=0;vehicle.velocity.set(0,0,0);vehicle.driver.visible=false;
+    inVehicle=true;activeVehicle=vehicle;lastUsedVehicleIndex=vehicles.indexOf(vehicle);vehicle.ai=false;vehicle.parked=false;vehicle.speed=0;vehicle.velocity.set(0,0,0);vehicle.driver.visible=false;
     if(!vehicle.headlights.length&&vehicle.kind!=="bike"){
       for(const side of [-1,1]){
         const headlight=new THREE.SpotLight(0xffedcf,0,46,0.29,0.54,2);
