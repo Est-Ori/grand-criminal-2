@@ -216,6 +216,7 @@ function addRoadsAndStreets() {
   addBoxInstanceBatch(scene,zebraGeometry,M.curb,zebraMarks);
 }
 const dynamicStreetLights=[];
+const streetLampAnchors=[];
 function addStreetFurniture(x, z) {
   const pole = new THREE.Group(); pole.position.set(x, 0, z); scene.add(pole);
   streetLampAnchors.push({root:pole,x,z});
@@ -682,7 +683,6 @@ function applyVehicleModel(vehicle, gltf) {
     if(n.includes("steer_fl")||n.includes("steer_fr")||n.includes("fork")) vehicle.steeringParts=(vehicle.steeringParts||[]).concat(o);
   });
 }
-const streetLampAnchors=[];
 function addImportedStreetProps(){
   const place=(key,target,position,yaw=0,collider=null)=>{
     const source=loadedModels[key];if(!source)return null;
