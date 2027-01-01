@@ -1026,6 +1026,8 @@ const ASSETS = {
   womanHero:"https://tevy.dev/models/hiker/v1/lod" + (isMobile ? "1" : "0") + ".glb",
   worker:"https://tevy.dev/models/road-worker/v1/lod1.glb",
   workerHero:"https://tevy.dev/models/road-worker/v1/lod" + (isMobile ? "1" : "0") + ".glb",
+  dogWalker:"https://tevy.dev/models/dog-walker/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  cyclist:"https://tevy.dev/models/cyclist/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   tower:"https://tevy.dev/models/office-tower/v2/lod" + (isMobile ? "2" : "1") + ".glb",
   storefront:"https://tevy.dev/models/storefront-module/v2/lod1.glb",
   mixedTenant:"https://tevy.dev/models/mixed-tenant-block/v1/lod1.glb",
@@ -1414,7 +1416,8 @@ async function loadAssetKey(key) {
 }
 function applyCharacterAssets() {
   const walker=loadedModels.walker||loadedModels.hero, woman=loadedModels.woman||walker, worker=loadedModels.worker||walker;
-  const hero=loadedModels.hero||walker, womanHero=loadedModels.womanHero||woman, workerHero=loadedModels.workerHero||worker;
+  const dogWalker=loadedModels.dogWalker||walker,cyclist=loadedModels.cyclist||woman;
+  const hero=loadedModels.hero||walker,womanHero=loadedModels.womanHero||woman,workerHero=loadedModels.workerHero||worker;
   for(const shop of shopGroups){
     if(!shop.clerk)continue;
     const clerkModel=shop.type==="garage"?worker:woman||walker;
@@ -1430,7 +1433,8 @@ function applyCharacterAssets() {
     playerActor=attachCharacter(player,hero,1);
     for(let i=0;i<people.length;i++){
       const p=people[i];p.group.children.slice().forEach(c=>p.group.remove(c));
-      const actor=attachCharacter(p.group,(i%4===0?woman:i%5===0?worker:walker),0.98);
+      const pedestrianModel=i%11===0?cyclist:i%9===0?dogWalker:i%4===0?woman:i%5===0?worker:walker;
+      const actor=attachCharacter(p.group,pedestrianModel,0.98);
       p.mixer=actor.mixer;p.actions=actor.actions;p.current=actor.current;
     }
     for(let i=0;i<storyActors.length;i++){
@@ -1469,7 +1473,7 @@ async function loadProductionAssets() {
 
   // Prioritize the playable character and story cast. The title screen stays up
   // until the essential actor models arrive or the fallback timeout is reached.
-  const characterKeys=["walker","hero","woman","womanHero","worker","workerHero"];
+  const characterKeys=["walker","hero","woman","womanHero","worker","workerHero","dogWalker","cyclist"];
   await loadAssetQueue(characterKeys,isMobile?2:3,(done,total)=>{
     setText("#asset-status","CARREGANDO PERSONAGENS • "+done+"/"+total);
   });
