@@ -218,6 +218,7 @@ function addRoadsAndStreets() {
 const dynamicStreetLights=[];
 function addStreetFurniture(x, z) {
   const pole = new THREE.Group(); pole.position.set(x, 0, z); scene.add(pole);
+  streetLampAnchors.push({root:pole,x,z});
   cylinder(pole, 0.065, 0.09, 5.4, M.metal, 0, 2.7, 0, 8);
   box(pole,1.1,0.08,0.08,M.metal,0.45,5.25,0);
   sphere(pole, 0.16, M.lamp, 0.96, 5.1, 0);
@@ -434,7 +435,9 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
   const root = new THREE.Group(); scene.add(root); root.position.set(x, 0, z); root.rotation.y = angle;
   const fallback = new THREE.Group(); root.add(fallback);
   const paint = mat([0x273e4b,0x8a3430,0x9fa7a7,0x22262a,0x8a744f,0x3f6558][vehicles.length % 6], 0.26, 0.58);
-  const bodyW = kind === "bike" ? 0.65 : 2.05, bodyL = kind === "bike" ? 2.0 : (variant === "pickup" ? 5.3 : 4.8);
+  const isBike=kind==="bike",isBus=kind==="bus";
+  const bodyW=isBike?0.65:isBus?2.65:2.05;
+  const bodyL=isBike?2:isBus?11.8:variant==="pickup"?5.3:4.8;
   if (kind === "bike") {
     const wheelMat = mat(0x111416, 0.95);
     for (const zz of [-0.74, 0.74]) {
@@ -443,24 +446,52 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
     }
     box(fallback, 0.32, 0.34, 1.05, paint, 0, 0.75, 0);
     box(fallback, 0.42, 0.15, 0.5, M.darkGlass, 0, 1.0, -0.1);
-  } else {
-    box(fallback, bodyW, 0.68, bodyL, paint, 0, 0.64, 0);
-    box(fallback, 1.7, 0.62, 2.4, M.darkGlass, 0, 1.22, -0.05);
-    const wheelMat = mat(0x101315, 0.98);
-    for (const xx of [-0.98, 0.98]) for (const zz of [-1.45, 1.45]) {
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.22, 16), wheelMat);
-      wheel.rotation.z = Math.PI / 2; wheel.position.set(xx, 0.36, zz); fallback.add(wheel);
+  } else if(isBus){
+    box(fallback,bodyW,2.55,bodyL,paint,0,1.48,0);
+    box(fallback,2.48,0.9,1.25,M.darkGlass,0,2.28,5.25);
+    box(fallback,2.45,0.78,0.12,M.darkGlass,0,2.0,-5.96);
+    const glass=mat(0x29434d,0.2,0.34);
+    for(const side of [-1,1]){
+      for(let z=-4.4;z<=3.7;z+=1.55)box(fallback,0.055,0.84,1.25,glass,side*1.34,1.95,z);
+      box(fallback,0.06,1.85,0.95,glass,side*1.34,1.35,0.5);
     }
-    for (const xx of [-0.7, 0.7]) {
-      box(fallback, 0.35, 0.18, 0.08, M.lamp, xx, 0.68, 2.42);
-      box(fallback, 0.35, 0.16, 0.08, mat(0xb32c26, 0.4, 0.1, { emissive:0x5e100b }), xx, 0.7, -2.42);
+    const wheelMat=mat(0x101315,0.98);
+    for(const side of [-1,1])for(const z of [-3.9,3.85]){
+      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.48,0.48,0.28,18),wheelMat);
+      wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.28,0.48,z);fallback.add(wheel);
+    }
+    box(fallback,2.2,0.1,10.8,M.concrete,0,2.78,0);
+    box(fallback,2.7,0.12,0.2,M.lamp,0,1.65,5.98);
+    box(fallback,2.7,0.12,0.2,mat(0xb32c26,0.4,0.1,{emissive:0x5e100b}),0,1.65,-5.98);
+  } else {
+    box(fallback,bodyW,0.68,bodyL,paint,0,0.64,0);
+    box(fallback,1.7,0.62,2.4,M.darkGlass,0,1.22,-0.05);
+    const wheelMat=mat(0x101315,0.98);
+    for(const xx of [-0.98,0.98])for(const zz of [-1.45,1.45]){
+      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.22,16),wheelMat);
+      wheel.rotation.z=Math.PI/2;wheel.position.set(xx,0.36,zz);fallback.add(wheel);
+    }
+    for(const xx of [-0.7,0.7]){
+      box(fallback,0.35,0.18,0.08,M.lamp,xx,0.68,2.42);
+      box(fallback,0.35,0.16,0.08,mat(0xb32c26,0.4,0.1,{emissive:0x5e100b}),xx,0.7,-2.42);
     }
   }
-  const driver = makeSeatedDriver(root, kind === "bike");driver.visible=ai;
+  const driver = makeSeatedDriver(root, isBike);driver.visible=ai;
+  if(isBus)driver.position.z=4.75;
   const car = {
-    root, kind, variant, fallback, driver, ai, axis, dir, speed: ai ? range(5, 9) : 0,
-    halfW: kind === "bike" ? 0.56 : 1.18, halfL: kind === "bike" ? 1.28 : (variant === "pickup" ? 2.8 : 2.55),
-    health:100, wheels:[], wheelSpin:0, parked:!ai, model:null
+    root,kind,variant,fallback,driver,ai,axis,dir,speed:ai?range(5,9):0,
+    velocity:new THREE.Vector3(),steeringAngle:0,
+    wheelBase:isBike?1.32:isBus?6.65:2.72,
+    maxForwardSpeed:isBike?24:isBus?27:42,
+    maxReverseSpeed:isBike?5.5:isBus?4.5:9,
+    engineAcceleration:isBike?5.0:isBus?2.4:3.5,
+    reverseAcceleration:isBike?2.8:isBus?1.3:2.1,
+    brakeAcceleration:isBike?10.5:isBus?8.2:9.2,
+    rollingResistance:0.48,airDrag:0.017,
+    lateralGrip:isBike?5.5:isBus?6.2:8.5,
+    halfW:isBike?0.56:isBus?1.48:1.18,
+    halfL:isBike?1.28:isBus?6.2:variant==="pickup"?2.8:2.55,
+    health:100,wheels:[],wheelSpin:0,parked:!ai,model:null
   };
   root.userData.vehicle = car; vehicles.push(car); return car;
 }
@@ -476,6 +507,7 @@ function addTraffic() {
       true, axis, dir, variant);
   }
   for (let i = 0; i < 3; i++) makeVehicle("bike", range(-90,90), range(170,280), Math.PI / 2, true, "x", 1);
+  makeVehicle("bus",-580,104.5,Math.PI/2,true,"x",1,"bus");
   // Vehicles intentionally parked at reachable curbside spaces.
   makeVehicle("car", 20, 34, Math.PI / 2, false);
   makeVehicle("car", 165, 60, -Math.PI / 2, false);
@@ -565,7 +597,14 @@ const ASSETS = {
   sedan:"https://tevy.dev/models/family-sedan/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   pickup:"https://tevy.dev/models/pickup-truck/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   taxi:"https://tevy.dev/models/city-taxi/v1/lod" + (isMobile ? "2" : "1") + ".glb",
-  bike:"https://tevy.dev/models/sport-motorcycle/v1/lod" + (isMobile ? "2" : "1") + ".glb"
+  bike:"https://tevy.dev/models/sport-motorcycle/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  bus:"https://tevy.dev/models/city-bus/v1/lod2.glb",
+  cityLamp:"https://tevy.dev/models/city-street-lamp/v1/lod2.glb",
+  trafficLight:"https://tevy.dev/models/traffic-light/v1/lod2.glb",
+  planter:"https://tevy.dev/models/concrete-planter/v1/lod2.glb",
+  bench:"https://tevy.dev/models/park-bench/v1/lod2.glb",
+  hydrant:"https://tevy.dev/models/fire-hydrant/v1/lod2.glb",
+  busShelter:"https://tevy.dev/models/glass-bus-shelter/v1/lod2.glb"
 };
 const ktx2Loader = new KTX2Loader()
   .setTranscoderPath("https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/basis/")
@@ -628,10 +667,12 @@ function applyBuildingModel(anchor, gltf) {
 function applyVehicleModel(vehicle, gltf) {
   const clone = gltf.scene.clone(true); prepModel(clone);
   const target = vehicle.kind === "bike"
-    ? new THREE.Vector3(0.7, 1.09, 2.05)
-    : vehicle.variant === "pickup"
-      ? new THREE.Vector3(1.9, 1.82, 5.3)
-      : new THREE.Vector3(2.1, 1.45, 4.91);
+    ? new THREE.Vector3(0.7,1.09,2.05)
+    : vehicle.kind === "bus"
+      ? new THREE.Vector3(2.89,3.1,12.4)
+      : vehicle.variant === "pickup"
+        ? new THREE.Vector3(1.9,1.82,5.3)
+        : new THREE.Vector3(2.1,1.45,4.91);
   fitModelToDimensions(clone, target);
   vehicle.root.add(clone); vehicle.model=clone; vehicle.fallback.visible=false;
   clone.traverse(o=>{
@@ -640,6 +681,32 @@ function applyVehicleModel(vehicle, gltf) {
     if(n.includes("steering_wheel")) vehicle.steeringWheel=o;
     if(n.includes("steer_fl")||n.includes("steer_fr")||n.includes("fork")) vehicle.steeringParts=(vehicle.steeringParts||[]).concat(o);
   });
+}
+const streetLampAnchors=[];
+function addImportedStreetProps(){
+  const place=(key,target,position,yaw=0,collider=null)=>{
+    const source=loadedModels[key];if(!source)return null;
+    const clone=source.scene.clone(true);prepModel(clone);fitModelToDimensions(clone,target);
+    clone.position.add(new THREE.Vector3(position.x,0,position.z));clone.rotation.y=yaw;scene.add(clone);
+    if(collider)staticColliders.push({x:position.x,z:position.z,hw:collider.hw,hd:collider.hd});
+    return clone;
+  };
+  const lamps=streetLampAnchors.filter((a,i)=>i%13===0&&Math.abs(a.x)<360&&Math.abs(a.z)<360);
+  for(const a of lamps){
+    if(loadedModels.cityLamp){
+      a.root.visible=false;
+      place("cityLamp",new THREE.Vector3(0.47,9.12,3.42),{x:a.x,z:a.z},0,{hw:0.24,hd:0.24});
+    }
+  }
+  const signals=[[13,13,0],[-13,13,Math.PI/2],[13,-13,-Math.PI/2],[-13,-13,Math.PI]];
+  for(const [x,z,yaw] of signals)place("trafficLight",new THREE.Vector3(0.58,3.51,0.73),{x,z},yaw,{hw:0.34,hd:0.34});
+  const planters=[[-25,-25],[-25,25],[25,-25],[25,25],[-25,0],[25,0],[0,-25],[0,25]];
+  for(const [x,z] of planters)place("planter",new THREE.Vector3(2,1.25,1),{x,z},rand()*Math.PI*2,{hw:1,hd:0.55});
+  const benches=[[-20,-25],[-10,-25],[0,-25],[10,-25],[20,-25]];
+  for(const [x,z] of benches)place("bench",new THREE.Vector3(1.8,0.92,0.68),{x,z},Math.PI,{hw:0.95,hd:0.38});
+  const hydrants=[[-13,-190],[13,-90],[-13,110],[13,210],[-113,-13],[87,13],[213,-13],[313,13]];
+  for(const [x,z] of hydrants)place("hydrant",new THREE.Vector3(0.39,0.83,0.36),{x,z},0,{hw:0.22,hd:0.2});
+  place("busShelter",new THREE.Vector3(4.64,2.5,1.66),{x:18,z:87},0,{hw:2.35,hd:0.9});
 }
 async function loadPbrSurface(slug, tileMeters, material, repeatX = 1, repeatY = 1) {
   const base = "https://tevy.dev/materials/" + slug + "/v1/";
@@ -705,9 +772,11 @@ async function loadProductionAssets() {
     shop.externalModel=clone;shop.root.visible=false;
   }
   for(let i=0;i<vehicles.length;i++){
-    const v=vehicles[i],asset=v.kind==="bike"?loadedModels.bike:(i%4===0?loadedModels.taxi:loadedModels.sedan);
+    const v=vehicles[i];
+    const asset=v.kind==="bike"?loadedModels.bike:v.kind==="bus"?loadedModels.bus:v.variant==="pickup"?loadedModels.pickup:v.variant==="taxi"?loadedModels.taxi:loadedModels.sedan;
     if(asset)applyVehicleModel(v,asset);
   }
+  addImportedStreetProps();
   console.info("Carregamento de modelos concluído. Fallbacks permanecem ativos para assets indisponíveis.");
 }
 loadProductionAssets();
