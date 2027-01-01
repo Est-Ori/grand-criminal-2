@@ -34,14 +34,23 @@ Os modelos são carregados como GLB e as superfícies PBR como KTX2 pelo navegad
 | Hatch | Five-Door Hatchback | 2,03 × 1,47 × 4,1 m |
 | Minivan | Family Minivan | 2,25 × 1,74 × 5,15 m |
 | Motocicleta | Sport Motorcycle | 0,7 × 1,09 × 2,05 m |
-| Ônibus | Low-Floor City Bus | 2,89 × 3,1 × 12,4 m |
-| Viatura | Police Patrol Car | 2,13 × 1,6 × 5,22 m |
-| Ambulância | Ambulance | 2,55 × 3,01 × 7,29 m |
-| Caminhão de bombeiros | Fire Engine | 3,21 × 3,68 × 10,53 m |
+| Ônibus | Non-Step City Bus | 2,49 × 3,05 × 11 m |
 | Van de entregas | High-Roof Delivery Van | 2,46 × 2,55 × 5,95 m |
 | Viatura | Police Patrol Car | 2,13 × 1,6 × 5,22 m |
 | Ambulância | Ambulance | 2,55 × 3,01 × 7,29 m |
 | Caminhão de bombeiros | Fire Engine | 3,21 × 3,68 × 10,53 m |
+
+## Interiores e serviços
+
+- Mercado, oficina, ateliê e posto: entrada, salão caminhável, balcão e itens ou serviços.
+- Hospital, prefeitura, quartel de bombeiros e delegacia: entradas, interiores próprios com mobiliário e recepção; funcionários aparecem quando o jogador entra.
+- O hospital recupera o vigor após a campanha principal; prefeitura, quartel e delegacia oferecem informação e atendimento contextual.
+
+## Navegação e campanha
+
+- Minimap circular centrado no jogador, com ruas, praça, lojas, edifícios públicos, veículos próximos e objetivo ativo.
+- Quatro capítulos de campanha com personagens, objetivos por marcador, recompensas e progresso salvo no navegador.
+- Salvamento automático periódico, ao avançar objetivos, ao fechar a página e ao sair para segundo plano.
 
 ## Materiais PBR
 
@@ -80,4 +89,4 @@ Os arquivos são CC0 1.0 e carregados por URL direta; as páginas descrevem efei
 - As árvores importadas usam o atributo de vento dos modelos e balançam suavemente; as colisões de pedestres, prédios e veículos usam círculos e caixas orientadas (OBB/SAT), não corpos rígidos com deformação.
 - O trânsito segue rotas em faixas, respeita fases de semáforos e reduz a velocidade diante de obstáculos. O ônibus urbano possui fileiras de assentos e passageiros sentados; ainda não existe navegação urbana complexa com mudança de faixa e rotas dinâmicas.
 - O áudio de motor, passos e ambiente é sintetizado via Web Audio, não gravações de estúdio.
-- O mercado, a oficina, o ateliê, o posto, compras, abastecimento e duas sequências iniciais de missões estão implementados; os catálogos e atividades ainda podem ser expandidos.
+- O mercado, a oficina, o ateliê, o posto e quatro interiores públicos são acessíveis; compras, revisão, abastecimento, recuperação de vigor e quatro capítulos de campanha estão implementados.
