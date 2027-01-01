@@ -462,9 +462,12 @@ function makeShopShell(def) {
   box(g, 7.5, 0.8, 0.22, mat(0xe3d4b4, 0.65, 0.05, { emissive:0x46351f, emissiveIntensity:0.12 }), 0, 5.4, -8.2);
   const interior = new THREE.Group(); interior.position.copy(g.position); scene.add(interior); interior.visible = false;
   box(interior, 21, 0.2, 15, mat(0x707775), 0, 0.1, 0);
-  for (const z of [-5.4, 5.4]) box(interior, 21, 4.6, 0.18, mat(0x7b807e), 0, 2.3, z);
-  box(interior, 0.18, 4.6, 15, mat(0x7b807e), -10.5, 2.3, 0);
-  box(interior, 0.18, 4.6, 15, mat(0x7b807e), 10.5, 2.3, 0);
+  box(interior,21,4.6,0.18,mat(0x7b807e),0,2.3,5.4);
+  box(interior,7,4.6,0.18,mat(0x7b807e),-7,2.3,-5.4);
+  box(interior,7,4.6,0.18,mat(0x7b807e),7,2.3,-5.4);
+  box(interior,0.18,4.6,15,mat(0x7b807e),-10.5,2.3,0);
+  box(interior,0.18,4.6,15,mat(0x7b807e),10.5,2.3,0);
+  box(interior,7,0.2,0.3,M.concrete,0,0.1,-5.4);
   for (let z = -4; z <= 4; z += 2.6) {
     box(interior, 1, 2.1, 0.75, M.metal, -7.2, 1.25, z);
     box(interior, 1, 2.1, 0.75, M.metal, -4.2, 1.25, z);
@@ -478,8 +481,25 @@ function makeShopShell(def) {
     const lamp = new THREE.PointLight(0xffdfaa, 12, 13); lamp.position.set(x, 3.7, 0); interior.add(lamp);
   }
   const sign = document.createElement("div"); sign.className = "world-label"; sign.textContent = def.title; app.appendChild(sign);
-  if(def.type!=="fuel")staticColliders.push({x:def.x,z:def.z,hw:11.5,hd:8.5});
-  shopGroups.push({ ...def, root:g, interior, sign });
+  const exteriorCollider=def.type!=="fuel"?{x:def.x,z:def.z,hw:11.5,hd:8.5}:null;
+  if(exteriorCollider)staticColliders.push(exteriorCollider);
+  const interiorColliders=[
+    {x:def.x-10.5,z:def.z,hw:0.22,hd:7.5},
+    {x:def.x+10.5,z:def.z,hw:0.22,hd:7.5},
+    {x:def.x,z:def.z+5.4,hw:10.5,hd:0.22},
+    {x:def.x-7,z:def.z-5.4,hw:3.5,hd:0.22},
+    {x:def.x+7,z:def.z-5.4,hw:3.5,hd:0.22},
+    {x:def.x-7.2,z:def.z-4,hw:0.7,hd:0.5},
+    {x:def.x-7.2,z:def.z-1.4,hw:0.7,hd:0.5},
+    {x:def.x-7.2,z:def.z+1.2,hw:0.7,hd:0.5},
+    {x:def.x-7.2,z:def.z+3.8,hw:0.7,hd:0.5},
+    {x:def.x-4.2,z:def.z-4,hw:0.7,hd:0.5},
+    {x:def.x-4.2,z:def.z-1.4,hw:0.7,hd:0.5},
+    {x:def.x-4.2,z:def.z+1.2,hw:0.7,hd:0.5},
+    {x:def.x-4.2,z:def.z+3.8,hw:0.7,hd:0.5},
+    {x:def.x+5.6,z:def.z-4.2,hw:1.8,hd:0.7}
+  ];
+  shopGroups.push({ ...def, root:g, interior, sign, exteriorCollider, interiorColliders, walkable:def.type!=="fuel" });
 }
 shopDefs.forEach(makeShopShell);
 const worldLabelData = { market: $("#store-panel") };
@@ -1347,16 +1367,33 @@ function enterShop(shop) {
   }
   insideStore=shop;
   if(!shop.returnPosition)shop.returnPosition=player.position.clone();
-  player.position.set(shop.x,0,shop.z+1.8);
-  shop.interior.visible=true;player.visible=false;shop.root.visible=false;if(shop.externalModel)shop.externalModel.visible=false;
+  if(shop.walkable){
+    if(shop.exteriorCollider){
+      const index=staticColliders.indexOf(shop.exteriorCollider);
+      if(index>=0)staticColliders.splice(index,1);
+    }
+    for(const collider of shop.interiorColliders)staticColliders.push(collider);
+    player.position.set(shop.x,0,shop.z-3.2);
+    player.visible=true;
+  }else{
+    player.visible=false;
+  }
+  shop.interior.visible=true;shop.root.visible=false;if(shop.externalModel)shop.externalModel.visible=false;
   $("#store-panel").classList.remove("hidden");renderShop(shop);
 }
 function leaveShop() {
   if(!insideStore)return;
-  insideStore.interior.visible=false;
-  insideStore.root.visible=!insideStore.externalModel;
-  if(insideStore.externalModel)insideStore.externalModel.visible=true;
-  player.visible=true;player.position.copy(insideStore.returnPosition||new THREE.Vector3(insideStore.x,0,insideStore.z+12));
+  const leaving=insideStore;
+  leaving.interior.visible=false;
+  leaving.root.visible=!leaving.externalModel;
+  if(leaving.externalModel)leaving.externalModel.visible=true;
+  if(leaving.walkable){
+    for(const collider of leaving.interiorColliders){
+      const index=staticColliders.indexOf(collider);if(index>=0)staticColliders.splice(index,1);
+    }
+    if(leaving.exteriorCollider)staticColliders.push(leaving.exteriorCollider);
+  }
+  player.visible=true;player.position.copy(leaving.returnPosition||new THREE.Vector3(leaving.x,0,leaving.z-12));
   $("#store-panel").classList.add("hidden");insideStore=null;
 }
 function renderShop(shop) {
@@ -1803,7 +1840,7 @@ function updatePedestrians(dt,now) {
   if(playerActor.mixer)playerActor.mixer.update(dt);
 }
 function updatePlayer(dt) {
-  if(insideStore){stopFootsteps();return;}
+  if(insideStore&&!insideStore.walkable){stopFootsteps();return;}
   if(inVehicle&&activeVehicle){stopFootsteps();player.position.copy(activeVehicle.root.position);return;}
   const f=(keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(keys.has("KeyS")||keys.has("ArrowDown")?1:0);
   const s=(keys.has("KeyD")||keys.has("ArrowRight")?1:0)-(keys.has("KeyA")||keys.has("ArrowLeft")?1:0);
