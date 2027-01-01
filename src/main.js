@@ -245,7 +245,10 @@ function addRoadsAndStreets() {
 }
 const dynamicStreetLights=[];
 const streetLampAnchors=[];
+const streetTreeAnchors=[];
+const parkTreeAnchors=[];
 const trafficSignals=[];
+const treeWindTime={value:0};
 function createTrafficSignal(x,z,yaw,axis){
   const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=yaw;scene.add(group);
   const poleMat=mat(0x3f484b,0.38,0.72);
@@ -290,9 +293,11 @@ function addStreetFurniture(x, z) {
   if(rand()>0.91){const light=new THREE.PointLight(0xffd6a2,0,34,2);light.position.set(x+0.96,5.0,z);scene.add(light);dynamicStreetLights.push(light);}
   if (rand() > 0.4) {
     const tx=x+range(-3,3),tz=z+range(-3,3),trunkH=2.3;
-    cylinder(scene, 0.15, 0.23, trunkH, M.bark, tx, trunkH / 2, tz, 8);
-    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(range(1.7, 2.9), 1), M.leaves);
-    crown.position.set(tx, 3.7, tz); crown.castShadow = true; scene.add(crown);
+    const treeRoot=new THREE.Group();treeRoot.position.set(tx,0,tz);scene.add(treeRoot);
+    cylinder(treeRoot,0.15,0.23,trunkH,M.bark,0,trunkH/2,0,8);
+    const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(range(1.7,2.9),1),M.leaves);
+    crown.position.y=3.7;crown.castShadow=true;treeRoot.add(crown);
+    streetTreeAnchors.push({root:treeRoot,x:tx,z:tz});
     staticColliders.push({x:tx,z:tz,hw:0.3,hd:0.3});
   }
 }
@@ -396,9 +401,11 @@ function addCityBlocks() {
   for (let i = 0; i < 16; i++) {
     const x = range(-27, 27), z = range(-27, 27);
     if (Math.abs(x) < 4 || Math.abs(z) < 4) continue;
-    cylinder(park, 0.18, 0.28, 2.4, M.bark, x, 1.2, z, 8);
-    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(range(1.6, 2.5), 1), M.leaves);
-    crown.position.set(x, 3.5, z); crown.castShadow = true; park.add(crown);
+    const treeRoot=new THREE.Group();treeRoot.position.set(x,0,z);park.add(treeRoot);
+    cylinder(treeRoot,0.18,0.28,2.4,M.bark,0,1.2,0,8);
+    const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(range(1.6,2.5),1),M.leaves);
+    crown.position.y=3.5;crown.castShadow=true;treeRoot.add(crown);
+    parkTreeAnchors.push({root:treeRoot,x,z});
     staticColliders.push({x,z,hw:0.32,hd:0.32});
   }
   for (let i = -2; i <= 2; i++) {
@@ -694,6 +701,8 @@ const ASSETS = {
   parkingSign:"https://tevy.dev/models/parking-sign/v1/lod2.glb",
   noParkingSign:"https://tevy.dev/models/no-parking-sign/v1/lod2.glb",
   apartment:"https://tevy.dev/models/korean-apartment-tower/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  streetTree:"https://tevy.dev/models/plane-tree/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  parkTree:"https://tevy.dev/models/cherry-blossom-tree/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   pencil:"https://tevy.dev/models/pencil-building/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   shop:"https://tevy.dev/models/supermarket-shell/v2/lod1.glb",
   sedan:"https://tevy.dev/models/family-sedan/v1/lod" + (isMobile ? "2" : "1") + ".glb",
@@ -729,6 +738,28 @@ async function loadGLB(url) {
 }
 function prepModel(root) {
   root.traverse(o=>{ if(o.isMesh){o.castShadow=true;o.receiveShadow=true;} });
+}
+function applyTreeWind(root){
+  root.traverse(object=>{
+    if(!object.isMesh||!object.geometry?.attributes?._wind)return;
+    const source=Array.isArray(object.material)?object.material:[object.material];
+    const materials=source.map(original=>{
+      const material=original.clone();
+      const previousCompile=material.onBeforeCompile;
+      material.onBeforeCompile=(shader,renderer)=>{
+        if(previousCompile)previousCompile(shader,renderer);
+        shader.uniforms.gc2WindTime=treeWindTime;
+        shader.vertexShader=shader.vertexShader
+          .replace("#include <common>","#include <common>\nattribute vec4 _wind;\nuniform float gc2WindTime;")
+          .replace("#include <begin_vertex>","#include <begin_vertex>\nfloat gc2Phase=_wind.g*6.2832;\nfloat gc2Sway=_wind.r*0.105*sin(gc2WindTime*1.35+gc2Phase);\nfloat gc2Flutter=_wind.b*0.018*sin(gc2WindTime*8.5+gc2Phase*7.0);\ntransformed.x+=gc2Sway+gc2Flutter;\ntransformed.z+=0.6*gc2Sway-gc2Flutter;");
+      };
+      const previousKey=material.customProgramCacheKey.bind(material);
+      material.customProgramCacheKey=()=>previousKey()+"|gc2-tree-wind-v1";
+      material.needsUpdate=true;
+      return material;
+    });
+    object.material=Array.isArray(object.material)?materials:materials[0];
+  });
 }
 function attachCharacter(parent, gltf, scale = 1) {
   const model = cloneSkeleton(gltf.scene); model.scale.setScalar(scale); prepModel(model); parent.add(model);
@@ -1023,6 +1054,24 @@ async function loadProductionAssets() {
     const v=vehicles[i];
     const asset=v.kind==="bike"?loadedModels.bike:v.kind==="bus"?loadedModels.bus:loadedModels[v.variant]||loadedModels.sedan;
     if(asset)applyVehicleModel(v,asset);
+  }
+  for(const anchor of streetTreeAnchors){
+    if(loadedModels.streetTree){
+      const tree=loadedModels.streetTree.scene.clone(true);prepModel(tree);applyTreeWind(tree);
+      fitModelToDimensions(tree,new THREE.Vector3(7.2,8,7.2));
+      tree.position.set(anchor.x,0,anchor.z);scene.add(tree);anchor.root.visible=false;
+    }
+  }
+  for(const anchor of parkTreeAnchors){
+    if(loadedModels.parkTree){
+      const tree=loadedModels.parkTree.scene.clone(true);prepModel(tree);applyTreeWind(tree);
+      fitModelToDimensions(tree,new THREE.Vector3(7,5.2,7));
+      tree.position.set(anchor.x,0,anchor.z);scene.add(tree);anchor.root.visible=false;
+    } else if(loadedModels.streetTree){
+      const tree=loadedModels.streetTree.scene.clone(true);prepModel(tree);applyTreeWind(tree);
+      fitModelToDimensions(tree,new THREE.Vector3(7.2,8,7.2));
+      tree.position.set(anchor.x,0,anchor.z);scene.add(tree);anchor.root.visible=false;
+    }
   }
   addImportedStreetProps();
   console.info("Carregamento de modelos concluído. Fallbacks permanecem ativos para assets indisponíveis.");
@@ -1598,7 +1647,7 @@ const skyDay=new THREE.Color(0x9aaeb8),skyNight=new THREE.Color(0x101c2b);
 const fogColor=new THREE.Color();
 function animate() {
   requestAnimationFrame(animate);
-  const dt=Math.min(clock.getDelta(),0.04),now=clock.elapsedTime;
+  const dt=Math.min(clock.getDelta(),0.04),now=clock.elapsedTime;\n  treeWindTime.value=now;
   const daylight=0.5+0.5*Math.sin(now*0.012+0.9);
   sun.intensity=0.04+2.2*daylight;hemi.intensity=0.22+1.25*daylight;
   fogColor.lerpColors(skyNight,skyDay,daylight);scene.fog.color.copy(fogColor);
