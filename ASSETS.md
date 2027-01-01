@@ -52,7 +52,7 @@ Os modelos são carregados como GLB e as superfícies PBR como KTX2 pelo navegad
 - Quatro capítulos de campanha com personagens, diálogos localizados em português, inglês e espanhol, objetivos por marcador, recompensas e progresso salvo no navegador.
 - Três atividades opcionais após a campanha: rota de serviços públicos (hospital, quartel, praça e prefeitura; $650), conferência de transporte (terminal e pontos de ônibus; $850) e busca de objeto perdido (terminal, mochila no ponto central e devolução à delegacia; $500).
 - Os pontos de ônibus opcionais possuem abrigos 3D importados e modelos alternativos locais se o download externo falhar.
-- Salvamento automático periódico, ao avançar objetivos, ao fechar a página e ao sair para segundo plano. Ao reabrir, dinheiro, energia, progresso, atividade opcional, posição e o último veículo estacionado são restaurados.
+- Salvamento automático periódico, ao avançar objetivos, ao fechar a página e ao sair para segundo plano. Ao reabrir, dinheiro, energia, progresso, atividade opcional, posição e todos os veículos estacionados pelo jogador são restaurados, incluindo combustível, condição, preparação e pintura.
 
 ## Materiais PBR
 
