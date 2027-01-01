@@ -41,8 +41,9 @@ Nos veículos, W/S aceleram e dão ré; A/D esterçam. A câmera pode ser altern
 - Pedestres e personagens da história com modelos rigados e ciclos de animação.
 - Mercado, oficina, ateliê e posto com interiores e serviços.
 - Hospital, prefeitura, quartel e delegacia com interiores acessíveis e funcionários.
-- Campanha principal com quatro capítulos, marcadores de objetivo, recompensas e salvamento automático.
-- Minimap com objetivo, comércio, serviços e veículos próximos.
+- Campanha principal com quatro capítulos, duas atividades opcionais repetíveis, marcadores de objetivo, recompensas e salvamento automático.
+- Minimap com objetivo, comércio, hospital, prefeitura, quartel, delegacia, pontos de ônibus e veículos próximos.
+- HUD veicular com velocidade, marcha, combustível e condição mecânica; colisões reduzem o desempenho até a revisão na oficina.
 - Opções de qualidade gráfica, volume e idioma (português, inglês e espanhol).
 
 O progresso é salvo neste navegador. O jogo carrega modelos e materiais externos quando há conexão; modelos alternativos permanecem disponíveis quando um recurso externo falha.
