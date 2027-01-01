@@ -76,7 +76,7 @@ const cityRadius=7;
 const buildingColliders=[];
 for(let gx=-cityRadius;gx<=cityRadius;gx++) for(let gz=-cityRadius;gz<=cityRadius;gz++){
   if(Math.abs(gx)<1 && Math.abs(gz)<1) continue;
-  const cx=gx*90, cz=gz*90;
+  const cx=gx*90+45, cz=gz*90+45;
   const count=1+Math.floor(rand()*3);
   for(let k=0;k<count;k++){
     const w=17+rand()*24,d=18+rand()*25,h=18+Math.pow(rand(),1.8)*(Math.abs(gx)<3&&Math.abs(gz)<3?175:78);
@@ -123,6 +123,21 @@ function blocked(x,z){
 addEventListener("keydown",e=>{keys.add(e.code);if(["Space","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();});
 addEventListener("keyup",e=>keys.delete(e.code));
 renderer.domElement.addEventListener("click",()=>{if(started&&!paused&& !isMobile)renderer.domElement.requestPointerLock?.();});
+let touchLookId=null, touchLookX=0, touchLookY=0;
+renderer.domElement.addEventListener("pointerdown",e=>{
+ if(!isMobile||!started||paused||e.clientX<innerWidth*.42)return;
+ touchLookId=e.pointerId;touchLookX=e.clientX;touchLookY=e.clientY;
+ renderer.domElement.setPointerCapture?.(e.pointerId);
+});
+renderer.domElement.addEventListener("pointermove",e=>{
+ if(e.pointerId!==touchLookId)return;
+ const dx=e.clientX-touchLookX,dy=e.clientY-touchLookY;
+ yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch-dy*.004,-.08,.58);
+ touchLookX=e.clientX;touchLookY=e.clientY;
+});
+function endTouchLook(e){if(e.pointerId===touchLookId)touchLookId=null;}
+renderer.domElement.addEventListener("pointerup",endTouchLook);
+renderer.domElement.addEventListener("pointercancel",endTouchLook);
 addEventListener("mousemove",e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.002;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0015,-.1,.65);}});
 function setPaused(value){paused=value;document.querySelector("#pause-screen").classList.toggle("hidden",!paused);if(paused)document.exitPointerLock?.();}
 function start(){started=true;paused=false;document.querySelector("#title-screen").classList.add("hidden");document.querySelector("#hud").classList.remove("hidden");if(isMobile)document.querySelector("#mobile-controls").classList.remove("hidden");}
