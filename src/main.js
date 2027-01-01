@@ -28,8 +28,8 @@ const I18N = {
     start:"INICIAR JOGO", resumeSave:"CONTINUAR", newCampaign:"NOVA CAMPANHA", confirmNewCampaign:"Iniciar uma nova campanha? O progresso salvo será substituído.", options:"OPÇÕES", home:"TELA INICIAL", low:"Baixa", medium:"Média", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Qualidade gráfica", volume:"Volume geral", language:"Idioma",
     objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", weatherClear:"TEMPO LIMPO", weatherRain:"CHUVA", interact:"E • INTERAGIR", enter:"E • ENTRAR NO VEÍCULO", exit:"E • SAIR DO VEÍCULO", hornEnter:"Entre em um veículo para usar a buzina.",hornLabel:"BUZINA",sirenLabel:"SIRENE",sirenEnter:"Entre em uma viatura, ambulância ou caminhão de bombeiros para usar a sirene.",sirenOn:"Sirene ligada.",sirenOff:"Sirene desligada.",sirenUnavailable:"Este veículo não possui sirene.", cameraFirst:"CÂMERA EM PRIMEIRA PESSOA", cameraThird:"CÂMERA EM TERCEIRA PESSOA",
     walk:"WASD • MOUSE PARA OLHAR • E INTERAGIR", mobile:"Use os controles • arraste o lado direito para olhar",
-    market:"MERCADO 24H", garage:"OFICINA CENTRAL", clothing:"ATELIÊ URBANO", fuelStation:"POSTO ALAMEDA", fuel:"Combustível", leave:"SAIR DA LOJA", facilityExit:"E • SAIR DO PRÉDIO", facilityEnter:"E • ENTRAR NO PRÉDIO", facilityWelcome:"Você entrou em", facilityGoodbye:"Você saiu de", hospitalName:"Hospital Alameda", cityHallName:"Prefeitura de Alameda", fireStationName:"Quartel de Bombeiros", policeStationName:"Delegacia Central", buy:"COMPRAR", close:"FECHAR",
-    snack:"Lanche", repair:"Revisão do veículo", paintBlue:"Azul metálico",paintRed:"Vermelho rubi",paintSilver:"Prata",paintBlack:"Preto", engineTune:"Preparação do motor", handlingTune:"Melhoria de dirigibilidade", engineDesc:"Aumenta aceleração e velocidade máxima. Até 2 níveis.", handlingDesc:"Melhora aderência e frenagem. Até 2 níveis.", maxUpgrade:"Esta melhoria já está no nível máximo.",parkVehicle:"Estacione um veículo perto da oficina para revisar ou preparar.", outfit:"Novo visual", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Veículo revisado.",
+    market:"MERCADO 24H", garage:"OFICINA CENTRAL", clothing:"ATELIÊ URBANO", fuelStation:"POSTO ALAMEDA", dealer:"CONCESSIONÁRIA ALAMEDA", dealerDesc:"Veículos novos, revisados e prontos para circular.", fuel:"Combustível", leave:"SAIR DA LOJA", facilityExit:"E • SAIR DO PRÉDIO", facilityEnter:"E • ENTRAR NO PRÉDIO", facilityWelcome:"Você entrou em", facilityGoodbye:"Você saiu de", hospitalName:"Hospital Alameda", cityHallName:"Prefeitura de Alameda", fireStationName:"Quartel de Bombeiros", policeStationName:"Delegacia Central", buy:"COMPRAR", close:"FECHAR",
+    snack:"Lanche", dealerSedan:"Sedã Alameda",dealerSUV:"SUV Alameda",dealerHatch:"Hatch Alameda",dealerPickup:"Picape Alameda",dealerBike:"Moto Alameda",vehiclePurchased:"Veículo comprado. Ele está estacionado no pátio.",soldOut:"Este veículo já foi vendido.", repair:"Revisão do veículo", paintBlue:"Azul metálico",paintRed:"Vermelho rubi",paintSilver:"Prata",paintBlack:"Preto", engineTune:"Preparação do motor", handlingTune:"Melhoria de dirigibilidade", engineDesc:"Aumenta aceleração e velocidade máxima. Até 2 níveis.", handlingDesc:"Melhora aderência e frenagem. Até 2 níveis.", maxUpgrade:"Esta melhoria já está no nível máximo.",parkVehicle:"Estacione um veículo perto da oficina para revisar ou preparar.", outfit:"Novo visual", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Veículo revisado.",
     talk:"Converse com Joana na oficina", find:"Encontre os documentos no antigo depósito", return:"Volte à oficina e fale com Joana",
     done:"Capítulo concluído", titleline:"Uma cidade viva. Novas histórias. Um novo começo.", pauseHint:"ESC • CONTINUAR",
     story1:"Joana precisa de ajuda para localizar os documentos perdidos da oficina.", story2:"Os documentos estão no antigo depósito, perto da zona industrial.", story3:"Você encontrou os documentos. Volte à oficina.", meetMateus:"Converse com Mateus no mercado", inspectTerminal:"Visite o terminal público no distrito leste", visitSquare:"Passe pela praça central", returnMateus:"Volte ao mercado e fale com Mateus",
@@ -44,8 +44,8 @@ const I18N = {
     start:"START GAME", resumeSave:"CONTINUE", newCampaign:"NEW GAME", confirmNewCampaign:"Start a new campaign? The current saved progress will be replaced.", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
     objective:"OBJECTIVE", money:"BALANCE", district:"ALAMEDA DOWNTOWN", weatherClear:"CLEAR", weatherRain:"RAIN", interact:"E • INTERACT", enter:"E • ENTER VEHICLE", exit:"E • EXIT VEHICLE", hornEnter:"Enter a vehicle to use the horn.",hornLabel:"HORN",sirenLabel:"SIREN",sirenEnter:"Enter a police car, ambulance or fire engine to use the siren.",sirenOn:"Siren on.",sirenOff:"Siren off.",sirenUnavailable:"This vehicle has no siren.", cameraFirst:"FIRST-PERSON CAMERA", cameraThird:"THIRD-PERSON CAMERA",
     walk:"WASD • MOUSE LOOK • E INTERACT", mobile:"Use the controls • drag the right side to look",
-    market:"24H MARKET", garage:"CENTRAL GARAGE", clothing:"URBAN ATELIER", fuelStation:"ALAMEDA FUEL", fuel:"Fuel", leave:"LEAVE STORE", facilityExit:"E • LEAVE BUILDING", facilityEnter:"E • ENTER BUILDING", facilityWelcome:"You entered", facilityGoodbye:"You left", hospitalName:"Alameda Hospital", cityHallName:"Alameda City Hall", fireStationName:"Fire Station", policeStationName:"Central Police Station", buy:"BUY", close:"CLOSE",
-    snack:"Snack", repair:"Vehicle service", paintBlue:"Metallic blue",paintRed:"Ruby red",paintSilver:"Silver",paintBlack:"Black", engineTune:"Engine tune", handlingTune:"Handling upgrade", engineDesc:"Improves acceleration and top speed. Up to 2 levels.", handlingDesc:"Improves grip and braking. Up to 2 levels.", maxUpgrade:"This upgrade is already at the maximum level.",parkVehicle:"Park a vehicle near the garage for service or tuning.", outfit:"New outfit", noMoney:"Not enough money.", bought:"Purchase complete.", repaired:"Vehicle serviced.",
+    market:"24H MARKET", garage:"CENTRAL GARAGE", clothing:"URBAN ATELIER", fuelStation:"ALAMEDA FUEL", dealer:"ALAMEDA MOTORS", dealerDesc:"New, serviced vehicles ready for the road.", fuel:"Fuel", leave:"LEAVE STORE", facilityExit:"E • LEAVE BUILDING", facilityEnter:"E • ENTER BUILDING", facilityWelcome:"You entered", facilityGoodbye:"You left", hospitalName:"Alameda Hospital", cityHallName:"Alameda City Hall", fireStationName:"Fire Station", policeStationName:"Central Police Station", buy:"BUY", close:"CLOSE",
+    snack:"Snack", dealerSedan:"Alameda Sedan",dealerSUV:"Alameda SUV",dealerHatch:"Alameda Hatchback",dealerPickup:"Alameda Pickup",dealerBike:"Alameda Motorcycle",vehiclePurchased:"Vehicle purchased. It is parked outside.",soldOut:"This vehicle has already been sold.", repair:"Vehicle service", paintBlue:"Metallic blue",paintRed:"Ruby red",paintSilver:"Silver",paintBlack:"Black", engineTune:"Engine tune", handlingTune:"Handling upgrade", engineDesc:"Improves acceleration and top speed. Up to 2 levels.", handlingDesc:"Improves grip and braking. Up to 2 levels.", maxUpgrade:"This upgrade is already at the maximum level.",parkVehicle:"Park a vehicle near the garage for service or tuning.", outfit:"New outfit", noMoney:"Not enough money.", bought:"Purchase complete.", repaired:"Vehicle serviced.",
     talk:"Talk to Joana at the garage", find:"Find the documents at the old depot", return:"Return to the garage and talk to Joana",
     done:"Chapter completed", titleline:"A living city. New stories. A new beginning.", pauseHint:"ESC • RESUME",
     story1:"Joana needs help finding the garage's missing documents.", story2:"The documents are at the old depot near the industrial district.", story3:"You found the documents. Return to the garage.", meetMateus:"Talk to Mateus at the market", inspectTerminal:"Visit the public terminal in the east district", visitSquare:"Visit the central square", returnMateus:"Return to the market and talk to Mateus",
@@ -60,8 +60,8 @@ const I18N = {
     start:"INICIAR JUEGO", resumeSave:"CONTINUAR", newCampaign:"NUEVA CAMPAÑA", confirmNewCampaign:"¿Iniciar una nueva campaña? Se reemplazará el progreso guardado.", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
     objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", weatherClear:"DESPEJADO", weatherRain:"LLUVIA", interact:"E • INTERACTUAR", enter:"E • ENTRAR AL VEHÍCULO", exit:"E • SALIR DEL VEHÍCULO", hornEnter:"Entra en un vehículo para usar la bocina.",hornLabel:"BOCINA",sirenLabel:"SIRENA",sirenEnter:"Entra en un coche policial, ambulancia o camión de bomberos para usar la sirena.",sirenOn:"Sirena encendida.",sirenOff:"Sirena apagada.",sirenUnavailable:"Este vehículo no tiene sirena.", cameraFirst:"CÁMARA EN PRIMERA PERSONA", cameraThird:"CÁMARA EN TERCERA PERSONA",
     walk:"WASD • RATÓN PARA MIRAR • E INTERACTUAR", mobile:"Usa los controles • arrastra el lado derecho para mirar",
-    market:"MERCADO 24H", garage:"TALLER CENTRAL", clothing:"ATELIER URBANO", fuelStation:"GASOLINERA ALAMEDA", fuel:"Combustible", leave:"SALIR DE LA TIENDA", facilityExit:"E • SALIR DEL EDIFICIO", facilityEnter:"E • ENTRAR AL EDIFICIO", facilityWelcome:"Has entrado en", facilityGoodbye:"Has salido de", hospitalName:"Hospital Alameda", cityHallName:"Ayuntamiento de Alameda", fireStationName:"Parque de Bomberos", policeStationName:"Comisaría Central", buy:"COMPRAR", close:"CERRAR",
-    snack:"Merienda", repair:"Revisión del vehículo", paintBlue:"Azul metálico",paintRed:"Rojo rubí",paintSilver:"Plata",paintBlack:"Negro", engineTune:"Ajuste del motor", handlingTune:"Mejora de conducción", engineDesc:"Aumenta la aceleración y velocidad máxima. Hasta 2 niveles.", handlingDesc:"Mejora el agarre y el frenado. Hasta 2 niveles.", maxUpgrade:"Esta mejora ya está al nivel máximo.",parkVehicle:"Estaciona un vehículo cerca del taller para revisarlo o mejorarlo.", outfit:"Nuevo estilo", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Vehículo revisado.",
+    market:"MERCADO 24H", garage:"TALLER CENTRAL", clothing:"ATELIER URBANO", fuelStation:"GASOLINERA ALAMEDA", dealer:"CONCESIONARIO ALAMEDA", dealerDesc:"Vehículos nuevos y revisados, listos para circular.", fuel:"Combustible", leave:"SALIR DE LA TIENDA", facilityExit:"E • SALIR DEL EDIFICIO", facilityEnter:"E • ENTRAR AL EDIFICIO", facilityWelcome:"Has entrado en", facilityGoodbye:"Has salido de", hospitalName:"Hospital Alameda", cityHallName:"Ayuntamiento de Alameda", fireStationName:"Parque de Bomberos", policeStationName:"Comisaría Central", buy:"COMPRAR", close:"CERRAR",
+    snack:"Merienda", dealerSedan:"Sedán Alameda",dealerSUV:"SUV Alameda",dealerHatch:"Compacto Alameda",dealerPickup:"Camioneta Alameda",dealerBike:"Moto Alameda",vehiclePurchased:"Vehículo comprado. Está estacionado en el patio.",soldOut:"Este vehículo ya fue vendido.", repair:"Revisión del vehículo", paintBlue:"Azul metálico",paintRed:"Rojo rubí",paintSilver:"Plata",paintBlack:"Negro", engineTune:"Ajuste del motor", handlingTune:"Mejora de conducción", engineDesc:"Aumenta la aceleración y velocidad máxima. Hasta 2 niveles.", handlingDesc:"Mejora el agarre y el frenado. Hasta 2 niveles.", maxUpgrade:"Esta mejora ya está al nivel máximo.",parkVehicle:"Estaciona un vehículo cerca del taller para revisarlo o mejorarlo.", outfit:"Nuevo estilo", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Vehículo revisado.",
     talk:"Habla con Joana en el taller", find:"Encuentra los documentos en el antiguo depósito", return:"Regresa al taller y habla con Joana",
     done:"Capítulo completado", titleline:"Una ciudad viva. Nuevas historias. Un nuevo comienzo.", pauseHint:"ESC • CONTINUAR",
     story1:"Joana necesita ayuda para encontrar los documentos perdidos del taller.", story2:"Los documentos están en el antiguo depósito, cerca de la zona industrial.", story3:"Encontraste los documentos. Regresa al taller.", meetMateus:"Habla con Mateus en el mercado", inspectTerminal:"Visita el terminal público del distrito este", visitSquare:"Pasa por la plaza central", returnMateus:"Regresa al mercado y habla con Mateus",
@@ -446,7 +446,7 @@ function makeFallbackBuilding(x, z, w, d, h, palette) {
 function addCityBlocks() {
   addRoadsAndStreets();
   for (let gx = -6; gx <= 6; gx++) for (let gz = -6; gz <= 6; gz++) {
-    if ((gx === 0 && gz === 0) || (gx === 0 && gz === -1) || (gx === 2 && gz === -2) || (gx === 1 && gz === 0) || (gx === -2 && gz === 0) || (gx === -3 && gz === 2) || (gx === 3 && gz === -3) || (gx === -4 && gz === 3) || (gx === -3 && gz === -3) || (gx === 3 && gz === 3) || (gx === 4 && gz === -3)) continue;
+    if ((gx === 0 && gz === 0) || (gx === 0 && gz === -1) || (gx === 2 && gz === -2) || (gx === 1 && gz === 0) || (gx === -2 && gz === 0) || (gx === -3 && gz === 2) || (gx === 3 && gz === -3) || (gx === -4 && gz === 3) || (gx === -3 && gz === -3) || (gx === 3 && gz === 3) || (gx === 4 && gz === -3) || (gx === 4 && gz === -5)) continue;
     const centerX = gx * GRID + GRID / 2, centerZ = gz * GRID + GRID / 2;
     const count = (Math.abs(gx) < 3 && Math.abs(gz) < 3) ? 1 : (rand() > 0.55 ? 2 : 1);
     for (let k = 0; k < count; k++) {
@@ -610,7 +610,8 @@ const shopDefs = [
   { id:"market", title:"Mercado Alameda", type:"market", x:42, z:-42, color:0x537567 },
   { id:"garage", title:"Oficina Central", type:"garage", x:142, z:42, color:0x596a76 },
   { id:"clothing", title:"Ateliê Urbano", type:"clothing", x:-142, z:-42, color:0x765d68 },
-  { id:"fuel", title:"Posto Alameda", type:"fuel", x:-350, z:350, color:0x626c68 }
+  { id:"fuel", title:"Posto Alameda", type:"fuel", x:-350, z:350, color:0x626c68 },
+  { id:"dealer", title:"Concessionária Alameda", type:"dealer", x:450, z:-450, color:0x4d6878 }
 ];
 const shopGroups = [];
 function makeShopShell(def) {
@@ -747,7 +748,7 @@ function saveGameState(){
   const parkedVehicle=Number.isInteger(lastUsedVehicleIndex)?vehicles[lastUsedVehicleIndex]:null;
   if(parkedVehicle)vehicleState=vehicleRecord(parkedVehicle,lastUsedVehicleIndex);
   const persistentVehicles=vehicles
-    .map((vehicle,index)=>!vehicle.ai?vehicleRecord(vehicle,index):null)
+    .map((vehicle,index)=>!vehicle.ai&&!vehicle.forSale?vehicleRecord(vehicle,index):null)
     .filter(Boolean);
   const state={
     version:1,money,energy,missionIndex,missionStage,sideMission,cameraYaw,
@@ -1027,6 +1028,23 @@ function addTraffic() {
   makeVehicle("bike", -150, -42, Math.PI, false);
 }
 addTraffic();
+const dealerShop=shopGroups.find(shop=>shop.type==="dealer");
+if(dealerShop){
+  const stock=[
+    {id:"dealerHatch",variant:"hatchback",kind:"car",nameKey:"dealerHatch",price:2600,x:430},
+    {id:"dealerSedan",variant:"sedan",kind:"car",nameKey:"dealerSedan",price:3400,x:440},
+    {id:"dealerSUV",variant:"suv",kind:"car",nameKey:"dealerSUV",price:5200,x:450},
+    {id:"dealerPickup",variant:"pickup",kind:"car",nameKey:"dealerPickup",price:4600,x:460},
+    {id:"dealerBike",variant:"bike",kind:"bike",nameKey:"dealerBike",price:1800,x:470}
+  ];
+  dealerShop.displayVehicles=stock.map((offer,index)=>{
+    const vehicle=makeVehicle(offer.kind,offer.x,-476,Math.PI,false,"z",1,offer.variant);
+    vehicle.forSale=true;vehicle.owned=false;vehicle.ai=false;vehicle.parked=true;
+    vehicle.saleId=offer.id;vehicle.salePrice=offer.price;vehicle.saleNameKey=offer.nameKey;
+    vehicle.fuel=100;vehicle.health=100;
+    return vehicle;
+  });
+}
 const savedVehicleRecords=Array.isArray(savedGame?.vehicles)&&savedGame.vehicles.length
   ?savedGame.vehicles:(savedGame?.vehicle?[savedGame.vehicle]:[]);
 for(const record of savedVehicleRecords){
@@ -1044,7 +1062,7 @@ for(const record of savedVehicleRecords){
     handling:THREE.MathUtils.clamp(Number(record.upgrades?.handling)||0,0,2)
   };
   applyVehicleUpgrades(savedVehicle);
-  savedVehicle.ai=false;savedVehicle.parked=true;savedVehicle.driver.visible=false;
+  savedVehicle.ai=false;savedVehicle.forSale=false;savedVehicle.owned=true;savedVehicle.parked=true;savedVehicle.driver.visible=false;
 }
 if(Number.isInteger(lastUsedVehicleIndex)&&vehicles[lastUsedVehicleIndex]&&!vehicles[lastUsedVehicleIndex].ai){
   lastUsedVehicleIndex=lastUsedVehicleIndex;
@@ -1065,6 +1083,19 @@ function createStoreInteriors() {
       for (const x of [-4.4,-0.4]) for (const z of [0.3,2.3]) cylinder(shop.interior,0.12,0.12,0.6,M.metal,x,0.3,z,8);
       box(shop.interior, 2.4, 1.8, 1.1, mat(0x47565d), 7, 0.95, 2.9);
       for (let i=0;i<3;i++) box(shop.interior,0.45,0.8,0.45,mat(0x9c865f),-8,0.5,i*1.5-1.5);
+    } else if(shop.type==="dealer"){
+      box(shop.interior,18,0.14,4,M.darkGlass,0,0.32,1.5);
+      for(const x of [-7,0,7]){
+        box(shop.interior,0.14,3.3,0.14,M.metal,x,1.85,-4.4);
+        box(shop.interior,4.2,0.12,0.18,mat(0x9fb9c1,0.35,0.5),x,3.45,-4.4);
+      }
+      for(const x of [-7,0,7]){
+        const pedestal=box(shop.interior,2.2,0.2,1.2,mat(0x323b40,0.42,0.45),x,0.22,-0.2);
+        pedestal.castShadow=false;
+      }
+      box(shop.interior,6.4,0.16,1.2,mat(0x37464d),5.7,0.2,3.4);
+      box(shop.interior,3.8,1.1,0.1,mat(0x1d303a),0,3.2,-5.28);
+      box(shop.interior,3.1,0.12,0.12,mat(0xb0c7ce,0.28,0.35),0,3.25,-5.2);
     } else if (shop.type === "clothing") {
       for (let i=0;i<4;i++) {
         cylinder(shop.interior,0.045,0.045,3.2,M.metal,-7+i*4,2.4,2.8,8);
@@ -1800,7 +1831,7 @@ function canVehicleMove(vehicle,x,z) {
 }
 function nearestVehicle(maxDistance=6) {
   let found=null,best=maxDistance;
-  for(const v of vehicles){const d=Math.hypot(v.root.position.x-player.position.x,v.root.position.z-player.position.z);if(d<best){best=d;found=v;}}
+  for(const v of vehicles){if(v.forSale)continue;const d=Math.hypot(v.root.position.x-player.position.x,v.root.position.z-player.position.z);if(d<best){best=d;found=v;}}
   return found;
 }
 function nearestTransitStop(maxDistance=6){
@@ -2132,14 +2163,27 @@ function leaveShop() {
   $("#store-panel").classList.add("hidden");insideStore=null;
 }
 function renderShop(shop) {
-  const name=shop.type==="market"?t("market"):shop.type==="garage"?t("garage"):shop.type==="fuel"?t("fuelStation"):t("clothing");
+  const name=shop.type==="market"?t("market"):shop.type==="garage"?t("garage"):shop.type==="fuel"?t("fuelStation"):shop.type==="dealer"?t("dealer"):t("clothing");
   setText("#store-title",name);
-  const description=shop.type==="garage"?t("parkVehicle"):shop.type==="fuel"?"Abastecimento para veículos estacionados nas bombas.":"Produtos e serviços locais para sua jornada.";
+  const description=shop.type==="garage"?t("parkVehicle"):shop.type==="fuel"?"Abastecimento para veículos estacionados nas bombas.":shop.type==="dealer"?t("dealerDesc"):"Produtos e serviços locais para sua jornada.";
   setText("#store-description",description);
   const nearbyGarageVehicle=shop.type==="garage"?vehicles
     .filter(v=>!v.ai&&v.parked&&Math.hypot(v.root.position.x-shop.x,v.root.position.z-shop.z)<18)
     .sort((a,b)=>Math.hypot(a.root.position.x-shop.x,a.root.position.z-shop.z)-Math.hypot(b.root.position.x-shop.x,b.root.position.z-shop.z))[0]:null;
   const engineLevel=nearbyGarageVehicle?.upgrades?.engine||0,handlingLevel=nearbyGarageVehicle?.upgrades?.handling||0;
+  if(shop.type==="dealer"){
+    const offers=(shop.displayVehicles||[]).map(vehicle=>({
+      id:vehicle.saleId,
+      name:t(vehicle.saleNameKey),
+      price:vehicle.salePrice,
+      desc:vehicle.forSale?"Veículo revisado, tanque cheio.":t("soldOut"),
+      available:vehicle.forSale
+    }));
+    $("#store-items").innerHTML=offers.map(item=>'<div class="store-item"><div><strong>'+item.name+'</strong><small>'+item.desc+'</small></div><button data-buy="'+item.id+'" '+(item.available?"":"disabled")+'>$'+item.price+' • '+t("buy")+'</button></div>').join("");
+    setText("#store-balance",t("money")+"  $"+money);
+    document.querySelectorAll("[data-buy]").forEach(btn=>btn.addEventListener("click",()=>buyStoreItem(btn.dataset.buy,shop)));
+    return;
+  }
   const items=shop.type==="market"
     ? [{id:"snack",name:t("snack"),price:15,desc:"Recupere energia."}]
     : shop.type==="garage"
@@ -2152,6 +2196,18 @@ function renderShop(shop) {
   document.querySelectorAll("[data-buy]").forEach(btn=>btn.addEventListener("click",()=>buyStoreItem(btn.dataset.buy,shop)));
 }
 function buyStoreItem(id,shop) {
+  if(shop.type==="dealer"){
+    const vehicle=(shop.displayVehicles||[]).find(item=>item.saleId===id&&item.forSale);
+    if(!vehicle){toast(t("soldOut"));renderShop(shop);return;}
+    if(money<vehicle.salePrice){toast(t("noMoney"));return;}
+    money-=vehicle.salePrice;
+    vehicle.forSale=false;vehicle.owned=true;vehicle.ai=false;vehicle.parked=true;
+    vehicle.speed=0;vehicle.velocity.set(0,0,0);vehicle.fuel=100;vehicle.health=100;
+    vehicle.upgrades={engine:0,handling:0};applyVehicleUpgrades(vehicle);
+    lastUsedVehicleIndex=vehicles.indexOf(vehicle);
+    toast(t("vehiclePurchased"));
+    updateHUD();saveGameState();renderShop(shop);return;
+  }
   const prices={snack:15,repair:80,engine:450,handling:350,paintBlue:220,paintRed:220,paintSilver:220,paintBlack:220,outfit:90,fuel:75},price=prices[id]||99999;
   if(money<price){toast(t("noMoney"));return;}
   let serviceVehicle=null;
@@ -3357,6 +3413,7 @@ function updateMinimap(dt=0,force=false){
   }
   // Nearby vehicles and pedestrians.
   for(const vehicle of vehicles){
+    if(vehicle.forSale)continue;
     const x=px(vehicle.root.position.x),y=py(vehicle.root.position.z);
     if(x<2||x>w-2||y<2||y>h-2)continue;
     ctx.fillStyle=vehicle===activeVehicle?"#f1d28d":vehicle.kind==="bus"?"#85c9d2":"rgba(212,224,223,.64)";
