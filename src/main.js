@@ -3129,8 +3129,9 @@ function updateMinimap(dt=0,force=false){
   for(const vehicle of vehicles){
     const x=px(vehicle.root.position.x),y=py(vehicle.root.position.z);
     if(x<2||x>w-2||y<2||y>h-2)continue;
-    ctx.fillStyle=vehicle===activeVehicle?"#f1d28d":"rgba(212,224,223,.64)";
+    ctx.fillStyle=vehicle===activeVehicle?"#f1d28d":vehicle.kind==="bus"?"#85c9d2":"rgba(212,224,223,.64)";
     ctx.fillRect(x-1.8,y-1.8,3.6,3.6);
+    if(vehicle.kind==="bus"){ctx.fillStyle="#102026";ctx.font="900 6px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("B",x,y+0.3);}
   }
   for(const person of storyActors){
     if(!person.group.visible)continue;
@@ -3144,6 +3145,15 @@ function updateMinimap(dt=0,force=false){
     ctx.fillStyle="#8fc1d0";ctx.beginPath();ctx.moveTo(x,y-5);ctx.lineTo(x+5,y);ctx.lineTo(x,y+5);ctx.lineTo(x-5,y);ctx.closePath();ctx.fill();
     const code=facility.id==="hospital"?"H":facility.id==="cityHall"?"C":facility.id==="fireStation"?"F":"P";
     ctx.fillStyle="#102026";ctx.font="900 7px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(code,x,y+0.5);
+  }
+  const cityBus=vehicles.find(vehicle=>vehicle.kind==="bus"&&vehicle.routePoints);
+  if(cityBus){
+    ctx.beginPath();
+    cityBus.routePoints.forEach((point,index)=>{
+      const x=px(point.x),y=py(point.z);
+      if(index===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle="rgba(123,197,207,.72)";ctx.lineWidth=2.1;ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([]);
   }
   for(const stop of TRANSIT_STOPS){
     const x=px(stop.x),y=py(stop.z);
