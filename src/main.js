@@ -1229,6 +1229,8 @@ function addImportedStreetProps(){
   const hydrants=[[-13,-190],[13,-90],[-13,110],[13,210],[-113,-13],[87,13],[213,-13],[313,13]];
   for(const [x,z] of hydrants)place("hydrant",new THREE.Vector3(0.39,0.83,0.36),{x,z},0,{hw:0.22,hd:0.2});
   place("busShelter",new THREE.Vector3(4.64,2.5,1.66),{x:18,z:87},0,{hw:2.35,hd:0.9});
+  place("busShelter",new THREE.Vector3(4.64,2.5,1.66),{x:-185,z:187},Math.PI/2,{hw:0.9,hd:2.35});
+  place("busShelter",new THREE.Vector3(4.64,2.5,1.66),{x:215,z:-213},Math.PI/2,{hw:0.9,hd:2.35});
   const binSpots=[];
   for(let x=-560;x<=560;x+=80){
     for(const z of [-14,14])binSpots.push([x,z]);
@@ -1558,6 +1560,8 @@ function enterFacility(facility){
   setFacilityStaffVisible(facility,true);
   if(facility.id==="cityHall"&&missionIndex===2&&missionStage===1)progressMission("marker");
   if(facility.id==="fireStation"&&missionIndex===3&&missionStage===2)progressMission("marker");
+  if(sideMission?.id==="civicRoute"&&sideMission.stage===0&&facility.id==="hospital")progressMission("marker");
+  if(sideMission?.id==="civicRoute"&&sideMission.stage===1&&facility.id==="fireStation")progressMission("marker");
   toast(t("facilityWelcome")+" "+facilityDisplayName(facility)+". "+t("facilityExit"));
   saveGameState();
 }
@@ -1579,6 +1583,22 @@ function leaveFacility(){
   saveGameState();
 }
 function missionTarget() {
+  if(missionIndex>=4&&sideMission){
+    if(sideMission.id==="civicRoute"){
+      if(sideMission.stage===0)return new THREE.Vector3(450,0,-276);
+      if(sideMission.stage===1)return new THREE.Vector3(-250,0,-273);
+      if(sideMission.stage===2)return new THREE.Vector3(0,0,0);
+      if(sideMission.stage===3)return insideFacility?.id==="cityHall"
+        ?storyActors.find(a=>a.id==="bruno")?.group.position||new THREE.Vector3(444,0,146)
+        :new THREE.Vector3(450,0,126);
+    }
+    if(sideMission.id==="transitCheck"){
+      if(sideMission.stage===0)return new THREE.Vector3(350,0,-250);
+      if(sideMission.stage===1)return new THREE.Vector3(-185,0,187);
+      if(sideMission.stage===2)return new THREE.Vector3(215,0,-213);
+      if(sideMission.stage===3)return new THREE.Vector3(18,0,76);
+    }
+  }
   if(missionIndex===0){
     if(missionStage===0)return new THREE.Vector3(142,0,28);
     if(missionStage===1)return new THREE.Vector3(-238,0,220);
@@ -1605,6 +1625,10 @@ function missionTarget() {
   return null;
 }
 function objectiveText() {
+  if(missionIndex>=4&&sideMission){
+    const route=sideMission.id==="civicRoute"?["civic0","civic1","civic2","civic3"]:["transit0","transit1","transit2","transit3"];
+    return t(route[sideMission.stage]||"done");
+  }
   if(missionIndex>=4)return t("done");
   if(missionIndex===0)return [t("talk"),t("find"),t("return")][missionStage];
   if(missionIndex===1)return [t("meetMateus"),t("inspectTerminal"),t("visitSquare"),t("returnMateus")][missionStage];
@@ -1613,8 +1637,9 @@ function objectiveText() {
 }
 function updateMissionUI() {
   setText("#mission-label",t("objective"));setText("#mission-text",objectiveText());
-  const steps=[3,4,4,4][Math.min(missionIndex,3)]||4;
-  const width=missionIndex>=4?100:((missionStage+1)/steps)*100;
+  const steps=missionIndex>=4&&sideMission?4:([3,4,4,4][Math.min(missionIndex,3)]||4);
+  const activeStage=missionIndex>=4&&sideMission?sideMission.stage:missionStage;
+  const width=missionIndex>=4&&!sideMission?100:((activeStage+1)/steps)*100;
   $("#mission-progress").style.width=width+"%";
   if(started)saveGameState();
 }
@@ -1626,6 +1651,32 @@ function updateHUD() {
   setText("#district",t("district"));updateMoney();updateMissionUI();
 }
 function progressMission(actorOrMarker) {
+  if(missionIndex>=4&&sideMission){
+    if(sideMission.id==="civicRoute"){
+      if(sideMission.stage<3&&actorOrMarker==="marker"){
+        sideMission.stage++;
+        const messages=["Rota pública: siga para o quartel de bombeiros.","Quartel visitado. Atravesse a praça central.","Praça conferida. Volte à prefeitura e fale com Bruno."];
+        toast(messages[sideMission.stage-1]||"Etapa concluída.");
+        updateMissionUI();return;
+      }
+      if(sideMission.stage===3&&actorOrMarker?.id==="bruno"){
+        sideMission=null;money+=650;updateHUD();
+        toast("Rota de serviços públicos concluída • +$650");return;
+      }
+    }else if(sideMission.id==="transitCheck"){
+      if(sideMission.stage<3&&actorOrMarker==="marker"){
+        sideMission.stage++;
+        const messages=["Terminal conferido. Visite o ponto do distrito industrial.","Ponto industrial conferido. Visite o ponto do distrito sul.","Pontos conferidos. Volte ao ponto central e fale com Davi."];
+        toast(messages[sideMission.stage-1]||"Etapa concluída.");
+        updateMissionUI();return;
+      }
+      if(sideMission.stage===3&&actorOrMarker?.id==="davi"){
+        sideMission=null;money+=850;updateHUD();
+        toast("Conferência de transporte concluída • +$850");return;
+      }
+    }
+    return;
+  }
   if(missionIndex===0){
     if(missionStage===0&&actorOrMarker&&actorOrMarker.id==="joana"){missionStage=1;toast(t("story1"));updateMissionUI();}
     else if(missionStage===1&&actorOrMarker&&actorOrMarker.id==="rafael"){missionStage=2;toast(t("story3"));updateMissionUI();}
@@ -1740,6 +1791,13 @@ function buyStoreItem(id,shop) {
 }
 function interactWithStoryActor(actor){
   if(!actor)return;
+  if(missionIndex>=4&&sideMission){progressMission(actor);return;}
+  if(missionIndex>=4&&actor.id==="bruno"){
+    sideMission={id:"civicRoute",stage:0};toast(t("civicJob"));updateMissionUI();return;
+  }
+  if(missionIndex>=4&&actor.id==="davi"){
+    sideMission={id:"transitCheck",stage:0};toast(t("transitJob"));updateMissionUI();return;
+  }
   if(missionIndex>=4&&actor.id==="lia"){
     energy=100;updateMoney();toast("Atendimento no hospital concluído. Vigor restaurado.");
   }else if(missionIndex>=4&&actor.id==="davi"){
@@ -1798,7 +1856,9 @@ function interact() {
   const markerDistance=target?Math.hypot(player.position.x-target.x,player.position.z-target.z):Infinity;
   const markerStage=(missionIndex===1&&[1,2].includes(missionStage))
     ||(missionIndex===2&&[1,2].includes(missionStage))
-    ||(missionIndex===3&&[1,2].includes(missionStage));
+    ||(missionIndex===3&&[1,2].includes(missionStage))
+    ||(missionIndex>=4&&sideMission?.id==="civicRoute"&&sideMission.stage===2)
+    ||(missionIndex>=4&&sideMission?.id==="transitCheck"&&[0,1,2].includes(sideMission.stage));
   if(markerStage&&markerDistance<7){progressMission("marker");return;}
   const actor=nearestStoryActor(5);
   if(actor){interactWithStoryActor(actor);return;}
