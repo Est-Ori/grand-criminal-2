@@ -543,7 +543,7 @@ async function loadProductionAssets() {
       p.mixer=actor.mixer;p.actions=actor.actions;p.current=actor.current;
     }
     for(let i=0;i<storyActors.length;i++){
-      const target=storyActors[i],modelGltf=(i===0?womanHero:workerHero);
+      const target=storyActors[i],modelGltf=(i===0?womanHero:i===1?workerHero:hero);
       target.group.children.slice().forEach(c=>target.group.remove(c));
       const actor=attachCharacter(target.group,modelGltf,1);
       target.mixer=actor.mixer;target.actions=actor.actions;target.current=actor.current;
