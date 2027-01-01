@@ -1309,8 +1309,12 @@ function nearestVehicle(maxDistance=6) {
   return found;
 }
 function nearestShop() {
-  let found=null,best=13;
-  for(const s of shopGroups){const d=Math.hypot(s.x-player.position.x,s.z-player.position.z);if(d<best){best=d;found=s;}}
+  let found=null,best=6.5;
+  for(const shop of shopGroups){
+    const entranceZ=shop.z-8.4;
+    const d=Math.hypot(shop.x-player.position.x,entranceZ-player.position.z);
+    if(d<best){best=d;found=shop;}
+  }
   return found;
 }
 function nearestStoryActor(maxDistance=5) {
