@@ -20,7 +20,7 @@ const saveSettings = () => { try { localStorage.setItem("gc2-settings", JSON.str
 let savedGame=null;
 try{savedGame=JSON.parse(localStorage.getItem("gc2-save")||"null");}catch{}
 let hasSave=Boolean(savedGame&&savedGame.version===1);
-let lastUsedVehicleIndex=Number.isInteger(savedGame?.vehicle?.index)?savedGame.vehicle.index:null;
+let lastUsedVehicleIndex=Number.isInteger(savedGame?.lastUsedVehicleIndex)?savedGame.lastUsedVehicleIndex:(Number.isInteger(savedGame?.vehicle?.index)?savedGame.vehicle.index:null);
 
 
 const I18N = {
@@ -738,17 +738,21 @@ function saveGameState(){
     px=activeVehicle.root.position.x+Math.cos(angle)*2.6;
     pz=activeVehicle.root.position.z-Math.sin(angle)*2.6;
   }
+  const vehicleRecord=(vehicle,index)=>({
+    index,x:vehicle.root.position.x,z:vehicle.root.position.z,
+    yaw:vehicle.root.rotation.y,fuel:vehicle.fuel,health:vehicle.health,
+    upgrades:{...vehicle.upgrades},paintHex:vehicle.paintHex
+  });
   const parkedVehicle=Number.isInteger(lastUsedVehicleIndex)?vehicles[lastUsedVehicleIndex]:null;
-  if(parkedVehicle){
-    vehicleState={
-      index:lastUsedVehicleIndex,x:parkedVehicle.root.position.x,z:parkedVehicle.root.position.z,
-      yaw:parkedVehicle.root.rotation.y,fuel:parkedVehicle.fuel,health:parkedVehicle.health,upgrades:{...parkedVehicle.upgrades},paintHex:parkedVehicle.paintHex
-    };
-  }
+  if(parkedVehicle)vehicleState=vehicleRecord(parkedVehicle,lastUsedVehicleIndex);
+  const persistentVehicles=vehicles
+    .map((vehicle,index)=>!vehicle.ai?vehicleRecord(vehicle,index):null)
+    .filter(Boolean);
   const state={
     version:1,money,energy,missionIndex,missionStage,sideMission,cameraYaw,
+    lastUsedVehicleIndex,
     player:{x:px,z:pz,yaw:player.rotation.y},
-    vehicle:vehicleState,savedAt:Date.now()
+    vehicle:vehicleState,vehicles:persistentVehicles,savedAt:Date.now()
   };
   try{
     localStorage.setItem("gc2-save",JSON.stringify(state));
@@ -987,23 +991,29 @@ function addTraffic() {
   makeVehicle("bike", -150, -42, Math.PI, false);
 }
 addTraffic();
-if(savedGame?.vehicle&&Number.isInteger(savedGame.vehicle.index)){
-  const savedVehicle=vehicles[savedGame.vehicle.index];
-  if(savedVehicle&&Number.isFinite(savedGame.vehicle.x)&&Number.isFinite(savedGame.vehicle.z)){
-    savedVehicle.root.position.set(savedGame.vehicle.x,0,savedGame.vehicle.z);
-    savedVehicle.root.rotation.y=Number.isFinite(savedGame.vehicle.yaw)?savedGame.vehicle.yaw:0;
-    savedVehicle.speed=0;savedVehicle.velocity.set(0,0,0);
-    savedVehicle.fuel=Number.isFinite(savedGame.vehicle.fuel)?THREE.MathUtils.clamp(savedGame.vehicle.fuel,0,100):100;
-    savedVehicle.health=Number.isFinite(savedGame.vehicle.health)?THREE.MathUtils.clamp(savedGame.vehicle.health,0,100):100;
-    if(Number.isFinite(savedGame.vehicle.paintHex))applyVehiclePaint(savedVehicle,savedGame.vehicle.paintHex);
-    savedVehicle.upgrades={
-      engine:THREE.MathUtils.clamp(Number(savedGame.vehicle.upgrades?.engine)||0,0,2),
-      handling:THREE.MathUtils.clamp(Number(savedGame.vehicle.upgrades?.handling)||0,0,2)
-    };
-    applyVehicleUpgrades(savedVehicle);
-    savedVehicle.ai=false;savedVehicle.parked=true;savedVehicle.driver.visible=false;
-    lastUsedVehicleIndex=savedGame.vehicle.index;
-  }
+const savedVehicleRecords=Array.isArray(savedGame?.vehicles)&&savedGame.vehicles.length
+  ?savedGame.vehicles:(savedGame?.vehicle?[savedGame.vehicle]:[]);
+for(const record of savedVehicleRecords){
+  if(!record||!Number.isInteger(record.index))continue;
+  const savedVehicle=vehicles[record.index];
+  if(!savedVehicle||!Number.isFinite(record.x)||!Number.isFinite(record.z))continue;
+  savedVehicle.root.position.set(record.x,0,record.z);
+  savedVehicle.root.rotation.y=Number.isFinite(record.yaw)?record.yaw:0;
+  savedVehicle.speed=0;savedVehicle.velocity.set(0,0,0);
+  savedVehicle.fuel=Number.isFinite(record.fuel)?THREE.MathUtils.clamp(record.fuel,0,100):100;
+  savedVehicle.health=Number.isFinite(record.health)?THREE.MathUtils.clamp(record.health,0,100):100;
+  if(Number.isFinite(record.paintHex))applyVehiclePaint(savedVehicle,record.paintHex);
+  savedVehicle.upgrades={
+    engine:THREE.MathUtils.clamp(Number(record.upgrades?.engine)||0,0,2),
+    handling:THREE.MathUtils.clamp(Number(record.upgrades?.handling)||0,0,2)
+  };
+  applyVehicleUpgrades(savedVehicle);
+  savedVehicle.ai=false;savedVehicle.parked=true;savedVehicle.driver.visible=false;
+}
+if(Number.isInteger(lastUsedVehicleIndex)&&vehicles[lastUsedVehicleIndex]&&!vehicles[lastUsedVehicleIndex].ai){
+  lastUsedVehicleIndex=lastUsedVehicleIndex;
+}else if(savedVehicleRecords.length){
+  lastUsedVehicleIndex=savedVehicleRecords[savedVehicleRecords.length-1].index;
 }
 
 function createFallbackPerson(parent, x, z, color = 0x536b73) {
