@@ -27,7 +27,10 @@ const I18N = {
     snack:"Lanche", repair:"Revisão do veículo", outfit:"Novo visual", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Veículo revisado.",
     talk:"Converse com Joana na oficina", find:"Encontre os documentos no antigo depósito", return:"Volte à oficina e fale com Joana",
     done:"Capítulo concluído", titleline:"Uma cidade viva. Novas histórias. Um novo começo.", pauseHint:"ESC • CONTINUAR",
-    story1:"Joana precisa de ajuda para localizar os documentos perdidos da oficina.", story2:"Os documentos estão no antigo depósito, perto da zona industrial.", story3:"Você encontrou os documentos. Volte à oficina.", meetMateus:"Converse com Mateus no mercado", inspectTerminal:"Visite o terminal público no distrito leste", visitSquare:"Passe pela praça central", returnMateus:"Volte ao mercado e fale com Mateus"
+    story1:"Joana precisa de ajuda para localizar os documentos perdidos da oficina.", story2:"Os documentos estão no antigo depósito, perto da zona industrial.", story3:"Você encontrou os documentos. Volte à oficina.", meetMateus:"Converse com Mateus no mercado", inspectTerminal:"Visite o terminal público no distrito leste", visitSquare:"Passe pela praça central", returnMateus:"Volte ao mercado e fale com Mateus",
+    meetLia:"Converse com Lia na recepção do hospital", cityHall:"Leve o comunicado à prefeitura", busStop:"Confira o novo mapa no ponto de ônibus", returnLia:"Volte ao hospital e fale com Lia",
+    meetDavi:"Converse com Davi no ponto de ônibus", inspectDepot:"Confira os horários no terminal de transporte", visitFireStation:"Leve o relatório ao quartel de bombeiros", returnDavi:"Volte ao ponto e fale com Davi",
+    chapter3:"A cidade está organizando uma campanha comunitária de saúde. Ajude Lia a coordenar os avisos pela cidade.", chapter4:"Davi está ajudando a atualizar as rotas de transporte. Faça a conferência dos pontos de serviço."
   },
   en: {
     start:"START GAME", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
@@ -37,7 +40,10 @@ const I18N = {
     snack:"Snack", repair:"Vehicle service", outfit:"New outfit", noMoney:"Not enough money.", bought:"Purchase complete.", repaired:"Vehicle serviced.",
     talk:"Talk to Joana at the garage", find:"Find the documents at the old depot", return:"Return to the garage and talk to Joana",
     done:"Chapter completed", titleline:"A living city. New stories. A new beginning.", pauseHint:"ESC • RESUME",
-    story1:"Joana needs help finding the garage's missing documents.", story2:"The documents are at the old depot near the industrial district.", story3:"You found the documents. Return to the garage.", meetMateus:"Talk to Mateus at the market", inspectTerminal:"Visit the public terminal in the east district", visitSquare:"Visit the central square", returnMateus:"Return to the market and talk to Mateus"
+    story1:"Joana needs help finding the garage's missing documents.", story2:"The documents are at the old depot near the industrial district.", story3:"You found the documents. Return to the garage.", meetMateus:"Talk to Mateus at the market", inspectTerminal:"Visit the public terminal in the east district", visitSquare:"Visit the central square", returnMateus:"Return to the market and talk to Mateus",
+    meetLia:"Talk to Lia at the hospital reception", cityHall:"Take the public notice to city hall", busStop:"Check the updated map at the bus stop", returnLia:"Return to the hospital and talk to Lia",
+    meetDavi:"Talk to Davi at the bus stop", inspectDepot:"Check the schedule at the transport terminal", visitFireStation:"Deliver the report to the fire station", returnDavi:"Return to the bus stop and talk to Davi",
+    chapter3:"The city is organizing a community health campaign. Help Lia coordinate public notices.", chapter4:"Davi is helping update transit routes. Check the public service stops."
   },
   es: {
     start:"INICIAR JUEGO", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
@@ -47,7 +53,10 @@ const I18N = {
     snack:"Merienda", repair:"Revisión del vehículo", outfit:"Nuevo estilo", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Vehículo revisado.",
     talk:"Habla con Joana en el taller", find:"Encuentra los documentos en el antiguo depósito", return:"Regresa al taller y habla con Joana",
     done:"Capítulo completado", titleline:"Una ciudad viva. Nuevas historias. Un nuevo comienzo.", pauseHint:"ESC • CONTINUAR",
-    story1:"Joana necesita ayuda para encontrar los documentos perdidos del taller.", story2:"Los documentos están en el antiguo depósito, cerca de la zona industrial.", story3:"Encontraste los documentos. Regresa al taller.", meetMateus:"Habla con Mateus en el mercado", inspectTerminal:"Visita el terminal público del distrito este", visitSquare:"Pasa por la plaza central", returnMateus:"Regresa al mercado y habla con Mateus"
+    story1:"Joana necesita ayuda para encontrar los documentos perdidos del taller.", story2:"Los documentos están en el antiguo depósito, cerca de la zona industrial.", story3:"Encontraste los documentos. Regresa al taller.", meetMateus:"Habla con Mateus en el mercado", inspectTerminal:"Visita el terminal público del distrito este", visitSquare:"Pasa por la plaza central", returnMateus:"Regresa al mercado y habla con Mateus",
+    meetLia:"Habla con Lia en la recepción del hospital", cityHall:"Lleva el aviso al ayuntamiento", busStop:"Revisa el nuevo mapa en la parada", returnLia:"Regresa al hospital y habla con Lia",
+    meetDavi:"Habla con Davi en la parada de autobús", inspectDepot:"Consulta los horarios en la terminal", visitFireStation:"Lleva el informe al parque de bomberos", returnDavi:"Regresa a la parada y habla con Davi",
+    chapter3:"La ciudad organiza una campaña comunitaria de salud. Ayuda a Lia con los avisos públicos.", chapter4:"Davi está actualizando las rutas de transporte. Revisa las paradas de servicio."
   }
 };
 const t = key => (I18N[settings.language] || I18N["pt-BR"])[key] || I18N["pt-BR"][key] || key;
@@ -750,6 +759,8 @@ function addStoryPerson(id, name, x, z, color) {
 addStoryPerson("joana","JOANA • OFICINA",142,28,0x805a49);
 addStoryPerson("rafael","RAFAEL • DEPÓSITO",-238,220,0x3d6171);
 addStoryPerson("mateus","MATEUS • MERCADO",42,-56,0x4b6974);
+addStoryPerson("lia","LIA • HOSPITAL",450,-235,0x527a83);
+addStoryPerson("davi","DAVI • TRANSPORTE",18,76,0x745f48);
 
 function addPedestrian(x, z, routeIndex) {
   const fallback = createFallbackPerson(scene, x, z, [0x465e70,0x66594e,0x536b58,0x6c596a][routeIndex%4]);
@@ -1363,16 +1374,31 @@ function missionTarget() {
     if(missionStage===2)return new THREE.Vector3(0,0,0);
     if(missionStage===3)return new THREE.Vector3(42,0,-56);
   }
+  if(missionIndex===2){
+    if(missionStage===0)return new THREE.Vector3(450,0,-235);
+    if(missionStage===1)return new THREE.Vector3(450,0,130);
+    if(missionStage===2)return new THREE.Vector3(18,0,76);
+    if(missionStage===3)return new THREE.Vector3(450,0,-235);
+  }
+  if(missionIndex===3){
+    if(missionStage===0)return new THREE.Vector3(18,0,76);
+    if(missionStage===1)return new THREE.Vector3(350,0,-250);
+    if(missionStage===2)return new THREE.Vector3(-250,0,-265);
+    if(missionStage===3)return new THREE.Vector3(18,0,76);
+  }
   return null;
 }
 function objectiveText() {
-  if(missionIndex>=2)return t("done");
+  if(missionIndex>=4)return t("done");
   if(missionIndex===0)return [t("talk"),t("find"),t("return")][missionStage];
-  return [t("meetMateus"),t("inspectTerminal"),t("visitSquare"),t("returnMateus")][missionStage];
+  if(missionIndex===1)return [t("meetMateus"),t("inspectTerminal"),t("visitSquare"),t("returnMateus")][missionStage];
+  if(missionIndex===2)return [t("meetLia"),t("cityHall"),t("busStop"),t("returnLia")][missionStage];
+  return [t("meetDavi"),t("inspectDepot"),t("visitFireStation"),t("returnDavi")][missionStage];
 }
 function updateMissionUI() {
   setText("#mission-label",t("objective"));setText("#mission-text",objectiveText());
-  const width=missionIndex>0?100:(missionStage+1)*33;
+  const steps=[3,4,4,4][Math.min(missionIndex,3)]||4;
+  const width=missionIndex>=4?100:((missionStage+1)/steps)*100;
   $("#mission-progress").style.width=width+"%";
 }
 function toast(message) {
@@ -1391,7 +1417,17 @@ function progressMission(actorOrMarker) {
     if(missionStage===0&&actorOrMarker&&actorOrMarker.id==="mateus"){missionStage=1;toast("Mateus pediu para verificar os registros públicos.");updateMissionUI();}
     else if(missionStage===1&&actorOrMarker==="marker"){missionStage=2;toast("Terminal verificado. Passe pela praça central.");updateMissionUI();}
     else if(missionStage===2&&actorOrMarker==="marker"){missionStage=3;toast("Última etapa: volte ao mercado.");updateMissionUI();}
-    else if(missionStage===3&&actorOrMarker&&actorOrMarker.id==="mateus"){missionIndex=2;missionStage=0;money+=950;toast(t("done")+" • +$950");updateHUD();}
+    else if(missionStage===3&&actorOrMarker&&actorOrMarker.id==="mateus"){missionIndex=2;missionStage=0;money+=950;toast("Capítulo 2 concluído • +$950");updateHUD();}
+  } else if(missionIndex===2){
+    if(missionStage===0&&actorOrMarker&&actorOrMarker.id==="lia"){missionStage=1;toast(t("chapter3"));updateMissionUI();}
+    else if(missionStage===1&&actorOrMarker==="marker"){missionStage=2;toast("Comunicado entregue. Confira o mapa atualizado no ponto de ônibus.");updateMissionUI();}
+    else if(missionStage===2&&actorOrMarker==="marker"){missionStage=3;toast("Mapa conferido. Volte ao hospital.");updateMissionUI();}
+    else if(missionStage===3&&actorOrMarker&&actorOrMarker.id==="lia"){missionIndex=3;missionStage=0;money+=1200;toast("Capítulo 3 concluído • +$1.200");updateHUD();}
+  } else if(missionIndex===3){
+    if(missionStage===0&&actorOrMarker&&actorOrMarker.id==="davi"){missionStage=1;toast(t("chapter4"));updateMissionUI();}
+    else if(missionStage===1&&actorOrMarker==="marker"){missionStage=2;toast("Horários conferidos. Leve o relatório ao quartel de bombeiros.");updateMissionUI();}
+    else if(missionStage===2&&actorOrMarker==="marker"){missionStage=3;toast("Relatório entregue. Volte ao ponto de ônibus.");updateMissionUI();}
+    else if(missionStage===3&&actorOrMarker&&actorOrMarker.id==="davi"){missionIndex=4;missionStage=0;money+=1500;toast("Capítulo 4 concluído • campanha principal finalizada • +$1.500");updateHUD();}
   }
 }
 function enterShop(shop) {
