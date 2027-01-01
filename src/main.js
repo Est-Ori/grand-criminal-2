@@ -1360,7 +1360,7 @@ function applyVehicleModel(vehicle, gltf) {
       const door={node:o,rest:o.quaternion.clone(),position:o.position.clone(),sign:/_fl|_rl|left/.test(n)?1:-1};
       vehicle.doors.push(door);
       if(vehicle.kind==="bus")vehicle.busDoorNodes.push(door);
-      if(/door_fl|driver_door|door_front_left/.test(n)&&!vehicle.driverDoor){
+      if(vehicle.kind!=="bus"&&/door_fl|driver_door|door_front_left/.test(n)&&!vehicle.driverDoor){
         vehicle.driverDoor=o;vehicle.driverDoorRest=o.quaternion.clone();
       }
     }
@@ -2660,17 +2660,6 @@ function moveTowards(value, target, step) {
 function updateVehicles(dt) {
   for (const v of vehicles) {
     if(v===activeVehicle)v.driver.visible=cameraMode===0;
-    if(v.kind==="bus"){
-      const openTarget=v.ai&&v.routeBus&&v.busDwell>0?1:0;
-      v.busDoorOpen=THREE.MathUtils.damp(v.busDoorOpen,openTarget,5.2,dt);
-      for(const panel of v.busDoorPanels){
-        panel.mesh.position.z=panel.closedZ+panel.offset*v.busDoorOpen;
-      }
-      for(const door of v.busDoorNodes){
-        const swing=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),door.sign*0.62*v.busDoorOpen);
-        door.node.quaternion.copy(door.rest).multiply(swing);
-      }
-    }
     if(v.wipers.length){
       const wipeAmount=rainIntensity>0.18?Math.sin(clock.elapsedTime*8.5)*0.58:0;
       for(const wiper of v.wipers){
