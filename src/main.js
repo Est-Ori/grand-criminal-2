@@ -1967,7 +1967,7 @@ function enterShop(shop) {
         activeVehicle.root.position.x+Math.cos(a)*2.55,0,
         activeVehicle.root.position.z-Math.sin(a)*2.55
       );
-      activeVehicle.speed=0;activeVehicle.parked=true;activeVehicle.driver.visible=false;
+      stopVehicleSiren(activeVehicle);activeVehicle.speed=0;activeVehicle.parked=true;activeVehicle.driver.visible=false;
       inVehicle=false;activeVehicle=null;player.visible=true;
     }
   }
