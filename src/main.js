@@ -38,7 +38,7 @@ const I18N = {
     chapter3:"A cidade está organizando uma campanha comunitária de saúde. Ajude Lia a coordenar os avisos pela cidade.", chapter4:"Davi está ajudando a atualizar as rotas de transporte. Faça a conferência dos pontos de serviço.",
     civic0:"Visite a entrada do hospital",civic1:"Passe no quartel de bombeiros",civic2:"Atravesse a praça central",civic3:"Retorne à prefeitura e fale com Bruno",
     transit0:"Confira o terminal de transporte",transit1:"Visite o ponto do distrito industrial",transit2:"Visite o ponto do distrito sul",transit3:"Volte ao ponto central e fale com Davi",
-    civicJob:"Bruno oferece uma rota de inspeção dos serviços públicos.",transitJob:"Davi oferece uma conferência dos pontos de ônibus.",civicStep1:"Hospital conferido. Siga para o quartel de bombeiros.",civicStep2:"Quartel visitado. Atravesse a praça central.",civicStep3:"Praça conferida. Volte à prefeitura e fale com Bruno.",scheduleHint:"E • CONSULTAR LINHAS",scheduleInfo:"Linhas Alameda: Centro, Terminal Leste, Distrito Industrial e Distrito Sul. Consulte os pontos no minimapa.",civicComplete:"Rota de serviços públicos concluída • +$650",transitStep1:"Terminal conferido. Visite o ponto do distrito industrial.",transitStep2:"Ponto industrial conferido. Visite o ponto do distrito sul.",transitStep3:"Pontos conferidos. Volte ao ponto central e fale com Davi.",transitComplete:"Conferência de transporte concluída • +$850",lost0:"Consulte o registro de objetos perdidos no terminal",lost1:"Procure a mochila esquecida no ponto central",lost2:"Volte à delegacia e fale com Inês",lostPropertyJob:"Inês pediu ajuda para localizar uma mochila esquecida.",lostPropertyStep1:"Registro conferido. Agora procure a mochila no ponto central.",lostPropertyComplete:"Objeto perdido devolvido ao balcão • +$500"
+    civicJob:"Bruno oferece uma rota de inspeção dos serviços públicos.",transitJob:"Davi oferece uma conferência dos pontos de ônibus.",civicStep1:"Hospital conferido. Siga para o quartel de bombeiros.",civicStep2:"Quartel visitado. Atravesse a praça central.",civicStep3:"Praça conferida. Volte à prefeitura e fale com Bruno.",scheduleHint:"E • CONSULTAR LINHAS",scheduleInfo:"Linhas Alameda: Centro, Terminal Leste, Distrito Industrial e Distrito Sul. Consulte os pontos no minimapa.",civicComplete:"Rota de serviços públicos concluída • +$650",transitStep1:"Terminal conferido. Visite o ponto do distrito industrial.",transitStep2:"Ponto industrial conferido. Visite o ponto do distrito sul.",transitStep3:"Pontos conferidos. Volte ao ponto central e fale com Davi.",transitComplete:"Conferência de transporte concluída • +$850",lost0:"Consulte o registro de objetos perdidos no terminal",lost1:"Procure a mochila esquecida no ponto central",lost2:"Volte à delegacia e fale com Inês",lostPropertyJob:"Inês pediu ajuda para localizar uma mochila esquecida.",lostPropertyStep1:"Registro conferido. Agora procure a mochila no ponto central.",lostPropertyComplete:"Objeto perdido devolvido ao balcão • +$500",hydrant0:"Inspecione o hidrante do distrito industrial",hydrant1:"Confira o hidrante perto da praça central",hydrant2:"Verifique o hidrante na avenida leste",hydrant3:"Volte ao quartel e fale com Paulo",hydrantJob:"Paulo pediu uma inspeção preventiva de três hidrantes públicos.",hydrantStep1:"Primeiro ponto conferido. Siga para o próximo hidrante.",hydrantStep2:"Segundo ponto conferido. Verifique o último hidrante.",hydrantStep3:"Hidrantes verificados. Volte ao quartel.",hydrantComplete:"Inspeção preventiva concluída • +$700"
   },
   en: {
     start:"START GAME", resumeSave:"CONTINUE", newCampaign:"NEW GAME", confirmNewCampaign:"Start a new campaign? The current saved progress will be replaced.", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
@@ -54,7 +54,7 @@ const I18N = {
     chapter3:"The city is organizing a community health campaign. Help Lia coordinate public notices.", chapter4:"Davi is helping update transit routes. Check the public service stops.",
     civic0:"Visit the hospital entrance",civic1:"Stop by the fire station",civic2:"Cross the central square",civic3:"Return to city hall and talk to Bruno",
     transit0:"Check the transport terminal",transit1:"Visit the industrial district stop",transit2:"Visit the south district stop",transit3:"Return to the central stop and talk to Davi",
-    civicJob:"Bruno offers a public-service inspection route.",transitJob:"Davi offers a check of the city bus stops.",civicStep1:"Hospital checked. Continue to the fire station.",civicStep2:"Fire station visited. Cross the central square.",civicStep3:"Square checked. Return to city hall and talk to Bruno.",scheduleHint:"E • VIEW BUS ROUTES",scheduleInfo:"Alameda routes connect the city center, East Terminal, Industrial District and South District. Stops are marked on the minimap.",civicComplete:"Public-service route completed • +$650",transitStep1:"Terminal checked. Visit the industrial district stop.",transitStep2:"Industrial stop checked. Visit the south district stop.",transitStep3:"Stops checked. Return to the central stop and talk to Davi.",transitComplete:"Transit check completed • +$850",lost0:"Check the lost-property log at the terminal",lost1:"Look for the backpack at the central bus stop",lost2:"Return to the police station and talk to Ines",lostPropertyJob:"Ines asked for help locating a backpack left behind.",lostPropertyStep1:"The log is checked. Now look for the backpack at the central stop.",lostPropertyComplete:"Lost property returned to the front desk • +$500"
+    civicJob:"Bruno offers a public-service inspection route.",transitJob:"Davi offers a check of the city bus stops.",civicStep1:"Hospital checked. Continue to the fire station.",civicStep2:"Fire station visited. Cross the central square.",civicStep3:"Square checked. Return to city hall and talk to Bruno.",scheduleHint:"E • VIEW BUS ROUTES",scheduleInfo:"Alameda routes connect the city center, East Terminal, Industrial District and South District. Stops are marked on the minimap.",civicComplete:"Public-service route completed • +$650",transitStep1:"Terminal checked. Visit the industrial district stop.",transitStep2:"Industrial stop checked. Visit the south district stop.",transitStep3:"Stops checked. Return to the central stop and talk to Davi.",transitComplete:"Transit check completed • +$850",lost0:"Check the lost-property log at the terminal",lost1:"Look for the backpack at the central bus stop",lost2:"Return to the police station and talk to Ines",lostPropertyJob:"Ines asked for help locating a backpack left behind.",lostPropertyStep1:"The log is checked. Now look for the backpack at the central stop.",lostPropertyComplete:"Lost property returned to the front desk • +$500",hydrant0:"Inspect the hydrant in the industrial district",hydrant1:"Check the hydrant near the central square",hydrant2:"Inspect the hydrant on the east avenue",hydrant3:"Return to the fire station and talk to Paulo",hydrantJob:"Paulo requested a preventive check of three public fire hydrants.",hydrantStep1:"First hydrant checked. Continue to the next one.",hydrantStep2:"Second hydrant checked. Inspect the final hydrant.",hydrantStep3:"All hydrants checked. Return to the fire station.",hydrantComplete:"Preventive hydrant inspection completed • +$700"
   },
   es: {
     start:"INICIAR JUEGO", resumeSave:"CONTINUAR", newCampaign:"NUEVA CAMPAÑA", confirmNewCampaign:"¿Iniciar una nueva campaña? Se reemplazará el progreso guardado.", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
@@ -70,7 +70,7 @@ const I18N = {
     chapter3:"La ciudad organiza una campaña comunitaria de salud. Ayuda a Lia con los avisos públicos.", chapter4:"Davi está actualizando las rutas de transporte. Revisa las paradas de servicio.",
     civic0:"Visita la entrada del hospital",civic1:"Pasa por el parque de bomberos",civic2:"Cruza la plaza central",civic3:"Regresa al ayuntamiento y habla con Bruno",
     transit0:"Consulta la terminal de transporte",transit1:"Visita la parada del distrito industrial",transit2:"Visita la parada del distrito sur",transit3:"Regresa a la parada central y habla con Davi",
-    civicJob:"Bruno propone una ruta de inspección de servicios públicos.",transitJob:"Davi propone revisar las paradas de autobús de la ciudad.",civicStep1:"Hospital revisado. Continúa al parque de bomberos.",civicStep2:"Parque de bomberos visitado. Cruza la plaza central.",civicStep3:"Plaza revisada. Regresa al ayuntamiento y habla con Bruno.",scheduleHint:"E • VER LÍNEAS",scheduleInfo:"Las líneas Alameda conectan el centro, la Terminal Este, el Distrito Industrial y el Distrito Sur. Las paradas aparecen en el minimapa.",civicComplete:"Ruta de servicios públicos completada • +$650",transitStep1:"Terminal revisada. Visita la parada del distrito industrial.",transitStep2:"Parada industrial revisada. Visita la parada del distrito sur.",transitStep3:"Paradas revisadas. Regresa a la parada central y habla con Davi.",transitComplete:"Revisión de transporte completada • +$850",lost0:"Consulta el registro de objetos perdidos en la terminal",lost1:"Busca la mochila en la parada central",lost2:"Regresa a la comisaría y habla con Inés",lostPropertyJob:"Inés pidió ayuda para localizar una mochila olvidada.",lostPropertyStep1:"Registro revisado. Ahora busca la mochila en la parada central.",lostPropertyComplete:"Objeto perdido devuelto a recepción • +$500"
+    civicJob:"Bruno propone una ruta de inspección de servicios públicos.",transitJob:"Davi propone revisar las paradas de autobús de la ciudad.",civicStep1:"Hospital revisado. Continúa al parque de bomberos.",civicStep2:"Parque de bomberos visitado. Cruza la plaza central.",civicStep3:"Plaza revisada. Regresa al ayuntamiento y habla con Bruno.",scheduleHint:"E • VER LÍNEAS",scheduleInfo:"Las líneas Alameda conectan el centro, la Terminal Este, el Distrito Industrial y el Distrito Sur. Las paradas aparecen en el minimapa.",civicComplete:"Ruta de servicios públicos completada • +$650",transitStep1:"Terminal revisada. Visita la parada del distrito industrial.",transitStep2:"Parada industrial revisada. Visita la parada del distrito sur.",transitStep3:"Paradas revisadas. Regresa a la parada central y habla con Davi.",transitComplete:"Revisión de transporte completada • +$850",lost0:"Consulta el registro de objetos perdidos en la terminal",lost1:"Busca la mochila en la parada central",lost2:"Regresa a la comisaría y habla con Inés",lostPropertyJob:"Inés pidió ayuda para localizar una mochila olvidada.",lostPropertyStep1:"Registro revisado. Ahora busca la mochila en la parada central.",lostPropertyComplete:"Objeto perdido devuelto a recepción • +$500",hydrant0:"Inspecciona el hidrante del distrito industrial",hydrant1:"Revisa el hidrante cerca de la plaza central",hydrant2:"Inspecciona el hidrante de la avenida este",hydrant3:"Regresa al parque de bomberos y habla con Paulo",hydrantJob:"Paulo pidió una revisión preventiva de tres hidrantes públicos.",hydrantStep1:"Primer hidrante revisado. Continúa al siguiente.",hydrantStep2:"Segundo hidrante revisado. Inspecciona el último.",hydrantStep3:"Todos los hidrantes revisados. Regresa al parque de bomberos.",hydrantComplete:"Inspección preventiva completada • +$700"
   }
 };
 const t = key => (I18N[settings.language] || I18N["pt-BR"])[key] || I18N["pt-BR"][key] || key;
@@ -719,7 +719,7 @@ let money=Number.isFinite(savedGame?.money)?Math.max(0,savedGame.money):350;
 let energy=Number.isFinite(savedGame?.energy)?THREE.MathUtils.clamp(savedGame.energy,0,100):100;
 let missionStage=Number.isInteger(savedGame?.missionStage)?Math.max(0,savedGame.missionStage):0;
 let missionIndex=Number.isInteger(savedGame?.missionIndex)?THREE.MathUtils.clamp(savedGame.missionIndex,0,4):0;
-let sideMission=savedGame?.sideMission&&["civicRoute","transitCheck","lostProperty"].includes(savedGame.sideMission.id)?{id:savedGame.sideMission.id,stage:THREE.MathUtils.clamp(Number(savedGame.sideMission.stage)||0,0,savedGame.sideMission.id==="lostProperty"?2:3)}:null;
+let sideMission=savedGame?.sideMission&&["civicRoute","transitCheck","lostProperty","hydrantCheck"].includes(savedGame.sideMission.id)?{id:savedGame.sideMission.id,stage:THREE.MathUtils.clamp(Number(savedGame.sideMission.stage)||0,0,savedGame.sideMission.id==="lostProperty"?2:3)}:null;
 let toastTime=0,footstepTime=0,saveTimer=0;
 let dialogueOpen=false,dialogueLines=[],dialogueIndex=0,dialogueOnComplete=null;
 if(savedGame?.player&&Number.isFinite(savedGame.player.x)&&Number.isFinite(savedGame.player.z)){
@@ -1850,6 +1850,15 @@ function missionTarget() {
         ?storyActors.find(actor=>actor.id==="ines")?.group.position||new THREE.Vector3(344,0,346)
         :police?.entry||new THREE.Vector3(350,0,317);
     }
+    if(sideMission.id==="hydrantCheck"){
+      if(sideMission.stage===0)return new THREE.Vector3(-13,0,-190);
+      if(sideMission.stage===1)return new THREE.Vector3(13,0,110);
+      if(sideMission.stage===2)return new THREE.Vector3(213,0,-13);
+      const fire=facilityGroups.find(facility=>facility.id==="fireStation");
+      return insideFacility?.id==="fireStation"
+        ?storyActors.find(actor=>actor.id==="paulo")?.group.position||new THREE.Vector3(-256,0,-254)
+        :fire?.entry||new THREE.Vector3(-250,0,-273);
+    }
   }
   if(missionIndex===0){
     if(missionStage===0)return new THREE.Vector3(142,0,28);
@@ -1878,7 +1887,7 @@ function missionTarget() {
 }
 function objectiveText() {
   if(missionIndex>=4&&sideMission){
-    const route=sideMission.id==="civicRoute"?["civic0","civic1","civic2","civic3"]:sideMission.id==="transitCheck"?["transit0","transit1","transit2","transit3"]:["lost0","lost1","lost2"];
+    const route=sideMission.id==="civicRoute"?["civic0","civic1","civic2","civic3"]:sideMission.id==="transitCheck"?["transit0","transit1","transit2","transit3"]:sideMission.id==="lostProperty"?["lost0","lost1","lost2"]:["hydrant0","hydrant1","hydrant2","hydrant3"];
     return t(route[sideMission.stage]||"done");
   }
   if(missionIndex>=4)return t("done");
@@ -1941,6 +1950,18 @@ function progressMission(actorOrMarker) {
       if(sideMission.stage===2&&actorOrMarker?.id==="ines"){
         sideMission=null;lostPropertyBag.visible=false;removeStaticCollider(lostBagCollider);money+=500;updateHUD();toast(t("lostPropertyComplete"));
         if(insideFacility?.id==="policeStation")leaveFacility();
+        return;
+      }
+    }
+    else if(sideMission.id==="hydrantCheck"){
+      if(sideMission.stage<3&&actorOrMarker==="marker"){
+        sideMission.stage++;
+        toast(t("hydrantStep"+sideMission.stage));
+        updateMissionUI();return;
+      }
+      if(sideMission.stage===3&&actorOrMarker?.id==="paulo"){
+        sideMission=null;money+=700;updateHUD();toast(t("hydrantComplete"));
+        if(insideFacility?.id==="fireStation")leaveFacility();
         return;
       }
     }
@@ -2082,6 +2103,7 @@ function canInteractWithFacilityStaff(actor){
   if(missionIndex>=4){
     if(sideMission?.id==="civicRoute"&&sideMission.stage===3&&insideFacility.id==="cityHall"&&actor.id==="bruno")return true;
     if(sideMission?.id==="lostProperty"&&sideMission.stage===2&&insideFacility.id==="policeStation"&&actor.id==="ines")return true;
+    if(sideMission?.id==="hydrantCheck"&&sideMission.stage===3&&insideFacility.id==="fireStation"&&actor.id==="paulo")return true;
     if(sideMission)return false;
     if(insideFacility.id==="hospital"&&actor.id==="lia")return true;
     if(insideFacility.id==="cityHall"&&actor.id==="bruno")return true;
@@ -2113,7 +2135,7 @@ function storyDialogueFor(actor){
       brunoRepeat:["A prefeitura mantém avisos e informações sobre os serviços municipais. Obrigado pela visita."],
       daviSideStart:["Estamos revisando os pontos de ônibus de Alameda.","Confira o terminal, visite as paradas dos distritos industrial e sul e depois volte aqui.","O mapa marca cada parada para ajudar no percurso."],
       daviSideComplete:["Todos os pontos foram conferidos e as informações de transporte estão atualizadas.","Obrigado por ajudar quem depende dos ônibus da cidade."],
-      paulo:["Sou Paulo, do quartel de bombeiros. A equipe mantém ações de prevenção e apoio à comunidade.","O prédio está aberto para informações sobre os serviços da cidade."],
+      pauloJob:["Sou Paulo, do quartel de bombeiros. Estamos fazendo uma inspeção preventiva dos hidrantes públicos.","Confira os três pontos marcados no mapa e volte ao quartel para entregar a lista."],pauloComplete:["Os três hidrantes foram conferidos. A equipe já pode atualizar o registro de manutenção.","Obrigado por ajudar a manter os equipamentos públicos em boas condições."],paulo:["Sou Paulo, do quartel de bombeiros. A equipe mantém ações de prevenção e apoio à comunidade.","O prédio está aberto para informações sobre os serviços da cidade."],
       inesLostStart:["Olá, sou Inês, da Delegacia Central. Recebemos um registro de uma mochila esquecida no terminal.","Confira o registro e procure a mochila no ponto central. Quando encontrar, traga-a de volta para mim."],
       inesLostComplete:["Você encontrou a mochila! Vou registrar a devolução para que a pessoa responsável possa recuperá-la.","Obrigado por ajudar no atendimento de objetos perdidos."],
       ines:["Sou Inês, da Delegacia Central. O balcão de atendimento orienta moradores sobre documentos e objetos perdidos.","Posso explicar onde procurar os serviços municipais."]
@@ -2137,7 +2159,7 @@ function storyDialogueFor(actor){
       brunoRepeat:["City hall provides notices and information about municipal services. Thanks for stopping by."],
       daviSideStart:["We're reviewing Alameda's bus stops.","Check the terminal, visit the industrial and south district stops, then come back here.","The minimap marks each stop to help you plan the route."],
       daviSideComplete:["All stops have been checked and the transit information is up to date.","Thanks for helping the people who rely on the city's buses."],
-      paulo:["I'm Paulo from the fire station. Our team supports prevention and community services.","You can ask here about the city's public services."],
+      pauloJob:["I am Paulo from the fire station. We are carrying out a preventive check of public fire hydrants.","Check the three marked locations, then return here with the list."],pauloComplete:["All three hydrants have been checked. The team can now update the maintenance record.","Thanks for helping keep public equipment in good condition."],paulo:["I'm Paulo from the fire station. Our team supports prevention and community services.","You can ask here about the city's public services."],
       inesLostStart:["Hello, I'm Ines at the central police station. We received a report about a backpack left at the terminal.","Check the record and look for the backpack at the central stop. Bring it back here when you find it."],
       inesLostComplete:["You found the backpack! I'll record its return so its owner can collect it.","Thank you for helping with the lost-property desk."],
       ines:["I'm Ines from the central police station. The front desk helps residents with documents and lost property.","I can point you toward the right municipal service."]
@@ -2161,7 +2183,7 @@ function storyDialogueFor(actor){
       brunoRepeat:["El ayuntamiento ofrece avisos e información sobre los servicios municipales. Gracias por venir."],
       daviSideStart:["Estamos revisando las paradas de autobús de Alameda.","Consulta la terminal, visita las paradas de los distritos industrial y sur y luego vuelve aquí.","El minimapa señala cada parada para ayudarte con el recorrido."],
       daviSideComplete:["Todas las paradas están revisadas y la información de transporte está actualizada.","Gracias por ayudar a quienes utilizan los autobuses de la ciudad."],
-      paulo:["Soy Paulo, del parque de bomberos. Nuestro equipo apoya acciones de prevención y servicios comunitarios.","Aquí puedes consultar información sobre los servicios de la ciudad."],
+      pauloJob:["Soy Paulo, del parque de bomberos. Estamos realizando una revisión preventiva de los hidrantes públicos.","Revisa los tres puntos marcados en el mapa y regresa aquí con la lista."],pauloComplete:["Los tres hidrantes han sido revisados. El equipo puede actualizar el registro de mantenimiento.","Gracias por ayudar a mantener los equipos públicos en buenas condiciones."],paulo:["Soy Paulo, del parque de bomberos. Nuestro equipo apoya acciones de prevención y servicios comunitarios.","Aquí puedes consultar información sobre los servicios de la ciudad."],
       inesLostStart:["Hola, soy Inés de la comisaría central. Recibimos un aviso sobre una mochila olvidada en la terminal.","Consulta el registro y busca la mochila en la parada central. Cuando la encuentres, tráela aquí."],
       inesLostComplete:["¡Encontraste la mochila! Registraré la devolución para que su dueño pueda recogerla.","Gracias por ayudar en la oficina de objetos perdidos."],
       ines:["Soy Inés, de la comisaría central. Recepción orienta a los vecinos sobre documentos y objetos perdidos.","Puedo indicarte dónde buscar el servicio adecuado."]
@@ -2195,7 +2217,11 @@ function storyDialogueFor(actor){
     if(missionIndex>=4&&!side)return lines.brunoStart;
     return lines.brunoRepeat;
   }
-  if(actor.id==="paulo")return lines.paulo;
+  if(actor.id==="paulo"){
+    if(missionIndex>=4&&sideMission?.id==="hydrantCheck"&&sideMission.stage===3)return lines.pauloComplete;
+    if(missionIndex>=4&&!side)return lines.pauloJob;
+    return lines.paulo;
+  }
   if(actor.id==="ines"){
     if(missionIndex>=4&&sideMission?.id==="lostProperty"&&sideMission.stage===2)return lines.inesLostComplete;
     if(missionIndex>=4&&!side)return lines.inesLostStart;
@@ -2243,6 +2269,9 @@ function interactWithStoryActor(actor){
     }
     if(missionIndex>=4&&actor.id==="ines"){
       sideMission={id:"lostProperty",stage:0};toast(t("lostPropertyJob"));updateMissionUI();return;
+    }
+    if(missionIndex>=4&&actor.id==="paulo"){
+      sideMission={id:"hydrantCheck",stage:0};toast(t("hydrantJob"));updateMissionUI();return;
     }
     if(missionIndex>=4&&actor.id==="lia"){
       energy=100;updateMoney();toast("Atendimento no hospital concluído. Vigor restaurado.");saveGameState();return;
@@ -2303,7 +2332,8 @@ function interact() {
     ||(missionIndex===3&&[1,2].includes(missionStage))
     ||(missionIndex>=4&&sideMission?.id==="civicRoute"&&sideMission.stage===2)
     ||(missionIndex>=4&&sideMission?.id==="transitCheck"&&[0,1,2].includes(sideMission.stage))
-    ||(missionIndex>=4&&sideMission?.id==="lostProperty"&&[0,1].includes(sideMission.stage));
+    ||(missionIndex>=4&&sideMission?.id==="lostProperty"&&[0,1].includes(sideMission.stage))
+    ||(missionIndex>=4&&sideMission?.id==="hydrantCheck"&&[0,1,2].includes(sideMission.stage));
   if(markerStage&&markerDistance<7){progressMission("marker");return;}
   const actor=nearestStoryActor(5);
   if(actor){interactWithStoryActor(actor);return;}
