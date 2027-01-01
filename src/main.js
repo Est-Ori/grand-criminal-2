@@ -52,7 +52,7 @@ const t = key => (I18N[settings.language] || I18N["pt-BR"])[key] || I18N["pt-BR"
 app.innerHTML = [
   '<main id="title-screen" class="screen title-screen"><div class="title-backdrop"></div><div class="title-grain"></div><div class="title-content"><div class="studio">EST-ORI STUDIOS <span>APRESENTA</span></div><h1>GRAND<br><em>CRIMINAL 2</em></h1><div class="title-rule"></div><p id="title-line"></p><button id="start" class="primary"></button><button id="options-open" class="secondary"></button><div class="platform-note">PC <i>•</i> MOBILE <i>•</i> BUILD 0.3</div></div><div class="title-footer">ALAMEDA CITY — OPEN WORLD PROJECT</div></main>',
   '<section id="options" class="overlay hidden"><div class="panel"><button id="options-close" class="close">×</button><div class="eyebrow">CONFIGURAÇÕES</div><h2>Opções</h2><label><span id="quality-label"></span><select id="quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option><option value="ultra">Máxima</option></select></label><label><span id="volume-label"></span><input id="volume" type="range" min="0" max="1" step=".05"></label><label><span id="language-label"></span><select id="language"><option value="pt-BR">Português</option><option value="en">English</option><option value="es">Español</option></select></label><p class="subtle">A qualidade máxima exige um computador mais potente. No celular, prefira média ou baixa.</p></div></section>',
-  '<section id="hud" class="hidden"><div class="hud-brand">GRAND CRIMINAL <b>II</b><small id="district"></small></div><div id="mission-card"><small id="mission-label"></small><strong id="mission-text"></strong><div id="mission-progress"></div></div><div id="money"></div><div id="context-hint"></div><button id="pause">Ⅱ</button></section>',
+  '<section id="hud" class="hidden"><div class="hud-brand">GRAND CRIMINAL <b>II</b><small id="district"></small></div><div id="mission-card"><small id="mission-label"></small><strong id="mission-text"></strong><div id="mission-progress"></div></div><div id="money"></div><div id="energy"><span>VIGOR</span><i><b id="energy-fill"></b></i></div><div id="context-hint"></div><button id="pause">Ⅱ</button></section>',
   '<section id="store-panel" class="overlay hidden"><div class="panel store-panel"><button id="store-close" class="close">×</button><div class="eyebrow" id="store-eyebrow">COMÉRCIO LOCAL</div><h2 id="store-title"></h2><p id="store-description"></p><div id="store-items"></div><div class="store-footer"><span id="store-balance"></span><button id="store-leave" class="secondary"></button></div></div></section>',
   '<section id="pause-screen" class="screen hidden"><div class="panel pause-panel"><div class="eyebrow">GRAND CRIMINAL II</div><h2 id="paused-title"></h2><button id="resume" class="primary"></button><button id="pause-options" class="secondary">OPÇÕES</button><button id="to-title" class="secondary">TELA INICIAL</button></div></section>',
   '<section id="mobile-controls" class="hidden"><div class="move-pad"><button data-key="KeyW" class="up">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div><div class="action-pad"><button id="mobile-interact">E</button><button id="mobile-brake">■</button></div></section>',
@@ -210,7 +210,7 @@ function makeFallbackBuilding(x, z, w, d, h, palette) {
 function addCityBlocks() {
   addRoadsAndStreets();
   for (let gx = -6; gx <= 6; gx++) for (let gz = -6; gz <= 6; gz++) {
-    if ((gx === 0 && gz === 0) || (gx === 2 && gz === -2)) continue;
+    if ((gx === 0 && gz === 0) || (gx === 2 && gz === -2) || (gx === 1 && gz === 0) || (gx === -2 && gz === 0)) continue;
     const centerX = gx * GRID + GRID / 2, centerZ = gz * GRID + GRID / 2;
     const count = (Math.abs(gx) < 3 && Math.abs(gz) < 3) ? 1 : (rand() > 0.55 ? 2 : 1);
     for (let k = 0; k < count; k++) {
@@ -291,7 +291,7 @@ let playerActor = { mixer:null, actions:{}, current:"idle" };
 const people = [], storyActors = [], vehicles = [];
 let playerSpeed = 0, cameraYaw = 0, cameraPitch = 0.13;
 let started = false, paused = false, insideStore = null, inVehicle = false, activeVehicle = null;
-let money = 350, missionStage = 0, missionIndex = 0, toastTime = 0, footstepTime = 0;
+let money = 350, energy = 100, missionStage = 0, missionIndex = 0, toastTime = 0, footstepTime = 0;
 const missionMarker = new THREE.Group();
 const markerRing = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.13, 10, 32), mat(0xf0bd57, 0.32, 0.2, { emissive:0x9f661e, emissiveIntensity:0.65 }));
 markerRing.rotation.x = Math.PI / 2; markerRing.position.y = 0.22; missionMarker.add(markerRing);
@@ -584,7 +584,7 @@ function updateMissionUI() {
 function toast(message) {
   setText("#toast",message);$("#toast").classList.remove("hidden");toastTime=2.8;
 }
-function updateMoney() { setText("#money",t("money")+"  $"+money.toLocaleString("en-US")); }
+function updateMoney() { setText("#money",t("money")+"  $"+money.toLocaleString("en-US"));setText("#energy-fill","");$("#energy-fill").style.width=energy+"%"; }
 function updateHUD() {
   setText("#district",t("district"));updateMoney();updateMissionUI();
 }
@@ -623,11 +623,16 @@ function renderShop(shop) {
 function buyStoreItem(id,shop) {
   const prices={snack:15,repair:80,outfit:90},price=prices[id]||99999;
   if(money<price){toast(t("noMoney"));return;}
-  if(id==="repair"&&!activeVehicle){toast("Entre em um veículo para fazer a revisão.");return;}
+  let serviceVehicle=null;
+  if(id==="repair"){serviceVehicle=vehicles.filter(v=>Math.hypot(v.root.position.x-shop.x,v.root.position.z-shop.z)<18).sort((a,b)=>Math.hypot(a.root.position.x-shop.x,a.root.position.z-shop.z)-Math.hypot(b.root.position.x-shop.x,b.root.position.z-shop.z))[0];if(!serviceVehicle){toast("Estacione um veículo perto da oficina.");return;}}
   money-=price;
-  if(id==="repair"){activeVehicle.health=100;toast(t("repaired"));}
-  else if(id==="snack"){toast(t("bought")+" +energia");}
-  else if(id==="outfit"){M.shirt.color.setHex(rand()>0.5?0x344e66:0x675248);toast(t("bought"));}
+  if(id==="repair"){serviceVehicle.health=100;toast(t("repaired"));}
+  else if(id==="snack"){energy=Math.min(100,energy+45);toast(t("bought")+" • energia "+Math.round(energy)+"%");}
+  else if(id==="outfit"){
+    const tint=rand()>0.5?0x344e66:0x675248;M.shirt.color.setHex(tint);
+    if(playerActor.model)playerActor.model.traverse(o=>{if(o.isMesh&&o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(m.color&&/shirt|hood|top|jacket|cloth/i.test(o.name+" "+m.name))m.color.setHex(tint);}}});
+    toast(t("bought"));
+  }
   updateMoney();renderShop(shop);
 }
 function interact() {
@@ -644,9 +649,9 @@ function interact() {
     player.visible=false;player.position.copy(vehicle.root.position);toast("Veículo ocupado.");return;
   }
   const shop=nearestShop();
-  if(shop){enterShop(shop);return;}
   const actor=nearestStoryActor(5);
   if(actor){progressMission(actor);return;}
+  if(shop){enterShop(shop);return;}
   const target=missionTarget();
   if(target&&Math.hypot(player.position.x-target.x,player.position.z-target.z)<7){
     progressMission("marker");return;
@@ -701,7 +706,7 @@ applyQuality();
 function refreshLanguage() {
   setText("#start",t("start"));setText("#options-open",t("options"));setText("#resume",t("continue"));
   setText("#quality-label",t("quality"));setText("#volume-label",t("volume"));setText("#language-label",t("language"));
-  setText("#paused-title",t("paused"));setText("#title-line",t("titleline"));setText("#context-hint",isMobile?t("mobile"):t("walk"));
+  setText("#paused-title",t("paused"));setText("#title-line",t("titleline"));setText("#context-hint",isMobile?t("mobile"):t("walk"));setText("#store-leave",t("leave"));
   updateHUD();
 }
 $("#start").onclick=()=>{started=true;paused=false;$("#title-screen").classList.add("hidden");$("#hud").classList.remove("hidden");if(isMobile)$("#mobile-controls").classList.remove("hidden");initAudio();audio?.ctx.resume();refreshLanguage();};
@@ -756,7 +761,8 @@ function updateVehicles(dt) {
     if(v.ai) {
       const next=v.root.position[v.axis]+v.speed*v.dir*dt;
       if(next>665||next<-665)v.dir*=-1;
-      else v.root.position[v.axis]=next;
+      else if(canVehicleMove(v,v.axis==="x"?next:v.root.position.x,v.axis==="z"?next:v.root.position.z))v.root.position[v.axis]=next;
+      else v.speed=Math.max(2,v.speed*0.6);
       v.root.rotation.y=v.axis==="x"?(v.dir>0?Math.PI/2:-Math.PI/2):(v.dir>0?0:Math.PI);
     }
     if(v===activeVehicle) {
@@ -768,7 +774,7 @@ function updateVehicles(dt) {
       v.root.rotation.y-=steer*dt*(0.5+Math.abs(v.speed)*0.025)*(v.speed>=0?1:-1);
       const nx=v.root.position.x+Math.sin(v.root.rotation.y)*v.speed*dt;
       const nz=v.root.position.z+Math.cos(v.root.rotation.y)*v.speed*dt;
-      if(canVehicleMove(v,nx,nz)){v.root.position.x=nx;v.root.position.z=nz;}else v.speed=0;
+      if(canVehicleMove(v,nx,nz)){v.root.position.x=nx;v.root.position.z=nz;}else{v.speed=0;v.health=Math.max(0,v.health-1.5); }
       player.position.copy(v.root.position);
       if(v.kind==="bike")v.root.rotation.z=THREE.MathUtils.damp(v.root.rotation.z,-steer*0.13,5,dt);
       if(v.steeringParts)for(const part of v.steeringParts)part.rotation.y=steer*0.3;
@@ -801,7 +807,9 @@ function updatePlayer(dt) {
   const right=new THREE.Vector3(forward.z,0,-forward.x);
   const dir=forward.multiplyScalar(f).add(right.multiplyScalar(s));
   if(dir.lengthSq()>0)dir.normalize();
-  playerSpeed=THREE.MathUtils.damp(playerSpeed,dir.length()*5.8,8,dt);
+  const sprint=(keys.has("ShiftLeft")||keys.has("ShiftRight"))&&energy>0.5;
+  if(sprint)energy=Math.max(0,energy-dt*18);else energy=Math.min(100,energy+dt*11);
+  playerSpeed=THREE.MathUtils.damp(playerSpeed,dir.length()*(sprint?8.1:5.8),8,dt);
   const nx=player.position.x+dir.x*playerSpeed*dt,nz=player.position.z+dir.z*playerSpeed*dt;
   if(canPlayerMove(nx,player.position.z))player.position.x=nx;
   if(canPlayerMove(player.position.x,nz))player.position.z=nz;
