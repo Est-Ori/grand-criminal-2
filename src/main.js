@@ -733,7 +733,7 @@ const ASSETS = {
   horizontalSignal:"https://tevy.dev/models/horizontal-traffic-signal/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   sidewalkFence:"https://tevy.dev/models/city-sidewalk-guard-fence-12-m/v1/lod2.glb",
   stopSign:"https://tevy.dev/models/stop-sign/v1/lod2.glb",
-  streetBin:"https://tevy.dev/models/city-litter-bin/v1/lod2.glb"
+  streetBin:"https://tevy.dev/models/city-litter-bin/v1/lod2.glb",
   planter:"https://tevy.dev/models/concrete-planter/v1/lod2.glb",
   bench:"https://tevy.dev/models/park-bench/v1/lod2.glb",
   hydrant:"https://tevy.dev/models/fire-hydrant/v1/lod2.glb",
