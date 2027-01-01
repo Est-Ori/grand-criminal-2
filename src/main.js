@@ -24,7 +24,7 @@ const I18N = {
     snack:"Lanche", repair:"Revisão do veículo", outfit:"Novo visual", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Veículo revisado.",
     talk:"Converse com Joana na oficina", find:"Encontre os documentos no antigo depósito", return:"Volte à oficina e fale com Joana",
     done:"Capítulo concluído", titleline:"Uma cidade viva. Novas histórias. Um novo começo.", pauseHint:"ESC • CONTINUAR",
-    story1:"Joana precisa de ajuda para localizar os documentos perdidos da oficina.", story2:"Os documentos estão no antigo depósito, perto da zona industrial.", story3:"Você encontrou os documentos. Volte à oficina."
+    story1:"Joana precisa de ajuda para localizar os documentos perdidos da oficina.", story2:"Os documentos estão no antigo depósito, perto da zona industrial.", story3:"Você encontrou os documentos. Volte à oficina.", meetMateus:"Converse com Mateus no mercado", inspectTerminal:"Visite o terminal público no distrito leste", visitSquare:"Passe pela praça central", returnMateus:"Volte ao mercado e fale com Mateus"
   },
   en: {
     start:"START GAME", options:"OPTIONS", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
@@ -44,7 +44,7 @@ const I18N = {
     snack:"Merienda", repair:"Revisión del vehículo", outfit:"Nuevo estilo", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Vehículo revisado.",
     talk:"Habla con Joana en el taller", find:"Encuentra los documentos en el antiguo depósito", return:"Regresa al taller y habla con Joana",
     done:"Capítulo completado", titleline:"Una ciudad viva. Nuevas historias. Un nuevo comienzo.", pauseHint:"ESC • CONTINUAR",
-    story1:"Joana necesita ayuda para encontrar los documentos perdidos del taller.", story2:"Los documentos están en el antiguo depósito, cerca de la zona industrial.", story3:"Encontraste los documentos. Regresa al taller."
+    story1:"Joana necesita ayuda para encontrar los documentos perdidos del taller.", story2:"Los documentos están en el antiguo depósito, cerca de la zona industrial.", story3:"Encontraste los documentos. Regresa al taller.", meetMateus:"Habla con Mateus en el mercado", inspectTerminal:"Visita el terminal público del distrito este", visitSquare:"Pasa por la plaza central", returnMateus:"Regresa al mercado y habla con Mateus"
   }
 };
 const t = key => (I18N[settings.language] || I18N["pt-BR"])[key] || I18N["pt-BR"][key] || key;
@@ -215,7 +215,7 @@ function makeFallbackBuilding(x, z, w, d, h, palette) {
 function addCityBlocks() {
   addRoadsAndStreets();
   for (let gx = -6; gx <= 6; gx++) for (let gz = -6; gz <= 6; gz++) {
-    if ((gx === 0 && gz === 0) || (gx === 0 && gz === -1) || (gx === 2 && gz === -2) || (gx === 1 && gz === 0) || (gx === -2 && gz === 0) || (gx === -3 && gz === 2)) continue;
+    if ((gx === 0 && gz === 0) || (gx === 0 && gz === -1) || (gx === 2 && gz === -2) || (gx === 1 && gz === 0) || (gx === -2 && gz === 0) || (gx === -3 && gz === 2) || (gx === 3 && gz === -3)) continue;
     const centerX = gx * GRID + GRID / 2, centerZ = gz * GRID + GRID / 2;
     const count = (Math.abs(gx) < 3 && Math.abs(gz) < 3) ? 1 : (rand() > 0.55 ? 2 : 1);
     for (let k = 0; k < count; k++) {
@@ -402,6 +402,19 @@ function createStoreInteriors() {
 }
 createStoreInteriors();
 
+const depotGroup=new THREE.Group();depotGroup.position.set(-252,0,246);scene.add(depotGroup);
+box(depotGroup,34,8,24,mat(0x626b6c,0.88),0,4,0);
+box(depotGroup,36,0.65,26,mat(0x41494a),0,8.2,0);
+box(depotGroup,12,4.2,0.18,mat(0x252d31),0,2.35,-12.1);
+for(let y=0.5;y<4;y+=0.55)box(depotGroup,11.8,0.06,0.22,mat(0x687174),0,y,-12.25);
+box(depotGroup,8,0.5,0.3,mat(0xc1a16c,0.55,0.1,{emissive:0x47351c,emissiveIntensity:0.22}),0,7.0,-12.4);
+for(const x of [-12,12]){box(depotGroup,1.2,1.6,1.2,M.metal,x,8.8,6);cylinder(depotGroup,0.45,0.45,1.2,M.concrete,x,9.5,-5,10);}
+staticColliders.push({x:-252,z:246,hw:17.2,hd:12.2});
+const terminalGroup=new THREE.Group();terminalGroup.position.set(350,0,-250);scene.add(terminalGroup);
+box(terminalGroup,0.9,1.25,0.72,mat(0x343f43),0,0.63,0);
+const terminalScreen=box(terminalGroup,0.72,0.68,0.08,mat(0x153a48,0.2,0.2,{emissive:0x12506b,emissiveIntensity:0.85}),0,1.25,-0.38);terminalScreen.rotation.x=-0.12;
+box(terminalGroup,1.3,0.12,1.1,M.concrete,0,0.06,0);
+staticColliders.push({x:350,z:-250,hw:0.75,hd:0.7});
 function addStoryPerson(id, name, x, z, color) {
   const fallback = createFallbackPerson(scene,x,z,color); fallback.group.userData.storyId=id;
   const label = document.createElement("div"); label.className="npc-label"; label.textContent=name; app.appendChild(label);
@@ -410,6 +423,7 @@ function addStoryPerson(id, name, x, z, color) {
 }
 addStoryPerson("joana","JOANA • OFICINA",150,34,0x805a49);
 addStoryPerson("rafael","RAFAEL • DEPÓSITO",-238,220,0x3d6171);
+addStoryPerson("mateus","MATEUS • MERCADO",42,-56,0x4b6974);
 
 function addPedestrian(x, z, routeIndex) {
   const fallback = createFallbackPerson(scene, x, z, [0x465e70,0x66594e,0x536b58,0x6c596a][routeIndex%4]);
@@ -515,7 +529,7 @@ async function loadProductionAssets() {
   if(loadedModels.shop){
     const shop=shopGroups.find(s=>s.type==="market");
     const clone=loadedModels.shop.scene.clone(true);prepModel(clone);clone.position.set(shop.x,0,shop.z);scene.add(clone);
-    shop.root.visible=false;
+    shop.externalModel=clone;shop.root.visible=false;
   }
   for(let i=0;i<vehicles.length;i++){
     const v=vehicles[i],asset=v.kind==="bike"?loadedModels.bike:(i%4===0?loadedModels.taxi:loadedModels.sedan);
@@ -572,15 +586,23 @@ function nearestStoryActor(maxDistance=5) {
   return found;
 }
 function missionTarget() {
-  if(missionIndex>0)return null;
-  if(missionStage===0)return new THREE.Vector3(150,0,34);
-  if(missionStage===1)return new THREE.Vector3(-238,0,220);
-  if(missionStage===2)return new THREE.Vector3(150,0,34);
+  if(missionIndex===0){
+    if(missionStage===0)return new THREE.Vector3(150,0,34);
+    if(missionStage===1)return new THREE.Vector3(-238,0,220);
+    if(missionStage===2)return new THREE.Vector3(150,0,34);
+  }
+  if(missionIndex===1){
+    if(missionStage===0)return new THREE.Vector3(42,0,-56);
+    if(missionStage===1)return new THREE.Vector3(350,0,-250);
+    if(missionStage===2)return new THREE.Vector3(0,0,0);
+    if(missionStage===3)return new THREE.Vector3(42,0,-56);
+  }
   return null;
 }
 function objectiveText() {
-  if(missionIndex>0)return t("done");
-  return [t("talk"),t("find"),t("return")][missionStage];
+  if(missionIndex>=2)return t("done");
+  if(missionIndex===0)return [t("talk"),t("find"),t("return")][missionStage];
+  return [t("meetMateus"),t("inspectTerminal"),t("visitSquare"),t("returnMateus")][missionStage];
 }
 function updateMissionUI() {
   setText("#mission-label",t("objective"));setText("#mission-text",objectiveText());
@@ -595,22 +617,26 @@ function updateHUD() {
   setText("#district",t("district"));updateMoney();updateMissionUI();
 }
 function progressMission(actorOrMarker) {
-  if(missionIndex>0)return;
-  if(missionStage===0&&actorOrMarker&&actorOrMarker.id==="joana"){
-    missionStage=1;toast(t("story1"));updateMissionUI();
-  } else if(missionStage===1&&(actorOrMarker==="marker"||(actorOrMarker&&actorOrMarker.id==="rafael"))){
-    missionStage=2;toast(t("story3"));updateMissionUI();
-  } else if(missionStage===2&&actorOrMarker&&actorOrMarker.id==="joana"){
-    missionIndex=1;missionStage=3;money+=700;toast(t("done")+" • +$700");updateHUD();
+  if(missionIndex===0){
+    if(missionStage===0&&actorOrMarker&&actorOrMarker.id==="joana"){missionStage=1;toast(t("story1"));updateMissionUI();}
+    else if(missionStage===1&&actorOrMarker&&actorOrMarker.id==="rafael"){missionStage=2;toast(t("story3"));updateMissionUI();}
+    else if(missionStage===2&&actorOrMarker&&actorOrMarker.id==="joana"){missionIndex=1;missionStage=0;money+=700;toast("Capítulo 1 concluído • +$700");updateHUD();}
+  } else if(missionIndex===1){
+    if(missionStage===0&&actorOrMarker&&actorOrMarker.id==="mateus"){missionStage=1;toast("Mateus pediu para verificar os registros públicos.");updateMissionUI();}
+    else if(missionStage===1&&actorOrMarker==="marker"){missionStage=2;toast("Terminal verificado. Passe pela praça central.");updateMissionUI();}
+    else if(missionStage===2&&actorOrMarker==="marker"){missionStage=3;toast("Última etapa: volte ao mercado.");updateMissionUI();}
+    else if(missionStage===3&&actorOrMarker&&actorOrMarker.id==="mateus"){missionIndex=2;missionStage=0;money+=950;toast(t("done")+" • +$950");updateHUD();}
   }
 }
 function enterShop(shop) {
-  insideStore=shop;shop.interior.visible=true;player.visible=false;shop.root.visible=false;
+  insideStore=shop;shop.returnPosition=player.position.clone();player.position.set(shop.x,0,shop.z+1.8);
+  shop.interior.visible=true;player.visible=false;shop.root.visible=false;if(shop.externalModel)shop.externalModel.visible=false;
   $("#store-panel").classList.remove("hidden");renderShop(shop);
 }
 function leaveShop() {
   if(!insideStore)return;
-  insideStore.interior.visible=false;insideStore.root.visible=true;player.visible=true;
+  insideStore.interior.visible=false;insideStore.root.visible=true;if(insideStore.externalModel)insideStore.externalModel.visible=true;
+  player.visible=true;player.position.copy(insideStore.returnPosition||new THREE.Vector3(insideStore.x,0,insideStore.z+12));
   $("#store-panel").classList.add("hidden");insideStore=null;
 }
 function renderShop(shop) {
