@@ -37,7 +37,7 @@ Nos veículos, W/S aceleram e dão ré; A/D esterçam. A câmera pode ser altern
 
 - Cidade em malha urbana com zonas comerciais, residenciais, industriais e prédios públicos, fachadas com janelas iluminadas à noite.
 - Ciclo de dia e noite com relógio no HUD, iluminação dinâmica, céu HDR, materiais PBR e períodos de chuva com asfalto molhado.
-- Carros, táxis, SUVs, hatches, picapes, vans, motocicletas, ônibus e veículos de serviço.
+- Carros, táxis, SUVs, hatches, picapes, vans, motocicletas, ônibus e veículos de serviço, com ocupantes sentados e passageiros no ônibus.
 - Trânsito com faixas, semáforos, frenagem, colisões e consulta de linhas nos pontos de ônibus.
 - Pedestres e personagens da história com modelos rigados, ciclos de animação e rotas de caminhada nas calçadas.
 - Mercado, oficina, ateliê e posto com interiores e serviços.
