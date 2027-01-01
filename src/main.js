@@ -245,6 +245,41 @@ function addRoadsAndStreets() {
 }
 const dynamicStreetLights=[];
 const streetLampAnchors=[];
+const trafficSignals=[];
+function createTrafficSignal(x,z,yaw,axis){
+  const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=yaw;scene.add(group);
+  const poleMat=mat(0x3f484b,0.38,0.72);
+  const housingMat=mat(0x151b1d,0.48,0.28);
+  cylinder(group,0.085,0.11,3.25,poleMat,0,1.625,0,10);
+  box(group,0.42,1.12,0.34,housingMat,0,3.05,0.04);
+  const red=mat(0x461b19,0.35,0,{emissive:0xff2118,emissiveIntensity:0.05});
+  const amber=mat(0x4a3213,0.35,0,{emissive:0xffa11a,emissiveIntensity:0.04});
+  const green=mat(0x163b25,0.35,0,{emissive:0x35ff75,emissiveIntensity:0.04});
+  sphere(group,0.112,red,0,3.39,0.227);
+  sphere(group,0.112,amber,0,3.06,0.227);
+  sphere(group,0.112,green,0,2.73,0.227);
+  trafficSignals.push({axis,red,amber,green});
+  staticColliders.push({x,z,hw:0.2,hd:0.2});
+}
+function trafficSignalState(axis,now){
+  const phase=((now+1.5)%48+48)%48;
+  if(axis==="x"){
+    if(phase<18)return "green";
+    if(phase<22)return "amber";
+    return "red";
+  }
+  if(phase>=24&&phase<42)return "green";
+  if(phase>=42&&phase<46)return "amber";
+  return "red";
+}
+function updateTrafficSignals(now){
+  for(const signal of trafficSignals){
+    const state=trafficSignalState(signal.axis,now);
+    signal.red.emissiveIntensity=state==="red"?1.45:0.045;
+    signal.amber.emissiveIntensity=state==="amber"?1.35:0.035;
+    signal.green.emissiveIntensity=state==="green"?1.35:0.035;
+  }
+}
 function addStreetFurniture(x, z) {
   const pole = new THREE.Group(); pole.position.set(x, 0, z); scene.add(pole);
   streetLampAnchors.push({root:pole,x,z});
@@ -749,8 +784,13 @@ function addImportedStreetProps(){
       place("cityLamp",new THREE.Vector3(0.47,9.12,3.42),{x:a.x,z:a.z},0,{hw:0.24,hd:0.24});
     }
   }
-  const signals=[[13,13,0],[-13,13,Math.PI/2],[13,-13,-Math.PI/2],[-13,-13,Math.PI]];
-  for(const [x,z,yaw] of signals)place("trafficLight",new THREE.Vector3(0.58,3.51,0.73),{x,z},yaw,{hw:0.34,hd:0.34});
+  const junctions=isMobile?[-100,0,100]:[-200,-100,0,100,200];
+  for(const ix of junctions)for(const iz of junctions){
+    createTrafficSignal(ix-13,iz-13,Math.PI/2,"x");
+    createTrafficSignal(ix+13,iz+13,-Math.PI/2,"x");
+    createTrafficSignal(ix-13,iz+13,0,"z");
+    createTrafficSignal(ix+13,iz-13,Math.PI,"z");
+  }
   const planters=[[-25,-25],[-25,25],[25,-25],[25,25],[-25,0],[25,0],[0,-25],[0,25]];
   for(const [x,z] of planters)place("planter",new THREE.Vector3(2,1.25,1),{x,z},rand()*Math.PI*2,{hw:1,hd:0.55});
   const benches=[[-20,-25],[-10,-25],[0,-25],[10,-25],[20,-25]];
@@ -1181,18 +1221,27 @@ function updateVehicles(dt) {
       v.driverDoor.quaternion.copy(v.driverDoorRest).multiply(swing);
     }
     if (v.ai) {
-      const next = v.root.position[v.axis] + v.speed * v.dir * dt;
-      const clear = canVehicleMove(v, v.axis === "x" ? next : v.root.position.x, v.axis === "z" ? next : v.root.position.z);
-      if (next > 665 || next < -665) {
-        v.dir *= -1;
-        v.speed = moveTowards(v.speed, 0, 5 * dt);
-      } else if (clear) {
-        v.speed = moveTowards(v.speed, v.aiCruiseSpeed, 2.4 * dt);
-        v.root.position[v.axis] = v.root.position[v.axis] + v.speed * v.dir * dt;
-      } else {
-        v.speed = moveTowards(v.speed, 0, 8 * dt);
+      const position=v.root.position[v.axis];
+      const intersectionIndex=v.dir>0?Math.floor(position/GRID)+1:Math.ceil(position/GRID)-1;
+      const intersection=intersectionIndex*GRID;
+      const distanceToJunction=(intersection-position)*v.dir;
+      const signal=trafficSignalState(v.axis,performance.now()/1000);
+      const brakingDistance=(v.speed*v.speed)/(2*Math.max(1,v.brakeAcceleration||9.2))+4;
+      const redApproach=signal!=="green"&&distanceToJunction<Math.max(13,brakingDistance);
+      const next=position+v.speed*v.dir*dt;
+      const clear=canVehicleMove(v,v.axis==="x"?next:v.root.position.x,v.axis==="z"?next:v.root.position.z);
+      if(next>665||next<-665){
+        v.dir*=-1;v.speed=moveTowards(v.speed,0,5*dt);
+      }else if(redApproach){
+        v.speed=moveTowards(v.speed,0,(v.brakeAcceleration||9.2)*dt);
+        if(v.speed>0.15&&clear)v.root.position[v.axis]+=v.speed*v.dir*dt;
+      }else if(clear){
+        v.speed=moveTowards(v.speed,v.aiCruiseSpeed,2.4*dt);
+        v.root.position[v.axis]+=v.speed*v.dir*dt;
+      }else{
+        v.speed=moveTowards(v.speed,0,8*dt);
       }
-      v.root.rotation.y = v.axis === "x" ? (v.dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (v.dir > 0 ? 0 : Math.PI);
+      v.root.rotation.y=v.axis==="x"?(v.dir>0?Math.PI/2:-Math.PI/2):(v.dir>0?0:Math.PI);
     }
 
     if (v === activeVehicle) {
@@ -1365,6 +1414,7 @@ function animate() {
   }
   M.lamp.emissiveIntensity=0.3+(1-daylight)*1.75;
   for(const light of dynamicStreetLights)light.intensity=(1-daylight)*0.95;
+  updateTrafficSignals(now);
   if(started&&!paused){
     updatePlayer(dt);updateVehicles(dt);updatePedestrians(dt,now);updateMarker(now);updateContextHint();
     if(toastTime>0){toastTime-=dt;if(toastTime<=0)$("#toast").classList.add("hidden");}
