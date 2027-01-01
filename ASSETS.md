@@ -7,7 +7,7 @@ Os modelos são carregados como GLB e as superfícies PBR como KTX2 pelo navegad
 | Uso | Modelo | Recursos |
 |---|---|---|
 | Protagonista | Casual Walker | Rig humanoide de 56 ossos; animações idle, walk, wave e look-around |
-| Personagens da história e pedestres | Hiker e Road Worker | Personagens rigados com animações |
+| Personagens da história e pedestres | Hiker, Road Worker, Dog Walker e Cyclist | Personagens rigados com animações idle, walk, wave e look-around |
 
 ## Arquitetura e cidade
 
