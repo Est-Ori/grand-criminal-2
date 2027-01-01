@@ -760,19 +760,44 @@ markerRing.rotation.x = Math.PI / 2; markerRing.position.y = 0.22; missionMarker
 const markerBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.75, 7.2, 12, 1, true), new THREE.MeshBasicMaterial({ color:0xffc75e, transparent:true, opacity:0.18, side:THREE.DoubleSide }));
 markerBeam.position.y = 3.6; missionMarker.add(markerBeam); scene.add(missionMarker);
 
-function makeSeatedDriver(parent, bike = false, seatSide = -0.4, clothingColor = null) {
-  const driver = new THREE.Group(); driver.name = "seated-driver"; parent.add(driver);
-  const x = bike ? 0 : seatSide, baseY = bike ? 0.72 : 0.68, front = bike ? 0.18 : 0.18;
-  const shirt = mat(clothingColor ?? (bike ? 0x32434b : 0x3a4a52), 0.9), trousers = mat(0x22292c, 0.95);
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.36, 4, 8), shirt);
-  torso.position.set(x, baseY + 0.24, front); torso.rotation.x = -0.2; driver.add(torso);
-  sphere(driver, 0.145, M.skin, x, baseY + 0.62, front + 0.06);
-  sphere(driver, 0.15, M.hair, x, baseY + 0.72, front + 0.06);
-  const armL=segment(driver, [x - 0.13, baseY + 0.28, front], [x - 0.22, baseY + 0.16, front + 0.35], 0.07, shirt);
-  const armR=segment(driver, [x + 0.13, baseY + 0.28, front], [x + 0.22, baseY + 0.16, front + 0.35], 0.07, shirt);
-  segment(driver, [x - 0.12, baseY + 0.04, front], [x - 0.16, baseY - 0.1, front + 0.32], 0.09, trousers);
-  segment(driver, [x + 0.12, baseY + 0.04, front], [x + 0.16, baseY - 0.1, front + 0.32], 0.09, trousers);
-  driver.userData.steeringArms = true; driver.userData.armL=armL; driver.userData.armR=armR; return driver;
+function makeSeatedDriver(parent,bike=false,seatSide=-0.4,clothingColor=null){
+  const driver=new THREE.Group();driver.name="seated-driver";parent.add(driver);
+  const x=bike?0:seatSide,baseY=bike?0.72:0.68,front=0.18;
+  const shirt=mat(clothingColor??(bike?0x32434b:0x3a4a52),0.9);
+  const trousers=mat(0x22292c,0.95),skin=mat(0xb88468,0.82),hair=mat(0x292321,0.95);
+  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.22,0.36,4,10),shirt);
+  torso.position.set(x,baseY+0.24,front);torso.rotation.x=-0.2;torso.castShadow=true;driver.add(torso);
+  cylinder(driver,0.065,0.075,0.12,skin,x,baseY+0.52,front+0.035,10);
+  const head=sphere(driver,0.145,skin,x,baseY+0.62,front+0.06);head.scale.set(0.93,1.07,0.94);
+  const hairCap=sphere(driver,0.15,bike?mat(0x26333a,0.42,0.3):hair,x,baseY+0.72,front+0.055);
+  hairCap.scale.set(bike?1.08:1,0.58,1.02);
+  if(bike){
+    const visor=box(driver,0.19,0.055,0.025,mat(0x17242a,0.14,0.56),x,baseY+0.67,front+0.195);
+    visor.rotation.x=-0.08;
+  }else{
+    const eyes=mat(0x191b1d,0.42);
+    sphere(driver,0.014,eyes,x-0.052,baseY+0.635,front+0.194);
+    sphere(driver,0.014,eyes,x+0.052,baseY+0.635,front+0.194);
+    sphere(driver,0.023,skin,x,baseY+0.595,front+0.205);
+    sphere(driver,0.025,skin,x-0.145,baseY+0.61,front+0.055);
+    sphere(driver,0.025,skin,x+0.145,baseY+0.61,front+0.055);
+  }
+  const shoulderL=[x-0.13,baseY+0.28,front],shoulderR=[x+0.13,baseY+0.28,front];
+  const wristL=[x-0.22,baseY+0.16,front+0.35],wristR=[x+0.22,baseY+0.16,front+0.35];
+  const armL=segment(driver,shoulderL,wristL,0.07,shirt);
+  const armR=segment(driver,shoulderR,wristR,0.07,shirt);
+  sphere(driver,0.058,skin,wristL[0],wristL[1],wristL[2]);
+  sphere(driver,0.058,skin,wristR[0],wristR[1],wristR[2]);
+  const thighL=segment(driver,[x-0.12,baseY+0.04,front],[x-0.16,baseY-0.1,front+0.32],0.09,trousers);
+  const thighR=segment(driver,[x+0.12,baseY+0.04,front],[x+0.16,baseY-0.1,front+0.32],0.09,trousers);
+  if(!bike&&Math.abs(seatSide+0.4)<0.02){
+    const belt=mat(0x171e21,0.82,0.18);
+    segment(driver,[x-0.17,baseY+0.4,front+0.06],[x+0.12,baseY-0.05,front+0.02],0.025,belt);
+  }
+  driver.userData.steeringArms=true;
+  driver.userData.armL=armL;driver.userData.armR=armR;
+  driver.userData.thighL=thighL;driver.userData.thighR=thighR;
+  return driver;
 }
 function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant = "sedan") {
   const root = new THREE.Group(); scene.add(root); root.position.set(x, 0, z); root.rotation.y = angle;
