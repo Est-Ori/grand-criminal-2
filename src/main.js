@@ -883,6 +883,15 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
     box(fallback,2.7,0.12,0.2,M.lamp,0,1.65,5.98);
     const busTailMat=mat(0x641e1b,0.35,0.08,{emissive:0xff2118,emissiveIntensity:0.18});
     box(fallback,2.7,0.12,0.2,busTailMat,0,1.65,-5.98);
+    const busDoorFrame=mat(0x263237,0.42,0.58),busDoorGlass=mat(0x18343d,0.18,0.38,{transparent:true,opacity:0.72});
+    box(fallback,0.08,2.05,0.08,busDoorFrame,1.36,1.32,3.62);
+    box(fallback,0.08,2.05,0.08,busDoorFrame,1.36,1.32,4.7);
+    box(fallback,0.08,0.08,1.12,busDoorFrame,1.36,2.33,4.16);
+    const busDoorPanels=[
+      {mesh:box(fallback,0.065,1.94,0.52,busDoorGlass,1.36,1.32,3.91),closedZ:3.91,offset:-0.4},
+      {mesh:box(fallback,0.065,1.94,0.52,busDoorGlass,1.36,1.32,4.43),closedZ:4.43,offset:0.4}
+    ];
+    fallback.userData.busDoorPanels=busDoorPanels;
     fallback.userData.brakeLights=[busTailMat];
   } else {
     box(fallback,bodyW,0.68,bodyL,paint,0,0.64,0);
@@ -937,7 +946,7 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
     halfW:isBike?0.56:isBus?1.34:variant==="fireTruck"?1.68:variant==="ambulance"?1.34:variant==="deliveryVan"?1.3:1.18,
     halfL:isBike?1.28:isBus?5.6:variant==="fireTruck"?5.45:variant==="ambulance"?3.78:variant==="deliveryVan"?3.1:variant==="police"?2.72:variant==="pickup"?2.8:variant==="minivan"?2.72:variant==="hatchback"?2.1:variant==="suv"?2.45:2.55,
     wheelRadius:isBike?0.34:isBus?0.48:0.36,
-    health:100,fuel:100,wheels:[],wheelSpin:0,steeringParts:[],steeringWheel:null,steeringWheelRest:null,parked:!ai,model:null,doors:[],driverDoor:null,driverDoorRest:null,doorAngle:0,doorTarget:0,doorCloseTimer:0
+    health:100,fuel:100,wheels:[],wheelSpin:0,steeringParts:[],steeringWheel:null,steeringWheelRest:null,parked:!ai,model:null,doors:[],busDoorNodes:[],busDoorPanels:fallback.userData.busDoorPanels||[],busDoorOpen:0,driverDoor:null,driverDoorRest:null,doorAngle:0,doorTarget:0,doorCloseTimer:0
   };
   car.baseStats={
     maxForwardSpeed:car.maxForwardSpeed,engineAcceleration:car.engineAcceleration,
@@ -1336,6 +1345,7 @@ function applyVehicleModel(vehicle, gltf) {
     if(n.includes("door")){
       const door={node:o,rest:o.quaternion.clone(),sign:/_fl|_rl|left/.test(n)?1:-1};
       vehicle.doors.push(door);
+      if(vehicle.kind==="bus")vehicle.busDoorNodes.push(door);
       if(/door_fl|driver_door|door_front_left/.test(n)&&!vehicle.driverDoor){
         vehicle.driverDoor=o;vehicle.driverDoorRest=o.quaternion.clone();
       }
@@ -2636,6 +2646,17 @@ function moveTowards(value, target, step) {
 function updateVehicles(dt) {
   for (const v of vehicles) {
     if(v===activeVehicle)v.driver.visible=cameraMode===0;
+    if(v.kind==="bus"){
+      const openTarget=v.ai&&v.routeBus&&v.busDwell>0?1:0;
+      v.busDoorOpen=THREE.MathUtils.damp(v.busDoorOpen,openTarget,5.2,dt);
+      for(const panel of v.busDoorPanels){
+        panel.mesh.position.z=panel.closedZ+panel.offset*v.busDoorOpen;
+      }
+      for(const door of v.busDoorNodes){
+        const swing=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),door.sign*0.62*v.busDoorOpen);
+        door.node.quaternion.copy(door.rest).multiply(swing);
+      }
+    }
     if(v.doorCloseTimer>0){
       v.doorCloseTimer-=dt;
       if(v.doorCloseTimer<=0)v.doorTarget=0;
