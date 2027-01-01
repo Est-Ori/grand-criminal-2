@@ -1650,6 +1650,8 @@ function animate() {
   const dt=Math.min(clock.getDelta(),0.04),now=clock.elapsedTime;\n  treeWindTime.value=now;
   const daylight=0.5+0.5*Math.sin(now*0.012+0.9);
   sun.intensity=0.04+2.2*daylight;hemi.intensity=0.22+1.25*daylight;
+  const solarAngle=now*0.012+0.9;
+  sun.position.set(Math.cos(solarAngle)*260,25+daylight*330,Math.sin(solarAngle)*180);
   fogColor.lerpColors(skyNight,skyDay,daylight);scene.fog.color.copy(fogColor);
   const skyName=daylight>0.28?"day":daylight>0.11?"dusk":"night";
   if(skyTextures[skyName]&&activeSkyName!==skyName){
