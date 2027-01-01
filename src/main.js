@@ -1095,9 +1095,28 @@ for(let i=0;i<(isMobile?24:64);i++){
   if(i%2===0)addPedestrian(road+side*(ROAD/2+3.2),along,i,"z");
   else addPedestrian(along,road+side*(ROAD/2+3.2),i,"x");
 }
+function addCrossingPedestrian(startX,z,endX,routeIndex,signalAxis="z"){
+  const fallback=createFallbackPerson(scene,startX,z,[0x526478,0x745c4d,0x4f6c60,0x69566b][routeIndex%4]);
+  const target=new THREE.Vector3(endX,0,z);
+  const p={
+    ...fallback,phase:rand()*6,speed:range(1.05,1.32),
+    target,route:[target],routeIndex:0,stopTimer:0,blockedTimer:0,
+    crossing:true,crossingWait:true,crossingSignalAxis:signalAxis
+  };
+  people.push(p);
+}
 for(let i=0;i<(isMobile?2:4);i++){
   const angle=(i/Math.max(1,isMobile?2:4))*Math.PI*2;
   addPedestrian(Math.cos(angle)*18,Math.sin(angle)*18,100+i,"x");
+}
+const crossings=[
+  [87,0,113],[113,100,87],[87,-100,113],
+  [-87,100,-113],[-113,0,-87],[113,-100,87],
+  [287,100,313],[-287,-100,-313]
+];
+for(let i=0;i<(isMobile?4:8);i++){
+  const [startX,z,endX]=crossings[i];
+  addCrossingPedestrian(startX,z,endX,200+i,"z");
 }
 
 const ASSETS = {
@@ -2685,7 +2704,16 @@ function updatePedestrians(dt,now) {
     if(p.mixer)p.mixer.update(dt);
     if(!p.target)continue;
     const dx=p.target.x-p.group.position.x,dz=p.target.z-p.group.position.z,d=Math.hypot(dx,dz);
+    if(p.crossingWait){
+      if(trafficSignalState(p.crossingSignalAxis,now)!=="red"){
+        p.group.rotation.y=Math.atan2(dx,dz);playActor(p,"idle");relaxPedestrianPose(p,dt);continue;
+      }
+      p.crossingWait=false;
+    }
     if(d<0.75){
+      if(p.crossing){
+        p.crossing=false;p.target=null;playActor(p,"idle");relaxPedestrianPose(p,dt);continue;
+      }
       p.routeIndex=(p.routeIndex+1)%p.route.length;p.target=p.route[p.routeIndex];
       p.stopTimer=range(0.8,2.6);p.blockedTimer=0;playActor(p,"idle");relaxPedestrianPose(p,dt);continue;
     }
