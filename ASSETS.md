@@ -54,7 +54,7 @@ Os modelos são carregados como GLB e as superfícies PBR como KTX2 pelo navegad
 - Os pontos de ônibus opcionais possuem abrigos 3D importados e modelos alternativos locais se o download externo falhar. Os três hidrantes da atividade preventiva também têm modelos alternativos procedurais com colisão.
 - Salvamento automático periódico, ao avançar objetivos, ao fechar a página e ao sair para segundo plano. Ao reabrir, dinheiro, energia, progresso, atividade opcional, posição e todos os veículos estacionados pelo jogador são restaurados, incluindo combustível, condição, preparação e pintura.
 
-- A cidade tem ciclo de dia/noite, chuva dinâmica, partículas de chuva, poças, asfalto molhado, relâmpagos e trovões sintetizados; a intensidade visual e sonora varia com o clima e o volume geral.
+- A cidade tem ciclo de dia/noite, chuva dinâmica, partículas de chuva, poças, asfalto molhado, relâmpagos e trovões sintetizados; parte dos pedestres abre guarda-chuvas durante a chuva. A intensidade visual e sonora varia com o clima e o volume geral.
 
 ## Materiais PBR
 
