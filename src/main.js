@@ -77,7 +77,7 @@ const t = key => (I18N[settings.language] || I18N["pt-BR"])[key] || I18N["pt-BR"
 app.innerHTML = [
   '<main id="title-screen" class="screen title-screen"><div class="title-backdrop"></div><div class="title-grain"></div><div class="title-content"><div class="studio">EST-ORI STUDIOS <span>APRESENTA</span></div><h1>GRAND<br><em>CRIMINAL 2</em></h1><div class="title-rule"></div><p id="title-line"></p><div id="asset-status" class="asset-loading" aria-live="polite">CARREGANDO MODELOS 3D...</div><button id="start" class="primary" disabled></button><button id="options-open" class="secondary"></button><div class="platform-note">PC <i>•</i> MOBILE <i>•</i> OPEN WORLD</div></div><div class="title-footer">ALAMEDA CITY — OPEN WORLD PROJECT</div></main>',
   '<section id="options" class="overlay hidden"><div class="panel"><button id="options-close" class="close">×</button><div class="eyebrow">CONFIGURAÇÕES</div><h2>Opções</h2><label><span id="quality-label"></span><select id="quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option><option value="ultra">Máxima</option></select></label><label><span id="volume-label"></span><input id="volume" type="range" min="0" max="1" step=".05"></label><label><span id="language-label"></span><select id="language"><option value="pt-BR">Português</option><option value="en">English</option><option value="es">Español</option></select></label><p class="subtle">A qualidade máxima exige um computador mais potente. No celular, prefira média ou baixa.</p></div></section>',
-  '<section id="hud" class="hidden"><div class="hud-brand">GRAND CRIMINAL <b>II</b><small id="district"></small></div><div id="mission-card"><small id="mission-label"></small><strong id="mission-text"></strong><div id="mission-progress"></div></div><div id="money"></div><div id="energy"><span>VIGOR</span><i><b id="energy-fill"></b></i></div><canvas id="minimap" width="192" height="192" aria-label="Mapa da cidade"></canvas><div id="vehicle-gauge" class="hidden"><div><strong id="speed-value">000</strong><small>KM/H</small></div><b id="gear-value">N</b><span>VELOCIDADE</span><i class="fuel-meter"><b id="fuel-fill"></b></i></div><div id="context-hint"></div><button id="pause">Ⅱ</button></section>',
+  '<section id="hud" class="hidden"><div class="hud-brand">GRAND CRIMINAL <b>II</b><small id="district"></small></div><div id="mission-card"><small id="mission-label"></small><strong id="mission-text"></strong><div id="mission-progress"></div></div><div id="money"></div><div id="energy"><span>VIGOR</span><i><b id="energy-fill"></b></i></div><canvas id="minimap" width="192" height="192" aria-label="Mapa da cidade"></canvas><div id="vehicle-gauge" class="hidden"><div><strong id="speed-value">000</strong><small>KM/H</small></div><b id="gear-value">N</b><span>VELOCIDADE</span><i class="condition-meter"><b id="condition-fill"></b></i><i class="fuel-meter"><b id="fuel-fill"></b></i></div><div id="context-hint"></div><button id="pause">Ⅱ</button></section>',
   '<section id="store-panel" class="overlay hidden"><div class="panel store-panel"><button id="store-close" class="close">×</button><div class="eyebrow" id="store-eyebrow">COMÉRCIO LOCAL</div><h2 id="store-title"></h2><p id="store-description"></p><div id="store-items"></div><div class="store-footer"><span id="store-balance"></span><button id="store-leave" class="secondary"></button></div></div></section>',
   '<section id="pause-screen" class="screen hidden"><div class="panel pause-panel"><div class="eyebrow">GRAND CRIMINAL II</div><h2 id="paused-title"></h2><button id="resume" class="primary"></button><button id="pause-options" class="secondary">OPÇÕES</button><button id="to-title" class="secondary">TELA INICIAL</button></div></section>',
   '<section id="mobile-controls" class="hidden"><div class="move-pad"><button data-key="KeyW" class="up">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div><div class="action-pad"><button id="mobile-sprint" data-key="ShiftLeft">RUN</button><button id="mobile-camera">CAM</button><button id="mobile-interact">E</button><button id="mobile-brake">■</button></div></section>',
@@ -2136,13 +2136,15 @@ function updateVehicles(dt) {
       const currentSpeed = v.speed;
       const braking = keys.has("Space");
 
-      if(v.fuel<=0.1&&throttle>0){
+      if((v.fuel<=0.1||v.health<=0.1)&&throttle>0){
         v.speed=moveTowards(v.speed,0,v.brakeAcceleration*dt);
       } else if (braking) {
         v.speed = moveTowards(v.speed, 0, v.brakeAcceleration * dt);
       } else if (throttle > 0) {
         if (v.speed < 0) v.speed = moveTowards(v.speed, 0, v.brakeAcceleration * dt);
-        else v.speed = Math.min(v.maxForwardSpeed, v.speed + v.engineAcceleration * dt);
+        else const engineCondition=0.4+0.6*THREE.MathUtils.clamp(v.health/100,0,1);
+        const engineLimit=v.maxForwardSpeed*(0.58+0.42*THREE.MathUtils.clamp(v.health/100,0,1));
+        v.speed = Math.min(engineLimit, v.speed + v.engineAcceleration * engineCondition * dt);
       } else if (throttle < 0) {
         if (v.speed > 0.15) v.speed = moveTowards(v.speed, 0, v.brakeAcceleration * dt);
         else v.speed = Math.max(-v.maxReverseSpeed, v.speed - v.reverseAcceleration * dt);
@@ -2233,6 +2235,8 @@ function updateVehicles(dt) {
     setText("#speed-value",String(Math.round(Math.abs(activeVehicle.speed)*3.6)).padStart(3,"0"));
     setText("#gear-value",activeVehicle.speed < -0.2 ? "R" : activeVehicle.speed > 0.2 ? "D" : "N");
     $("#fuel-fill").style.width=Math.max(0,activeVehicle.fuel)+"%";
+    $("#condition-fill").style.width=Math.max(0,activeVehicle.health)+"%";
+    $("#condition-fill").style.background=activeVehicle.health<30?"#d76e63":"#8cb49b";
     updateEngineSound(activeVehicle.speed,1);
   } else {
     $("#vehicle-gauge").classList.add("hidden");
