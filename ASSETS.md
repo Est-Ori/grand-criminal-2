@@ -1,28 +1,53 @@
-# GRAND CRIMINAL 2 — modelos e limitações técnicas
+# GRAND CRIMINAL 2 — modelos 3D e superfícies
 
-Os modelos externos são carregados como GLB pelo navegador. As páginas da coleção Tevy identificam os modelos listados abaixo como **CC0 1.0**. As versões LOD são selecionadas para equilibrar detalhe e desempenho.
+Os modelos são carregados como GLB e as superfícies PBR como KTX2 pelo navegador. Os recursos listados abaixo são publicados sob CC0 1.0 nas páginas da coleção Tevy.
 
-| Uso no jogo | Modelo | Página de origem |
+## Personagens
+
+| Uso | Modelo | Recursos |
 |---|---|---|
-| Protagonista | Casual Walker — rig humanoide de 56 ossos, idle/walk/wave/look_around | https://tevy.dev/models/casual-walker |
-| Personagens da história e pedestres | Hiker — rig humanoide de 56 ossos; Road Worker — rig humanoide de 56 ossos | https://tevy.dev/models/hiker · https://tevy.dev/models/road-worker |
-| Prédios altos | Office Tower | https://tevy.dev/models/office-tower |
-| Prédios estreitos | Pencil Building | https://tevy.dev/models/pencil-building |
-| Mercado | Supermarket Building | https://tevy.dev/models/supermarket-shell |
-| Carros | Family Sedan e City Taxi | https://tevy.dev/models/family-sedan · https://tevy.dev/models/city-taxi |
-| Moto | Sport Motorcycle | https://tevy.dev/models/sport-motorcycle |
+| Protagonista | Casual Walker | Rig humanoide de 56 ossos; animações idle, walk, wave e look-around |
+| Personagens da história e pedestres | Hiker e Road Worker | Personagens rigados com animações |
 
-## Carregamento
+## Cidade e trânsito
 
-- Os GLBs são carregados em runtime; é necessária conexão com a internet e permissão CORS dos servidores de origem.
-- Se um modelo não carregar, o jogo mantém os modelos procedurais de fallback.
-- Os personagens principais usam versões de maior detalhe em computadores; os modelos de pedestres e as versões móveis usam LODs reduzidos.
-- As dimensões dos modelos de prédios e veículos são normalizadas para o espaço da cidade.
+| Uso | Modelo | Dimensões aproximadas |
+|---|---|---:|
+| Torres comerciais | Office Tower | 46,6 × 70,9 × 29,3 m |
+| Edifícios residenciais | Korean Apartment Tower | 42,24 × 63,2 × 18,5 m |
+| Edifícios estreitos | Pencil Building | 8,24 × 36,45 × 13,81 m |
+| Mercado | Supermarket Shell | Ajustado ao lote da loja |
+| Carros | Family Sedan e City Taxi | Sedã: 2,1 × 1,45 × 4,91 m |
+| Picape | Pickup Truck | 1,9 × 1,82 × 5,3 m |
+| Motocicleta | Sport Motorcycle | 0,7 × 1,09 × 2,05 m |
+| Ônibus urbano | Low-Floor City Bus | 2,89 × 3,1 × 12,4 m |
+| Luminárias viárias | City Street Lamp | 0,47 × 9,12 × 3,42 m |
+| Semáforos de pedestres | Traffic Light | 0,58 × 3,51 × 0,73 m |
+| Abrigo de ônibus | Glass Bus Shelter | 4,64 × 2,5 × 1,66 m |
+| Bancos, jardineiras e hidrantes | Park Bench, Concrete Planter e Fire Hydrant | Modelos CC0 LOD2 |
 
-## Limitações honestas desta versão
+Páginas de origem: https://tevy.dev/models/casual-walker · https://tevy.dev/models/hiker · https://tevy.dev/models/road-worker · https://tevy.dev/models/office-tower · https://tevy.dev/models/korean-apartment-tower · https://tevy.dev/models/pencil-building · https://tevy.dev/models/supermarket-shell · https://tevy.dev/models/family-sedan · https://tevy.dev/models/city-taxi · https://tevy.dev/models/pickup-truck · https://tevy.dev/models/sport-motorcycle · https://tevy.dev/models/city-bus · https://tevy.dev/models/city-street-lamp · https://tevy.dev/models/traffic-light · https://tevy.dev/models/glass-bus-shelter · https://tevy.dev/models/park-bench · https://tevy.dev/models/concrete-planter · https://tevy.dev/models/fire-hydrant
 
-- A colisão usa volumes aproximados (caixas e círculos), não simulação física completa por malhas.
-- O trânsito segue rotas simples em faixas. Os motoristas aparecem sentados nos veículos, mas ainda não há sistema avançado de tráfego, regras de cruzamento ou navegação dinâmica.
-- Os efeitos de motor, ambiente e passos são gerados pelo Web Audio; ainda não são gravações de áudio de estúdio.
-- O interior e as compras das três lojas são funcionais, mas o catálogo e as atividades ainda são pequenos.
-- Antes de publicar, recomenda-se hospedar os GLBs em `public/assets/` no próprio repositório para reduzir a dependência de serviços externos e testar PC e celular.
+## Materiais PBR
+
+- Worn Asphalt: asfalto de vias, repetição real de 4 m.
+- Concrete Paving Slabs: calçadas, repetição real de 2 m.
+- Worn Concrete: base urbana, repetição real de 2 m.
+- Green Runoff Turf: áreas verdes do parque, não o terreno da cidade.
+
+Páginas de origem: https://tevy.dev/materials/asphalt · https://tevy.dev/materials/paving-slabs · https://tevy.dev/materials/worn-concrete · https://tevy.dev/materials/runoff-turf
+
+## Carregamento e desempenho
+
+- O GLTFLoader usa MeshoptDecoder e KTX2Loader, necessários para os modelos e texturas comprimidos.
+- Os modelos escolhem LODs diferentes para computador e celular; fachadas e marcações de rua usam InstancedMesh quando há repetição.
+- Os GLBs e mapas KTX2 são carregados de tevy.dev; a conexão com a internet é necessária. Se um modelo falhar, ficam os modelos alternativos do jogo.
+- O build do projeto é verificado pelo GitHub Actions.
+
+## Estado real das simulações
+
+- A direção usa um modelo cinemático de bicicleta com aceleração progressiva, marcha à ré, frenagem e direção dependente da velocidade; não é ainda uma simulação completa de suspensão e pneus.
+- As colisões de pedestres, prédios e veículos usam círculos e caixas orientadas (OBB/SAT), não corpos rígidos com deformação.
+- O trânsito segue rotas em faixas e reduz a velocidade diante de obstáculos; ainda não é uma simulação completa de regras, semáforos ou navegação urbana.
+- O áudio de motor, passos e ambiente é sintetizado via Web Audio, não gravações de estúdio.
+- Lojas, compras, oficina e duas sequências iniciais de missões estão implementadas; sistemas de conteúdo maiores ainda precisam ser desenvolvidos.
