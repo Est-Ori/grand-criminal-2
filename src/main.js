@@ -259,17 +259,19 @@ const trafficSignals=[];
 const treeWindTime={value:0};
 function createTrafficSignal(x,z,yaw,axis){
   const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=yaw;scene.add(group);
+  const body=new THREE.Group();group.add(body);
   const poleMat=mat(0x3f484b,0.38,0.72);
   const housingMat=mat(0x151b1d,0.48,0.28);
-  cylinder(group,0.085,0.11,3.25,poleMat,0,1.625,0,10);
-  box(group,0.42,1.12,0.34,housingMat,0,3.05,0.04);
+  cylinder(body,0.085,0.11,3.25,poleMat,0,1.625,0,10);
+  box(body,0.42,1.12,0.34,housingMat,0,3.05,0.04);
+  const lampGroup=new THREE.Group();group.add(lampGroup);
   const red=mat(0x461b19,0.35,0,{emissive:0xff2118,emissiveIntensity:0.05});
   const amber=mat(0x4a3213,0.35,0,{emissive:0xffa11a,emissiveIntensity:0.04});
   const green=mat(0x163b25,0.35,0,{emissive:0x35ff75,emissiveIntensity:0.04});
-  sphere(group,0.112,red,0,3.39,0.227);
-  sphere(group,0.112,amber,0,3.06,0.227);
-  sphere(group,0.112,green,0,2.73,0.227);
-  trafficSignals.push({axis,red,amber,green,root,x,z,yaw});
+  const redBulb=sphere(lampGroup,0.112,red,0,3.39,0.227);
+  const amberBulb=sphere(lampGroup,0.112,amber,0,3.06,0.227);
+  const greenBulb=sphere(lampGroup,0.112,green,0,2.73,0.227);
+  trafficSignals.push({axis,red,amber,green,root:group,body,lampGroup,redBulb,amberBulb,greenBulb,x,z,yaw,modelLamps:{red:[],amber:[],green:[]}});
   staticColliders.push({x,z,hw:0.2,hd:0.2});
 }
 function trafficSignalState(axis,now){
@@ -286,9 +288,19 @@ function trafficSignalState(axis,now){
 function updateTrafficSignals(now){
   for(const signal of trafficSignals){
     const state=trafficSignalState(signal.axis,now);
-    signal.red.emissiveIntensity=state==="red"?1.45:0.045;
-    signal.amber.emissiveIntensity=state==="amber"?1.35:0.035;
-    signal.green.emissiveIntensity=state==="green"?1.35:0.035;
+    const levels={
+      red:state==="red"?1.5:0.035,
+      amber:state==="amber"?1.45:0.035,
+      green:state==="green"?1.45:0.035
+    };
+    signal.red.emissiveIntensity=levels.red;
+    signal.amber.emissiveIntensity=levels.amber;
+    signal.green.emissiveIntensity=levels.green;
+    for(const key of ["red","amber","green"]){
+      for(const material of signal.modelLamps[key]){
+        if(material.emissive)material.emissiveIntensity=levels[key];
+      }
+    }
   }
 }
 function addStreetFurniture(x, z) {
@@ -933,8 +945,25 @@ function addImportedStreetProps(){
       fitModelToDimensions(model,new THREE.Vector3(5.21,6.06,0.66));
       model.position.set(signal.x,0,signal.z);
       model.rotation.y=signal.yaw;
+      model.traverse(object=>{
+        if(!object.isMesh||!object.material)return;
+        const source=Array.isArray(object.material)?object.material:[object.material];
+        const cloned=source.map(original=>{
+          const material=original.clone();
+          const name=(object.name+" "+(material.name||"")).toLowerCase();
+          if(/red/.test(name))signal.modelLamps.red.push(material);
+          else if(/amber|yellow/.test(name))signal.modelLamps.amber.push(material);
+          else if(/green/.test(name))signal.modelLamps.green.push(material);
+          return material;
+        });
+        object.material=Array.isArray(object.material)?cloned:cloned[0];
+      });
       scene.add(model);
-      signal.root.visible=false;
+      signal.body.visible=false;
+      signal.lampGroup.position.y=2.05;
+      signal.redBulb.position.set(-0.43,5.38,0.42);
+      signal.amberBulb.position.set(0,5.38,0.42);
+      signal.greenBulb.position.set(0.43,5.38,0.42);
     }
   }
   if(loadedModels.stopSign){
