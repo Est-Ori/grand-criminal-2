@@ -37,7 +37,7 @@ const I18N = {
     meetDavi:"Converse com Davi no ponto de ônibus", inspectDepot:"Confira os horários no terminal de transporte", visitFireStation:"Leve o relatório ao quartel de bombeiros", returnDavi:"Volte ao ponto e fale com Davi",
     chapter3:"A cidade está organizando uma campanha comunitária de saúde. Ajude Lia a coordenar os avisos pela cidade.", chapter4:"Davi está ajudando a atualizar as rotas de transporte. Faça a conferência dos pontos de serviço.",
     civic0:"Visite a entrada do hospital",civic1:"Passe no quartel de bombeiros",civic2:"Atravesse a praça central",civic3:"Retorne à prefeitura e fale com Bruno",
-    transit0:"Confira o terminal de transporte",busRoute:"LINHA ALAMEDA",stopCentral:"CENTRO",stopIndustrial:"DISTRITO INDUSTRIAL",stopSouth:"DISTRITO SUL",transit1:"Visite o ponto do distrito industrial",transit2:"Visite o ponto do distrito sul",transit3:"Volte ao ponto central e fale com Davi",
+    transit0:"Confira o terminal de transporte",boardBus:"EMBARCAR NO ÔNIBUS",waitBus:"Aguarde o ônibus nesta parada.",busArrived:"Você chegou à próxima parada.",busRoute:"LINHA ALAMEDA",stopCentral:"CENTRO",stopIndustrial:"DISTRITO INDUSTRIAL",stopSouth:"DISTRITO SUL",transit1:"Visite o ponto do distrito industrial",transit2:"Visite o ponto do distrito sul",transit3:"Volte ao ponto central e fale com Davi",
     civicJob:"Bruno oferece uma rota de inspeção dos serviços públicos.",transitJob:"Davi oferece uma conferência dos pontos de ônibus.",civicStep1:"Hospital conferido. Siga para o quartel de bombeiros.",civicStep2:"Quartel visitado. Atravesse a praça central.",civicStep3:"Praça conferida. Volte à prefeitura e fale com Bruno.",scheduleHint:"E • CONSULTAR LINHAS",scheduleInfo:"Linhas Alameda: Centro, Terminal Leste, Distrito Industrial e Distrito Sul. Consulte os pontos no minimapa.",civicComplete:"Rota de serviços públicos concluída • +$650",transitStep1:"Terminal conferido. Visite o ponto do distrito industrial.",transitStep2:"Ponto industrial conferido. Visite o ponto do distrito sul.",transitStep3:"Pontos conferidos. Volte ao ponto central e fale com Davi.",transitComplete:"Conferência de transporte concluída • +$850",lost0:"Consulte o registro de objetos perdidos no terminal",lost1:"Procure a mochila esquecida no ponto central",lost2:"Volte à delegacia e fale com Inês",lostPropertyJob:"Inês pediu ajuda para localizar uma mochila esquecida.",lostPropertyStep1:"Registro conferido. Agora procure a mochila no ponto central.",lostPropertyComplete:"Objeto perdido devolvido ao balcão • +$500",hydrant0:"Inspecione o hidrante do distrito industrial",hydrant1:"Confira o hidrante perto da praça central",hydrant2:"Verifique o hidrante na avenida leste",hydrant3:"Volte ao quartel e fale com Paulo",hydrantJob:"Paulo pediu uma inspeção preventiva de três hidrantes públicos.",hydrantStep1:"Primeiro ponto conferido. Siga para o próximo hidrante.",hydrantStep2:"Segundo ponto conferido. Verifique o último hidrante.",hydrantStep3:"Hidrantes verificados. Volte ao quartel.",hydrantComplete:"Inspeção preventiva concluída • +$700"
   },
   en: {
@@ -53,7 +53,7 @@ const I18N = {
     meetDavi:"Talk to Davi at the bus stop", inspectDepot:"Check the schedule at the transport terminal", visitFireStation:"Deliver the report to the fire station", returnDavi:"Return to the bus stop and talk to Davi",
     chapter3:"The city is organizing a community health campaign. Help Lia coordinate public notices.", chapter4:"Davi is helping update transit routes. Check the public service stops.",
     civic0:"Visit the hospital entrance",civic1:"Stop by the fire station",civic2:"Cross the central square",civic3:"Return to city hall and talk to Bruno",
-    transit0:"Check the transport terminal",busRoute:"ALAMEDA BUS LINE",stopCentral:"CITY CENTER",stopIndustrial:"INDUSTRIAL DISTRICT",stopSouth:"SOUTH DISTRICT",transit1:"Visit the industrial district stop",transit2:"Visit the south district stop",transit3:"Return to the central stop and talk to Davi",
+    transit0:"Check the transport terminal",boardBus:"BOARD THE BUS",waitBus:"Wait for the bus at this stop.",busArrived:"You have arrived at the next stop.",busRoute:"ALAMEDA BUS LINE",stopCentral:"CITY CENTER",stopIndustrial:"INDUSTRIAL DISTRICT",stopSouth:"SOUTH DISTRICT",transit1:"Visit the industrial district stop",transit2:"Visit the south district stop",transit3:"Return to the central stop and talk to Davi",
     civicJob:"Bruno offers a public-service inspection route.",transitJob:"Davi offers a check of the city bus stops.",civicStep1:"Hospital checked. Continue to the fire station.",civicStep2:"Fire station visited. Cross the central square.",civicStep3:"Square checked. Return to city hall and talk to Bruno.",scheduleHint:"E • VIEW BUS ROUTES",scheduleInfo:"Alameda routes connect the city center, East Terminal, Industrial District and South District. Stops are marked on the minimap.",civicComplete:"Public-service route completed • +$650",transitStep1:"Terminal checked. Visit the industrial district stop.",transitStep2:"Industrial stop checked. Visit the south district stop.",transitStep3:"Stops checked. Return to the central stop and talk to Davi.",transitComplete:"Transit check completed • +$850",lost0:"Check the lost-property log at the terminal",lost1:"Look for the backpack at the central bus stop",lost2:"Return to the police station and talk to Ines",lostPropertyJob:"Ines asked for help locating a backpack left behind.",lostPropertyStep1:"The log is checked. Now look for the backpack at the central stop.",lostPropertyComplete:"Lost property returned to the front desk • +$500",hydrant0:"Inspect the hydrant in the industrial district",hydrant1:"Check the hydrant near the central square",hydrant2:"Inspect the hydrant on the east avenue",hydrant3:"Return to the fire station and talk to Paulo",hydrantJob:"Paulo requested a preventive check of three public fire hydrants.",hydrantStep1:"First hydrant checked. Continue to the next one.",hydrantStep2:"Second hydrant checked. Inspect the final hydrant.",hydrantStep3:"All hydrants checked. Return to the fire station.",hydrantComplete:"Preventive hydrant inspection completed • +$700"
   },
   es: {
@@ -69,7 +69,7 @@ const I18N = {
     meetDavi:"Habla con Davi en la parada de autobús", inspectDepot:"Consulta los horarios en la terminal", visitFireStation:"Lleva el informe al parque de bomberos", returnDavi:"Regresa a la parada y habla con Davi",
     chapter3:"La ciudad organiza una campaña comunitaria de salud. Ayuda a Lia con los avisos públicos.", chapter4:"Davi está actualizando las rutas de transporte. Revisa las paradas de servicio.",
     civic0:"Visita la entrada del hospital",civic1:"Pasa por el parque de bomberos",civic2:"Cruza la plaza central",civic3:"Regresa al ayuntamiento y habla con Bruno",
-    transit0:"Consulta la terminal de transporte",busRoute:"LÍNEA ALAMEDA",stopCentral:"CENTRO",stopIndustrial:"DISTRITO INDUSTRIAL",stopSouth:"DISTRITO SUR",transit1:"Visita la parada del distrito industrial",transit2:"Visita la parada del distrito sur",transit3:"Regresa a la parada central y habla con Davi",
+    transit0:"Consulta la terminal de transporte",boardBus:"SUBIR AL AUTOBÚS",waitBus:"Espera el autobús en esta parada.",busArrived:"Has llegado a la siguiente parada.",busRoute:"LÍNEA ALAMEDA",stopCentral:"CENTRO",stopIndustrial:"DISTRITO INDUSTRIAL",stopSouth:"DISTRITO SUR",transit1:"Visita la parada del distrito industrial",transit2:"Visita la parada del distrito sur",transit3:"Regresa a la parada central y habla con Davi",
     civicJob:"Bruno propone una ruta de inspección de servicios públicos.",transitJob:"Davi propone revisar las paradas de autobús de la ciudad.",civicStep1:"Hospital revisado. Continúa al parque de bomberos.",civicStep2:"Parque de bomberos visitado. Cruza la plaza central.",civicStep3:"Plaza revisada. Regresa al ayuntamiento y habla con Bruno.",scheduleHint:"E • VER LÍNEAS",scheduleInfo:"Las líneas Alameda conectan el centro, la Terminal Este, el Distrito Industrial y el Distrito Sur. Las paradas aparecen en el minimapa.",civicComplete:"Ruta de servicios públicos completada • +$650",transitStep1:"Terminal revisada. Visita la parada del distrito industrial.",transitStep2:"Parada industrial revisada. Visita la parada del distrito sur.",transitStep3:"Paradas revisadas. Regresa a la parada central y habla con Davi.",transitComplete:"Revisión de transporte completada • +$850",lost0:"Consulta el registro de objetos perdidos en la terminal",lost1:"Busca la mochila en la parada central",lost2:"Regresa a la comisaría y habla con Inés",lostPropertyJob:"Inés pidió ayuda para localizar una mochila olvidada.",lostPropertyStep1:"Registro revisado. Ahora busca la mochila en la parada central.",lostPropertyComplete:"Objeto perdido devuelto a recepción • +$500",hydrant0:"Inspecciona el hidrante del distrito industrial",hydrant1:"Revisa el hidrante cerca de la plaza central",hydrant2:"Inspecciona el hidrante de la avenida este",hydrant3:"Regresa al parque de bomberos y habla con Paulo",hydrantJob:"Paulo pidió una revisión preventiva de tres hidrantes públicos.",hydrantStep1:"Primer hidrante revisado. Continúa al siguiente.",hydrantStep2:"Segundo hidrante revisado. Inspecciona el último.",hydrantStep3:"Todos los hidrantes revisados. Regresa al parque de bomberos.",hydrantComplete:"Inspección preventiva completada • +$700"
   }
 };
@@ -714,7 +714,7 @@ const pArms = playerFallbackActor.arms;
 let playerActor = { mixer:null, actions:{}, current:"idle" };
 const people = [], storyActors = [], vehicles = [];
 let playerSpeed=0,cameraYaw=Number.isFinite(savedGame?.cameraYaw)?savedGame.cameraYaw:0,cameraPitch=0.13,vehicleCameraOffset=0;
-let started=false,paused=false,insideStore=null,insideFacility=null,facilityReturnPosition=null,inVehicle=false,activeVehicle=null,cameraMode=0;
+let started=false,paused=false,insideStore=null,insideFacility=null,facilityReturnPosition=null,inVehicle=false,activeVehicle=null,busPassenger=null,busPassengerBoardStop=null,busPassengerExitStop=null,cameraMode=0;
 let money=Number.isFinite(savedGame?.money)?Math.max(0,savedGame.money):350;
 let energy=Number.isFinite(savedGame?.energy)?THREE.MathUtils.clamp(savedGame.energy,0,100):100;
 let missionStage=Number.isInteger(savedGame?.missionStage)?Math.max(0,savedGame.missionStage):0;
@@ -728,7 +728,8 @@ if(savedGame?.player&&Number.isFinite(savedGame.player.x)&&Number.isFinite(saved
 }
 function saveGameState(){
   if(!started&&!hasSave)return;
-  const safePosition=insideFacility&&facilityReturnPosition?facilityReturnPosition:
+  const safePosition=busPassenger&&busPassengerBoardStop?busPassengerBoardStop:
+    insideFacility&&facilityReturnPosition?facilityReturnPosition:
     insideStore&&insideStore.returnPosition?insideStore.returnPosition:player.position;
   let px=safePosition.x,pz=safePosition.z;
   let vehicleState=null;
@@ -1809,6 +1810,43 @@ function nearestTransitStop(maxDistance=6){
   }
   return found;
 }
+function findOpenBusAtStop(stop){
+  if(!stop)return null;
+  return vehicles.find(vehicle=>vehicle.kind==="bus"&&vehicle.routeBus&&vehicle.busDwell>0.2
+    &&vehicle.busDoorOpen>0.5&&vehicle.currentStopId===stop.id
+    &&Math.hypot(vehicle.root.position.x-stop.x,vehicle.root.position.z-stop.z)<22)||null;
+}
+function nextBusStop(vehicle){
+  if(!vehicle?.routePoints)return null;
+  const points=vehicle.routePoints;
+  for(let offset=0;offset<points.length;offset++){
+    const point=points[(vehicle.routePointIndex+offset)%points.length];
+    if(point.stopId&&point.stopId!==vehicle.currentStopId)return point.stopId;
+  }
+  return null;
+}
+function leaveBusPassengerAtStop(vehicle,stopId){
+  if(!vehicle||busPassenger!==vehicle)return;
+  const stop=TRANSIT_STOPS.find(item=>item.id===stopId);
+  if(!stop)return;
+  busPassenger=null;busPassengerExitStop=null;busPassengerBoardStop=null;
+  player.visible=true;
+  player.position.set(stop.x+2.8,0,stop.z+2.4);
+  playerSpeed=0;
+  toast(t("busArrived"));saveGameState();
+}
+function boardCityBus(stop){
+  const bus=findOpenBusAtStop(stop);
+  if(!bus){toast(t("waitBus"));return false;}
+  busPassenger=bus;
+  busPassengerBoardStop=new THREE.Vector3(stop.x,0,stop.z);
+  busPassengerExitStop=nextBusStop(bus);
+  player.visible=false;playerSpeed=0;
+  player.position.copy(bus.root.position);
+  toast(t("boardBus"));
+  saveGameState();
+  return true;
+}
 function nearestShop() {
   let found=null,best=6.5;
   for(const shop of shopGroups){
@@ -2362,6 +2400,12 @@ function clearVehicleHeadlights(vehicle){
 }
 function interact() {
   if(dialogueOpen){advanceDialogue();return;}
+  if(busPassenger){
+    if(busPassenger.busDoorOpen>0.55&&busPassenger.busDwell>0.25){leaveBusPassengerAtStop(busPassenger,busPassenger.currentStopId);return;}
+    toast(t("waitBus"));return;
+  }
+  const boardingStop=nearestTransitStop(7.5);
+  if(boardingStop){boardCityBus(boardingStop);return;}
   if(insideStore){leaveShop();return;}
   if(insideFacility){
     const staff=nearestStoryActor(5);
@@ -2766,7 +2810,7 @@ function getTrafficFollowSpeed(vehicle,desiredSpeed,heading){
   return Math.max(0,allowedSpeed);
 }
 function updateVehicles(dt) {
-  const lightFocus=inVehicle&&activeVehicle?activeVehicle.root.position:player.position;
+  const lightFocus=busPassenger?busPassenger.root.position:inVehicle&&activeVehicle?activeVehicle.root.position:player.position;
   const daylight=0.5+0.5*Math.sin(clock.elapsedTime*0.012+0.9);
   const nightFactor=THREE.MathUtils.clamp((0.46-daylight)/0.46,0,1);
   for (const v of vehicles) {
@@ -2830,7 +2874,7 @@ function updateVehicles(dt) {
         let dx=target.x-v.root.position.x,dz=target.z-v.root.position.z;
         let distance=Math.hypot(dx,dz);
         if(distance<3.2){
-          if(target.stopId){v.busDwell=4.5;v.doorTarget=1;v.doorCloseTimer=4.2;}
+          if(target.stopId){v.currentStopId=target.stopId;v.busDwell=4.5;v.doorTarget=1;v.doorCloseTimer=4.2;if(busPassenger===v&&busPassengerExitStop===target.stopId)leaveBusPassengerAtStop(v,target.stopId);}
           v.routePointIndex=(v.routePointIndex+1)%points.length;
           target=points[v.routePointIndex];
           dx=target.x-v.root.position.x;dz=target.z-v.root.position.z;
@@ -3036,7 +3080,7 @@ function updateVehicles(dt) {
     }
   }
 
-  if(activeVehicle){
+  if(activeVehicle&&!busPassenger){
     $("#vehicle-gauge").classList.remove("hidden");
     setText("#speed-value",String(Math.round(Math.abs(activeVehicle.speed)*3.6)).padStart(3,"0"));
     setText("#gear-value",activeVehicle.speed < -0.2 ? "R" : activeVehicle.speed > 0.2 ? "D" : "N");
@@ -3083,7 +3127,7 @@ function relaxPedestrianPose(p,dt){
   for(const arm of p.arms||[])arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,0,8,dt);
 }
 function updatePedestrians(dt,now) {
-  const focus=inVehicle&&activeVehicle?activeVehicle.root.position:player.position;
+  const focus=busPassenger?busPassenger.root.position:inVehicle&&activeVehicle?activeVehicle.root.position:player.position;
   const drawRange=isMobile?190:285;
   const nearAnimationRange=92;
   for(const p of people) {
@@ -3153,6 +3197,7 @@ function updatePedestrians(dt,now) {
 }
 function updatePlayer(dt) {
   if(dialogueOpen||insideStore&&!insideStore.walkable){stopFootsteps();return;}
+  if(busPassenger){stopFootsteps();player.position.copy(busPassenger.root.position);return;}
   if(inVehicle&&activeVehicle){stopFootsteps();player.position.copy(activeVehicle.root.position);return;}
   const f=(keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(keys.has("KeyS")||keys.has("ArrowDown")?1:0);
   const s=(keys.has("KeyD")||keys.has("ArrowRight")?1:0)-(keys.has("KeyA")||keys.has("ArrowLeft")?1:0);
@@ -3196,6 +3241,7 @@ function updateContextHint() {
     setText("#context-hint",staff&&canInteractWithFacilityStaff(staff)?t("interact")+" • "+staff.name:t("facilityExit"));
     return;
   }
+  if(busPassenger){setText("#context-hint",busPassenger.busDoorOpen>0.55&&busPassenger.busDwell>0.25?t("exit")+" • "+t("busRoute"):t("waitBus"));return;}
   if(inVehicle){
     setText("#context-hint",activeVehicle?.emergency
       ?t("exit")+" • WASD • G "+t("sirenLabel")+" • H "+t("hornLabel")
@@ -3209,7 +3255,8 @@ function updateContextHint() {
   if(shop){setText("#context-hint",t("interact")+" • "+shop.title);return;}
   const actor=nearestStoryActor(5);
   if(actor){setText("#context-hint",t("interact")+" • "+actor.name);return;}
-  if(nearestTransitStop()){setText("#context-hint",t("scheduleHint"));return;}
+  const transitStop=nearestTransitStop(7.5);
+  if(transitStop){setText("#context-hint",findOpenBusAtStop(transitStop)?t("boardBus"):t("scheduleHint"));return;}
   setText("#context-hint",isMobile?t("mobile"):t("walk"));
 }
 
@@ -3222,7 +3269,7 @@ function updateMinimap(dt=0,force=false){
   if(!force&&minimapTimer<0.12)return;
   minimapTimer=0;
   const ctx=minimapContext,w=minimapCanvas.width,h=minimapCanvas.height,cx=w/2,cy=h/2;
-  const focus=inVehicle&&activeVehicle?activeVehicle.root.position:player.position;
+  const focus=busPassenger?busPassenger.root.position:inVehicle&&activeVehicle?activeVehicle.root.position:player.position;
   const worldRadius=158,scale=(w*0.44)/worldRadius;
   const px=x=>cx+(x-focus.x)*scale;
   const py=z=>cy+(z-focus.z)*scale;
@@ -3477,7 +3524,13 @@ function animate() {
   }
   const focus=inVehicle&&activeVehicle?activeVehicle.root.position:player.position;
   const cameraHeading=inVehicle&&activeVehicle?activeVehicle.root.rotation.y+vehicleCameraOffset:cameraYaw;
-  if(cameraMode===1&&started&&!insideStore){
+  if(busPassenger){
+    player.visible=false;
+    const eye=new THREE.Vector3(-0.68,1.52,1.1).applyAxisAngle(new THREE.Vector3(0,1,0),busPassenger.root.rotation.y).add(focus);
+    const forward=new THREE.Vector3(Math.sin(busPassenger.root.rotation.y),0,Math.cos(busPassenger.root.rotation.y));
+    camera.position.lerp(eye,0.38);
+    camera.lookAt(eye.clone().addScaledVector(forward,26));
+  }else if(cameraMode===1&&started&&!insideStore){
     player.visible=false;
     let eye,heading=cameraHeading;
     if(inVehicle&&activeVehicle){
