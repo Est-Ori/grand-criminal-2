@@ -1357,7 +1357,7 @@ function applyVehicleModel(vehicle, gltf) {
       vehicle.steeringParts.push({node:o,rest:o.quaternion.clone()});
     }
     if(n.includes("door")){
-      const door={node:o,rest:o.quaternion.clone(),sign:/_fl|_rl|left/.test(n)?1:-1};
+      const door={node:o,rest:o.quaternion.clone(),position:o.position.clone(),sign:/_fl|_rl|left/.test(n)?1:-1};
       vehicle.doors.push(door);
       if(vehicle.kind==="bus")vehicle.busDoorNodes.push(door);
       if(/door_fl|driver_door|door_front_left/.test(n)&&!vehicle.driverDoor){
@@ -2689,6 +2689,18 @@ function updateVehicles(dt) {
       v.doorAngle=THREE.MathUtils.damp(v.doorAngle,v.doorTarget,5.5,dt);
       const swing=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),v.doorAngle);
       v.driverDoor.quaternion.copy(v.driverDoorRest).multiply(swing);
+    }
+    if(v.kind==="bus"){
+      v.busDoorOpen=THREE.MathUtils.damp(v.busDoorOpen,v.doorTarget,6.5,dt);
+      for(const panel of v.busDoorPanels){
+        panel.mesh.position.z=panel.closedZ+panel.offset*v.busDoorOpen;
+      }
+      for(const door of v.busDoorNodes){
+        if(door.position){
+          door.node.position.copy(door.position);
+          door.node.position.z=door.position.z+door.sign*0.42*v.busDoorOpen;
+        }
+      }
     }
     if(v.ai&&v.routeBus){
       const points=v.routePoints;
