@@ -1732,9 +1732,13 @@ function interact() {
   if(insideStore){leaveShop();return;}
   if(insideFacility){leaveFacility();return;}
   if(inVehicle&&activeVehicle){
-    const servicePoint=nearestShop();
-    if(servicePoint&&servicePoint.type==="fuel"&&Math.hypot(activeVehicle.root.position.x-servicePoint.x,activeVehicle.root.position.z-servicePoint.z)<16){
-      enterShop(servicePoint);return;
+    const fuelStation=shopGroups.find(shop=>shop.type==="fuel");
+    if(fuelStation){
+      const fuelDistance=Math.hypot(activeVehicle.root.position.x-fuelStation.x,activeVehicle.root.position.z-fuelStation.z);
+      if(fuelDistance<18){
+        if(Math.abs(activeVehicle.speed)>1.2){toast("Pare o veículo junto às bombas para abastecer.");return;}
+        enterShop(fuelStation);return;
+      }
     }
     inVehicle=false;activeVehicle.speed=0;activeVehicle.velocity.set(0,0,0);activeVehicle.parked=true;activeVehicle.driver.visible=false;
     for(const lamp of activeVehicle.headlights)lamp.intensity=0;
@@ -1946,6 +1950,8 @@ addEventListener("keydown",e=>{
   if(["Space","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();
 });
 addEventListener("keyup",e=>keys.delete(e.code));
+addEventListener("pagehide",saveGameState);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveGameState();});
 renderer.domElement.addEventListener("click",()=>{if(started&&!paused&&!isMobile)renderer.domElement.requestPointerLock?.();});
 addEventListener("mousemove",e=>{if(document.pointerLockElement===renderer.domElement){if(inVehicle)vehicleCameraOffset-=e.movementX*0.002;else cameraYaw-=e.movementX*0.002;cameraPitch=THREE.MathUtils.clamp(cameraPitch-e.movementY*0.0015,-0.18,0.58);}});
 let lookPointer=null,lastTouchX=0,lastTouchY=0;
