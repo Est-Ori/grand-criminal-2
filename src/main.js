@@ -109,7 +109,7 @@ function makeCar(color=0x30495b,withDriver=true){
 }
 for(let i=0;i<(mobile?12:28);i++){
  const car=makeCar(carColors[i%carColors.length]),axis=i%2?"x":"z",lane=(Math.floor(i/2)%7-3)*90+(i%3-1)*3,dir=i%4<2?1:-1;
- car.userData={axis,lane,dir,speed:7+rand()*9,ai:true};if(axis==="x")car.position.set((rand()-.5)*1200,0,lane);else car.position.set(lane,0,(rand()-.5)*1200);
+ car.userData={axis,lane,dir,speed:7+rand()*9,ai:i>=4};if(axis==="x")car.position.set((rand()-.5)*1200,0,lane);else car.position.set(lane,0,(rand()-.5)*1200);
  car.rotation.y=axis==="x"?(dir>0?Math.PI/2:-Math.PI/2):(dir>0?Math.PI:0);scene.add(car);traffic.push(car);
 }
 // One motorcycle is available near the central plaza.
@@ -189,7 +189,7 @@ $("#start").addEventListener("click",audioStart);
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),now=clock.elapsedTime;
  if(started&&!paused){
-  const f=(keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(keys.has("KeyS")||keys.has("ArrowDown")?.75:0);
+  const f=(keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(keys.has("KeyS")||keys.has("ArrowDown")?0.75:0);
   const s=(keys.has("KeyD")||keys.has("ArrowRight")?1:0)-(keys.has("KeyA")||keys.has("ArrowLeft")?1:0);
   if(inCar&&activeCar){
    const max=activeCar.userData.bike?24:32,acc=activeCar.userData.bike?16:12;
