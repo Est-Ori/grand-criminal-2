@@ -9,45 +9,57 @@ Os modelos são carregados como GLB e as superfícies PBR como KTX2 pelo navegad
 | Protagonista | Casual Walker | Rig humanoide de 56 ossos; animações idle, walk, wave e look-around |
 | Personagens da história e pedestres | Hiker e Road Worker | Personagens rigados com animações |
 
-## Cidade e trânsito
+## Arquitetura e cidade
 
-| Uso | Modelo | Dimensões aproximadas |
+| Uso | Modelo | Página |
+|---|---|---|
+| Torres comerciais | Office Tower | https://tevy.dev/models/office-tower |
+| Edifícios residenciais altos | Korean Apartment Tower | https://tevy.dev/models/korean-apartment-tower |
+| Edifícios estreitos | Pencil Building | https://tevy.dev/models/pencil-building |
+| Fachadas comerciais mistas | Mixed Tenant Block, Storefront Module | https://tevy.dev/models/mixed-tenant-block · https://tevy.dev/models/storefront-module |
+| Blocos residenciais | Apartment Block, Korean Villa Block | https://tevy.dev/models/apartment-block · https://tevy.dev/models/korean-villa-block |
+| Marco urbano | Town Hall | https://tevy.dev/models/town-hall |
+| Mercado e posto | Supermarket Shell, Fuel Station Canopy | https://tevy.dev/models/supermarket-shell · https://tevy.dev/models/fuel-station |
+| Mobiliário de rua | City Street Lamp, Traffic Light, Glass Bus Shelter, Public Waste Bin, Park Bench, Fire Hydrant, Bollards e sinalização | https://tevy.dev/models/city-street-lamp · https://tevy.dev/models/traffic-light · https://tevy.dev/models/glass-bus-shelter · https://tevy.dev/models/waste-bin |
+
+## Veículos
+
+| Uso | Modelo | Dimensões de origem |
 |---|---|---:|
-| Torres comerciais | Office Tower | 46,6 × 70,9 × 29,3 m |
-| Edifícios residenciais | Korean Apartment Tower | 42,24 × 63,2 × 18,5 m |
-| Edifícios estreitos | Pencil Building | 8,24 × 36,45 × 13,81 m |
-| Mercado | Supermarket Shell | Ajustado ao lote da loja |
-| Carros | Family Sedan e City Taxi | Sedã: 2,1 × 1,45 × 4,91 m |
-| Picape | Pickup Truck | 1,9 × 1,82 × 5,3 m |
+| Carro familiar | Family Sedan | 2,1 × 1,45 × 4,91 m |
+| Táxi | City Taxi | 1,75 × 1,73 × 4,7 m |
+| Picape | Pickup Truck | 2,21 × 1,82 × 5,3 m |
+| SUV | Mid-Size SUV | 2,14 × 1,7 × 4,65 m |
+| Hatch | Five-Door Hatchback | 2,03 × 1,47 × 4,1 m |
+| Minivan | Family Minivan | 2,25 × 1,74 × 5,15 m |
 | Motocicleta | Sport Motorcycle | 0,7 × 1,09 × 2,05 m |
-| Ônibus urbano | Low-Floor City Bus | 2,89 × 3,1 × 12,4 m |
-| Luminárias viárias | City Street Lamp | 0,47 × 9,12 × 3,42 m |
-| Semáforos de pedestres | Traffic Light | 0,58 × 3,51 × 0,73 m |
-| Abrigo de ônibus | Glass Bus Shelter | 4,64 × 2,5 × 1,66 m |
-| Bancos, jardineiras e hidrantes | Park Bench, Concrete Planter e Fire Hydrant | Modelos CC0 LOD2 |
-
-Páginas de origem: https://tevy.dev/models/casual-walker · https://tevy.dev/models/hiker · https://tevy.dev/models/road-worker · https://tevy.dev/models/office-tower · https://tevy.dev/models/korean-apartment-tower · https://tevy.dev/models/pencil-building · https://tevy.dev/models/supermarket-shell · https://tevy.dev/models/family-sedan · https://tevy.dev/models/city-taxi · https://tevy.dev/models/pickup-truck · https://tevy.dev/models/sport-motorcycle · https://tevy.dev/models/city-bus · https://tevy.dev/models/city-street-lamp · https://tevy.dev/models/traffic-light · https://tevy.dev/models/glass-bus-shelter · https://tevy.dev/models/park-bench · https://tevy.dev/models/concrete-planter · https://tevy.dev/models/fire-hydrant
+| Ônibus | Low-Floor City Bus | 2,89 × 3,1 × 12,4 m |
+| Viatura | Police Patrol Car | 2,13 × 1,6 × 5,22 m |
+| Ambulância | Ambulance | 2,55 × 3,01 × 7,29 m |
+| Caminhão de bombeiros | Fire Engine | 3,21 × 3,68 × 10,53 m |
+| Van de entregas | High-Roof Delivery Van | 2,46 × 2,55 × 5,95 m |
 
 ## Materiais PBR
 
-- Worn Asphalt: asfalto de vias, repetição real de 4 m.
-- Concrete Paving Slabs: calçadas, repetição real de 2 m.
-- Worn Concrete: base urbana, repetição real de 2 m.
-- Green Runoff Turf: áreas verdes do parque, não o terreno da cidade.
+- Worn Asphalt: asfalto das vias.
+- Concrete Paving Slabs: calçadas.
+- Worn Concrete: terreno urbano.
+- Green Runoff Turf: gramado da praça central.
 
 Páginas de origem: https://tevy.dev/materials/asphalt · https://tevy.dev/materials/paving-slabs · https://tevy.dev/materials/worn-concrete · https://tevy.dev/materials/runoff-turf
 
 ## Carregamento e desempenho
 
-- O GLTFLoader usa MeshoptDecoder e KTX2Loader, necessários para os modelos e texturas comprimidos.
-- Os modelos escolhem LODs diferentes para computador e celular; fachadas e marcações de rua usam InstancedMesh quando há repetição.
-- Os GLBs e mapas KTX2 são carregados de tevy.dev; a conexão com a internet é necessária. Se um modelo falhar, ficam os modelos alternativos do jogo.
-- O build do projeto é verificado pelo GitHub Actions.
+- O GLTFLoader usa MeshoptDecoder e KTX2Loader para os modelos e mapas comprimidos.
+- Os modelos selecionam LODs diferentes para computador e celular.
+- Fachadas, marcações viárias e faixas de pedestres usam InstancedMesh quando há repetição.
+- Os GLBs e mapas KTX2 são carregados de tevy.dev; é necessária conexão com a internet. Se um modelo falhar, ficam os modelos alternativos do jogo.
+- O build é verificado pelo GitHub Actions.
 
-## Estado real das simulações
+## Estado atual das simulações
 
-- A direção usa um modelo cinemático de bicicleta com aceleração progressiva, marcha à ré, frenagem e direção dependente da velocidade; não é ainda uma simulação completa de suspensão e pneus.
+- A direção usa um modelo cinemático com aceleração progressiva, marcha à ré, frenagem, grip lateral e inclinação da carroceria; não é uma simulação completa de suspensão, pneus e deformação.
 - As colisões de pedestres, prédios e veículos usam círculos e caixas orientadas (OBB/SAT), não corpos rígidos com deformação.
-- O trânsito segue rotas em faixas e reduz a velocidade diante de obstáculos; ainda não é uma simulação completa de regras, semáforos ou navegação urbana.
+- O trânsito segue rotas em faixas e respeita fases de semáforos; ainda não existe navegação urbana complexa com mudança de faixa e rotas dinâmicas.
 - O áudio de motor, passos e ambiente é sintetizado via Web Audio, não gravações de estúdio.
-- Lojas, compras, oficina e duas sequências iniciais de missões estão implementadas; sistemas de conteúdo maiores ainda precisam ser desenvolvidos.
+- O mercado, a oficina, o ateliê, o posto, compras, abastecimento e duas sequências iniciais de missões estão implementados; os catálogos e atividades ainda podem ser expandidos.
