@@ -490,13 +490,30 @@ function replaceWithCharacter(target, gltf, scale, actorRef) {
   if(actorRef){actorRef.mixer=actor.mixer;actorRef.actions=actor.actions;actorRef.current=actor.current;actorRef.model=actor.model;}
   return actor;
 }
-function applyBuildingModel(anchor, gltf, scale = 1) {
-  const clone = gltf.scene.clone(true); prepModel(clone); clone.position.set(anchor.x,0,anchor.z); clone.scale.setScalar(scale);
+function fitModelToDimensions(root, target) {
+  root.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(root);
+  const size = bounds.getSize(new THREE.Vector3());
+  const center = bounds.getCenter(new THREE.Vector3());
+  if (size.x < 0.001 || size.y < 0.001 || size.z < 0.001) return;
+  const scale = new THREE.Vector3(target.x / size.x, target.y / size.y, target.z / size.z);
+  root.scale.copy(scale);
+  root.position.set(-center.x * scale.x, -bounds.min.y * scale.y, -center.z * scale.z);
+  root.updateMatrixWorld(true);
+}
+function applyBuildingModel(anchor, gltf) {
+  const clone = gltf.scene.clone(true); prepModel(clone);
+  fitModelToDimensions(clone, new THREE.Vector3(anchor.w, anchor.h, anchor.d));
+  clone.position.add(new THREE.Vector3(anchor.x, 0, anchor.z));
   if(anchor.kind==="pencil") clone.rotation.y=rand()>0.5?0:Math.PI/2;
   scene.add(clone); anchor.fallback.visible=false;
 }
 function applyVehicleModel(vehicle, gltf) {
   const clone = gltf.scene.clone(true); prepModel(clone);
+  const target = vehicle.kind === "bike"
+    ? new THREE.Vector3(0.7, 1.1, 2.05)
+    : new THREE.Vector3(2.05, 1.65, 4.8);
+  fitModelToDimensions(clone, target);
   vehicle.root.add(clone); vehicle.model=clone; vehicle.fallback.visible=false;
   clone.traverse(o=>{
     const n=o.name.toLowerCase();
@@ -529,7 +546,7 @@ async function loadProductionAssets() {
   }
   for(const anchor of buildingAnchors){
     const model=anchor.kind==="tower"?loadedModels.tower:anchor.kind==="pencil"?loadedModels.pencil:null;
-    if(model) applyBuildingModel(anchor,model,1);
+    if(model) applyBuildingModel(anchor,model);
   }
   if(loadedModels.shop){
     const shop=shopGroups.find(s=>s.type==="market");
