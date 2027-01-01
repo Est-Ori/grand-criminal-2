@@ -1114,9 +1114,9 @@ for(let i=0;i<(isMobile?24:64);i++){
   if(i%2===0)addPedestrian(road+side*(ROAD/2+3.2),along,i,"z");
   else addPedestrian(along,road+side*(ROAD/2+3.2),i,"x");
 }
-function addCrossingPedestrian(startX,z,endX,routeIndex,signalAxis="z"){
-  const fallback=createFallbackPerson(scene,startX,z,[0x526478,0x745c4d,0x4f6c60,0x69566b][routeIndex%4]);
-  const target=new THREE.Vector3(endX,0,z);
+function addCrossingPedestrian(startX,startZ,endX,endZ,routeIndex,signalAxis="z"){
+  const fallback=createFallbackPerson(scene,startX,startZ,[0x526478,0x745c4d,0x4f6c60,0x69566b][routeIndex%4]);
+  const target=new THREE.Vector3(endX,0,endZ);
   const p={
     ...fallback,phase:rand()*6,speed:range(1.05,1.32),
     target,route:[target],routeIndex:0,stopTimer:0,blockedTimer:0,
@@ -1129,13 +1129,17 @@ for(let i=0;i<(isMobile?2:4);i++){
   addPedestrian(Math.cos(angle)*18,Math.sin(angle)*18,100+i,"x");
 }
 const crossings=[
-  [87,10.4,113],[113,110.4,87],[87,-89.6,113],
-  [-87,110.4,-113],[-113,10.4,-87],[113,-89.6,87],
-  [187,210.4,213],[-187,-189.6,-213]
+  [87,10.4,113,10.4,"z"],[113,110.4,87,110.4,"z"],[87,-89.6,113,-89.6,"z"],
+  [-87,110.4,-113,110.4,"z"],[-113,10.4,-87,10.4,"z"],[113,-89.6,87,-89.6,"z"],
+  [187,210.4,213,210.4,"z"],[-187,-189.6,-213,-189.6,"z"],
+  [87,-189.6,113,-189.6,"z"],[-113,210.4,-87,210.4,"z"],
+  [287,10.4,313,10.4,"z"],[-313,-89.6,-287,-89.6,"z"],
+  [10.4,87,10.4,113,"x"],[-189.6,-113,-189.6,-87,"x"],
+  [210.4,287,210.4,313,"x"],[-89.6,-313,-89.6,-287,"x"]
 ];
-for(let i=0;i<(isMobile?4:8);i++){
-  const [startX,z,endX]=crossings[i];
-  addCrossingPedestrian(startX,z,endX,200+i,"z");
+for(let i=0;i<(isMobile?6:16);i++){
+  const [startX,startZ,endX,endZ,axis]=crossings[i];
+  addCrossingPedestrian(startX,startZ,endX,endZ,200+i,axis);
 }
 
 const ASSETS = {
