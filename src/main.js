@@ -147,31 +147,44 @@ const staticColliders = [];
 const buildingAnchors = [];
 const ROAD = 20, GRID = 100, EXTENT = 700;
 
+function addGroundStrip(width,depth,x,z,material,y=-0.015){
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,depth),material);
+  mesh.rotation.x=-Math.PI/2;mesh.position.set(x,y,z);mesh.receiveShadow=true;scene.add(mesh);return mesh;
+}
 function addRoadsAndStreets() {
-  for (let i = -6; i <= 6; i++) {
-    const v = new THREE.Mesh(new THREE.PlaneGeometry(ROAD, 1450), roadMaterial);
-    v.rotation.x = -Math.PI / 2; v.position.set(i * GRID, -0.1, 0); v.receiveShadow = true; scene.add(v);
-    const h = new THREE.Mesh(new THREE.PlaneGeometry(1450, ROAD), roadMaterial);
-    h.rotation.x = -Math.PI / 2; h.position.set(0, -0.095, i * GRID); h.receiveShadow = true; scene.add(h);
-    for (let p = -680; p <= 680; p += 14) {
-      box(scene, 5.5, 0.018, 0.16, M.curb, i * GRID, 0.015, p);
-      box(scene, 0.16, 0.018, 5.5, M.curb, p, 0.015, i * GRID);
-    }
-    for (const sign of [-1, 1]) {
-      for (let p = -650; p <= 650; p += 100) {
-        const x = i * GRID + sign * (ROAD / 2 + 3.1), z = p;
-        box(scene, 5.7, 0.22, 8, M.sidewalk, x, -0.02, z);
-        if (rand() > 0.25) addStreetFurniture(x, z);
-      }
-      for (let p = -650; p <= 650; p += 100) {
-        const x = p, z = i * GRID + sign * (ROAD / 2 + 3.1);
-        box(scene, 8, 0.22, 5.7, M.sidewalk, x, -0.02, z);
+  for(let i=-6;i<=6;i++){
+    const road=i*GRID;
+    addGroundStrip(ROAD,1450,road,0,roadMaterial,-0.105);
+    addGroundStrip(1450,ROAD,0,road,roadMaterial,-0.1);
+    for(const side of [-1,1]){
+      const sideX=road+side*(ROAD/2+3),sideZ=road+side*(ROAD/2+3);
+      addGroundStrip(6,1450,sideX,0,M.sidewalk,-0.012);
+      addGroundStrip(1450,6,0,sideZ,M.sidewalk,-0.012);
+      box(scene,0.24,0.24,1450,M.curb,road+side*(ROAD/2+6.15),0.06,0);
+      box(scene,1450,0.24,0.24,M.curb,0,0.06,road+side*(ROAD/2+6.15));
+      for(let p=-650;p<=650;p+=100){
+        const x=road+side*(ROAD/2+3),z=p;
+        if(rand()>0.28)addStreetFurniture(x,z);
+        const hx=p,hz=road+side*(ROAD/2+3);
+        if(rand()>0.66)addStreetFurniture(hx,hz);
       }
     }
-    for (let p = -600; p <= 600; p += 100) {
-      for (let s = -3; s <= 3; s++) {
-        box(scene, 0.8, 0.022, 5.4, M.curb, i * GRID + s * 1.25, 0.025, p + 12);
-        box(scene, 5.4, 0.022, 0.8, M.curb, p + 12, 0.025, i * GRID + s * 1.25);
+    // Dashed centre markings and continuous lane-edge lines.
+    for(let p=-680;p<=680;p+=15){
+      box(scene,0.13,0.022,5.8,M.curb,road,0.018,p);
+      box(scene,5.8,0.022,0.13,M.curb,p,0.018,road);
+    }
+    for(const side of [-1,1]){
+      for(let p=-680;p<=680;p+=20){
+        box(scene,0.11,0.018,12,M.curb,road+side*7.6,0.018,p);
+        box(scene,12,0.018,0.11,M.curb,p,0.018,road+side*7.6);
+      }
+    }
+    // Zebra crossings at each intersection.
+    for(let p=-600;p<=600;p+=100){
+      for(let stripe=-3;stripe<=3;stripe++){
+        box(scene,ROAD-2,0.024,0.62,M.curb,road,0.025,p+10.4+stripe*1.08);
+        box(scene,0.62,0.024,ROAD-2,M.curb,p+10.4+stripe*1.08,0.025,road);
       }
     }
   }
@@ -620,8 +633,8 @@ async function loadPbrSurface(slug, tileMeters, material, repeatX = 1, repeatY =
 async function loadWorldMaterials() {
   const jobs = [
     loadPbrSurface("asphalt",4,roadMaterial,ROAD/4,1450/4),
-    loadPbrSurface("paving-slabs",2,M.sidewalk,2.8,4),
-    loadPbrSurface("runoff-turf",2,ground.material,180,180)
+    loadPbrSurface("paving-slabs",2,M.sidewalk,3,725),
+    loadPbrSurface("runoff-turf",2,ground.material,360,360)
   ];
   const results=await Promise.allSettled(jobs);
   results.forEach((result,index)=>{
