@@ -427,7 +427,7 @@ function addStoryPerson(id, name, x, z, color) {
   const actor = { id,name,group:fallback.group, label, mixer:null, actions:{}, current:"idle", phase:rand()*3, color };
   storyActors.push(actor); return actor;
 }
-addStoryPerson("joana","JOANA • OFICINA",150,34,0x805a49);
+addStoryPerson("joana","JOANA • OFICINA",142,28,0x805a49);
 addStoryPerson("rafael","RAFAEL • DEPÓSITO",-238,220,0x3d6171);
 addStoryPerson("mateus","MATEUS • MERCADO",42,-56,0x4b6974);
 
@@ -569,15 +569,15 @@ function overlapsPlayerWithVehicle(x,z,r,vehicle) {
   const p=localPointToVehicle(x,z,vehicle);
   return Math.abs(p.x)<vehicle.halfW+r && Math.abs(p.z)<vehicle.halfL+r;
 }
-function canPlayerMove(x,z) {
+function canPlayerMove(x,z,ignoreActor=null) {
   if(Math.abs(x)>EXTENT-12||Math.abs(z)>EXTENT-12)return false;
   const r=0.42;
   for(const c of staticColliders){
     if(x+r>c.x-c.hw&&x-r<c.x+c.hw&&z+r>c.z-c.hd&&z-r<c.z+c.hd)return false;
   }
   for(const v of vehicles){ if(v===activeVehicle)continue; if(overlapsPlayerWithVehicle(x,z,r,v))return false; }
-  for(const p of people){const q=p.group.position;if(Math.hypot(x-q.x,z-q.z)<r+0.34)return false;}
-  for(const p of storyActors){const q=p.group.position;if(Math.hypot(x-q.x,z-q.z)<r+0.4)return false;}
+  for(const p of people){if(p.group===ignoreActor)continue;const q=p.group.position;if(Math.hypot(x-q.x,z-q.z)<r+0.34)return false;}
+  for(const p of storyActors){if(p.group===ignoreActor)continue;const q=p.group.position;if(Math.hypot(x-q.x,z-q.z)<r+0.4)return false;}
   return true;
 }
 function canVehicleMove(vehicle,x,z) {
@@ -616,9 +616,9 @@ function nearestStoryActor(maxDistance=5) {
 }
 function missionTarget() {
   if(missionIndex===0){
-    if(missionStage===0)return new THREE.Vector3(150,0,34);
+    if(missionStage===0)return new THREE.Vector3(142,0,28);
     if(missionStage===1)return new THREE.Vector3(-238,0,220);
-    if(missionStage===2)return new THREE.Vector3(150,0,34);
+    if(missionStage===2)return new THREE.Vector3(142,0,28);
   }
   if(missionIndex===1){
     if(missionStage===0)return new THREE.Vector3(42,0,-56);
@@ -859,7 +859,7 @@ function updatePedestrians(dt,now) {
     if(d<0.7){p.routeIndex=(p.routeIndex+1)%p.route.length;p.target=p.route[p.routeIndex];p.stopTimer=range(0.5,1.8);playActor(p,"idle");continue;}
     if(p.stopTimer>0){p.stopTimer-=dt;playActor(p,"idle");continue;}
     const nx=p.group.position.x+dx/d*p.speed*dt,nz=p.group.position.z+dz/d*p.speed*dt;
-    if(canPlayerMove(nx,nz)){p.group.position.x=nx;p.group.position.z=nz;}
+    if(canPlayerMove(nx,nz,p.group)){p.group.position.x=nx;p.group.position.z=nz;}
     p.group.rotation.y=Math.atan2(dx,dz);playActor(p,"walk");
   }
   for(const a of storyActors){if(a.mixer)a.mixer.update(dt);a.group.rotation.y=Math.sin(now*0.35+a.phase)*0.12;}
