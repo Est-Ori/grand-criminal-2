@@ -1225,7 +1225,7 @@ function updateVehicles(dt) {
       const intersectionIndex=v.dir>0?Math.floor(position/GRID)+1:Math.ceil(position/GRID)-1;
       const intersection=intersectionIndex*GRID;
       const distanceToJunction=(intersection-position)*v.dir;
-      const signal=trafficSignalState(v.axis,performance.now()/1000);
+      const signal=trafficSignalState(v.axis,clock.elapsedTime);
       const brakingDistance=(v.speed*v.speed)/(2*Math.max(1,v.brakeAcceleration||9.2))+4;
       const redApproach=signal!=="green"&&distanceToJunction<Math.max(13,brakingDistance);
       const next=position+v.speed*v.dir*dt;
