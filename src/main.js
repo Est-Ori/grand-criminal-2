@@ -196,6 +196,40 @@ const roadMaterial = mat(0xffffff, 0.98, 0, { map: makeGroundTexture("#292f31", 
 const sidewalkNSMaterial = M.sidewalk.clone();
 const sidewalkEWMaterial = M.sidewalk.clone();
 const staticColliders = [];
+const COLLIDER_GRID_CELL=64;
+let staticColliderGrid=null;
+function invalidateStaticColliderGrid(){staticColliderGrid=null;}
+function addStaticCollider(collider){staticColliders.push(collider);invalidateStaticColliderGrid();return collider;}
+function removeStaticCollider(collider){
+  const index=staticColliders.indexOf(collider);
+  if(index>=0){staticColliders.splice(index,1);invalidateStaticColliderGrid();}
+}
+function rebuildStaticColliderGrid(){
+  const grid=new Map();
+  for(const collider of staticColliders){
+    const minX=Math.floor((collider.x-collider.hw)/COLLIDER_GRID_CELL);
+    const maxX=Math.floor((collider.x+collider.hw)/COLLIDER_GRID_CELL);
+    const minZ=Math.floor((collider.z-collider.hd)/COLLIDER_GRID_CELL);
+    const maxZ=Math.floor((collider.z+collider.hd)/COLLIDER_GRID_CELL);
+    for(let gx=minX;gx<=maxX;gx++)for(let gz=minZ;gz<=maxZ;gz++){
+      const key=gx+":"+gz;
+      let bucket=grid.get(key);if(!bucket){bucket=[];grid.set(key,bucket);}
+      bucket.push(collider);
+    }
+  }
+  staticColliderGrid=grid;
+}
+function getNearbyStaticColliders(x,z,range=16){
+  if(!staticColliderGrid)rebuildStaticColliderGrid();
+  const minX=Math.floor((x-range)/COLLIDER_GRID_CELL),maxX=Math.floor((x+range)/COLLIDER_GRID_CELL);
+  const minZ=Math.floor((z-range)/COLLIDER_GRID_CELL),maxZ=Math.floor((z+range)/COLLIDER_GRID_CELL);
+  const nearby=new Set();
+  for(let gx=minX;gx<=maxX;gx++)for(let gz=minZ;gz<=maxZ;gz++){
+    const bucket=staticColliderGrid.get(gx+":"+gz);
+    if(bucket)for(const collider of bucket)nearby.add(collider);
+  }
+  return nearby;
+}
 const cameraOcclusionBoxes = [];
 const buildingAnchors = [];
 const parkGrassMaterial = mat(0x65745e, 0.98);
@@ -1505,7 +1539,7 @@ function obbOverlapsObb(a,b) {
 function canPlayerMove(x,z,ignoreActor=null) {
   if(Math.abs(x)>EXTENT-12||Math.abs(z)>EXTENT-12)return false;
   const r=0.42;
-  for(const c of staticColliders){
+  for(const c of getNearbyStaticColliders(x,z,5)){
     if(x+r>c.x-c.hw&&x-r<c.x+c.hw&&z+r>c.z-c.hd&&z-r<c.z+c.hd)return false;
   }
   for(const v of vehicles){ if(v===activeVehicle)continue; if(circleOverlapsVehicle(x,z,r,v))return false; }
@@ -1517,7 +1551,7 @@ function canPlayerMove(x,z,ignoreActor=null) {
 function canVehicleMove(vehicle,x,z) {
   if(Math.abs(x)>EXTENT-12||Math.abs(z)>EXTENT-12)return false;
   const candidate={x,z,yaw:vehicle.root.rotation.y,halfW:vehicle.halfW+0.12,halfL:vehicle.halfL+0.18};
-  for(const c of staticColliders){
+  for(const c of getNearbyStaticColliders(x,z,Math.max(14,candidate.halfL+candidate.halfW+4))){
     if(obbOverlapsAabb(candidate.x,candidate.z,candidate.halfW,candidate.halfL,candidate.yaw,c))return false;
   }
   for(const other of vehicles){
@@ -1598,7 +1632,7 @@ function leaveFacility(){
   const facility=insideFacility,anchor=facility.anchor;
   facility.room.visible=false;
   for(const collider of facility.interiorColliders){
-    const index=staticColliders.indexOf(collider);if(index>=0)staticColliders.splice(index,1);
+    removeStaticCollider(collider);
     const cameraIndex=cameraOcclusionBoxes.indexOf(collider);if(cameraIndex>=0)cameraOcclusionBoxes.splice(cameraIndex,1);
   }
   staticColliders.push(anchor.collider);cameraOcclusionBoxes.push(anchor.collider);
@@ -1748,7 +1782,7 @@ function enterShop(shop) {
   if(!shop.returnPosition)shop.returnPosition=player.position.clone();
   if(shop.walkable){
     for(const collider of shop.exteriorColliders){
-      const index=staticColliders.indexOf(collider);if(index>=0)staticColliders.splice(index,1);
+      removeStaticCollider(collider);
     }
     for(const collider of shop.interiorColliders)staticColliders.push(collider);
     player.position.set(shop.x,0,shop.z-3.2);
@@ -1767,7 +1801,7 @@ function leaveShop() {
   if(leaving.externalModel)leaving.externalModel.visible=true;
   if(leaving.walkable){
     for(const collider of leaving.interiorColliders){
-      const index=staticColliders.indexOf(collider);if(index>=0)staticColliders.splice(index,1);
+      removeStaticCollider(collider);
     }
     for(const collider of leaving.exteriorColliders)staticColliders.push(collider);
   }
