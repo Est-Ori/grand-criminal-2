@@ -346,7 +346,7 @@ function makeFallbackHumanoid(parent, clothingColor = 0x263b45, skinColor = 0xb8
   const shirt = mat(clothingColor, 0.88), pants = mat(0x22282c, 0.92), skin = mat(skinColor, 0.78);
   const shoe = mat(0x151a1c, 0.9), hair = mat(0x292321, 0.95);
   const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.235, 0.46, 5, 12), shirt);
-  torso.position.y = 1.19; torso.castShadow = true; root.add(torso);
+  torso.userData.clothing=true;torso.position.y = 1.19; torso.castShadow = true; root.add(torso);
   cylinder(root,0.09,0.1,0.14,skin,0,1.54,0,10);
   const head = sphere(root,0.215,skin,0,1.78,0.015); head.scale.set(0.88,1.08,0.91);
   const hairCap = sphere(root,0.219,hair,0,1.91,-0.005); hairCap.scale.set(0.9,0.55,0.94);
@@ -358,7 +358,7 @@ function makeFallbackHumanoid(parent, clothingColor = 0x263b45, skinColor = 0xb8
   for (const side of [-1,1]) {
     const pivot = new THREE.Group(); pivot.position.set(side*0.31,1.43,0); root.add(pivot);
     const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.085,0.34,4,9),shirt);
-    upper.position.y=-0.23; upper.rotation.z=side*-0.08; upper.castShadow=true; pivot.add(upper);
+    upper.userData.clothing=true;upper.position.y=-0.23; upper.rotation.z=side*-0.08; upper.castShadow=true; pivot.add(upper);
     const hand = sphere(pivot,0.082,skin,0,-0.49,0.01);
     arms.push(pivot);
   }
@@ -511,7 +511,7 @@ addStoryPerson("mateus","MATEUS • MERCADO",42,-56,0x4b6974);
 
 function addPedestrian(x, z, routeIndex) {
   const fallback = createFallbackPerson(scene, x, z, [0x465e70,0x66594e,0x536b58,0x6c596a][routeIndex%4]);
-  const p = { ...fallback, phase:rand()*6, speed:range(0.45,0.85), target:null, stopTimer:range(0,2) };
+  const p = { ...fallback, phase:rand()*6, speed:range(1.05,1.42), target:null, stopTimer:range(0,2) };
   const way = (routeIndex % 2 === 0)
     ? [new THREE.Vector3(x,0,z),new THREE.Vector3(x+range(4,9),0,z+range(-5,5)),new THREE.Vector3(x,0,z+range(-8,-4))]
     : [new THREE.Vector3(x,0,z),new THREE.Vector3(x+range(-5,5),0,z+range(4,9)),new THREE.Vector3(x+range(-6,6),0,z)];
@@ -839,6 +839,7 @@ function buyStoreItem(id,shop) {
   else if(id==="snack"){energy=Math.min(100,energy+45);toast(t("bought")+" • energia "+Math.round(energy)+"%");}
   else if(id==="outfit"){
     const tint=rand()>0.5?0x344e66:0x675248;M.shirt.color.setHex(tint);
+    playerFallback.traverse(o=>{if(o.isMesh&&o.userData.clothing&&o.material){o.material.color.setHex(tint);}});
     if(playerActor.model)playerActor.model.traverse(o=>{if(o.isMesh&&o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(m.color&&/shirt|hood|top|jacket|cloth/i.test(o.name+" "+m.name))m.color.setHex(tint);}}});
     toast(t("bought"));
   }
@@ -1002,7 +1003,7 @@ function updateVehicles(dt) {
       }
 
       const speedRatio = THREE.MathUtils.clamp(Math.abs(v.speed) / v.maxForwardSpeed, 0, 1);
-      const maxSteerAngle = THREE.MathUtils.lerp(v.kind === "bike" ? 0.42 : 0.52, v.kind === "bike" ? 0.17 : 0.19, speedRatio);
+      const maxSteerAngle = (v.kind === "bike" ? 0.44 : 0.52) / (1 + (v.speed * v.speed) / 60);
       const desiredSteer = steerInput * maxSteerAngle;
       v.steeringAngle = THREE.MathUtils.damp(v.steeringAngle, desiredSteer, 7.5, dt);
 
@@ -1023,7 +1024,7 @@ function updateVehicles(dt) {
       player.position.copy(v.root.position);
 
       if (v.kind === "bike") {
-        const lean = -steerInput * THREE.MathUtils.clamp(Math.abs(v.speed) / 20, 0, 1) * 0.16;
+        const lean = -v.steeringAngle * THREE.MathUtils.clamp(Math.abs(v.speed) / 22, 0, 1) * 0.42;
         v.root.rotation.z = THREE.MathUtils.damp(v.root.rotation.z, lean, 4.5, dt);
       }
       if (v.steeringParts) {
@@ -1081,7 +1082,7 @@ function updatePlayer(dt) {
   if(dir.lengthSq()>0)dir.normalize();
   const sprint=(keys.has("ShiftLeft")||keys.has("ShiftRight"))&&energy>0.5;
   if(sprint)energy=Math.max(0,energy-dt*18);else energy=Math.min(100,energy+dt*11);
-  playerSpeed=THREE.MathUtils.damp(playerSpeed,dir.length()*(sprint?8.1:5.8),8,dt);
+  playerSpeed=THREE.MathUtils.damp(playerSpeed,dir.length()*(sprint?2.35:1.38),8,dt);
   const nx=player.position.x+dir.x*playerSpeed*dt,nz=player.position.z+dir.z*playerSpeed*dt;
   if(canPlayerMove(nx,player.position.z))player.position.x=nx;
   if(canPlayerMove(player.position.x,nz))player.position.z=nz;
@@ -1092,7 +1093,7 @@ function updatePlayer(dt) {
     pLegs.forEach((leg,i)=>leg.rotation.x=moving?Math.sin(performance.now()*0.009+i*Math.PI)*0.58:THREE.MathUtils.damp(leg.rotation.x,0,9,dt));
     pArms.forEach((arm,i)=>arm.rotation.x=moving?-Math.sin(performance.now()*0.009+i*Math.PI)*0.32:THREE.MathUtils.damp(arm.rotation.x,0,9,dt));
   }
-  if(moving){footstepTime-=dt;if(footstepTime<=0){playFootstep();footstepTime=0.42;}}
+  if(moving){footstepTime-=dt;if(footstepTime<=0){playFootstep();footstepTime=sprint?0.34:0.47;}}
 }
 function updateMarker(now) {
   const target=missionTarget();
