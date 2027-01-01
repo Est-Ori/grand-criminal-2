@@ -937,35 +937,37 @@ function addImportedSidewalkModules(){
     }
   }
 }
-function addImportedStreetProps(){
-  if(loadedModels.horizontalSignal){
-    for(let i=0;i<trafficSignals.length;i+=4){
-      const signal=trafficSignals[i];
-      const model=loadedModels.horizontalSignal.scene.clone(true);prepModel(model);
-      fitModelToDimensions(model,new THREE.Vector3(5.21,6.06,0.66));
-      model.position.set(signal.x,0,signal.z);
-      model.rotation.y=signal.yaw;
-      model.traverse(object=>{
-        if(!object.isMesh||!object.material)return;
-        const source=Array.isArray(object.material)?object.material:[object.material];
-        const cloned=source.map(original=>{
-          const material=original.clone();
-          const name=(object.name+" "+(material.name||"")).toLowerCase();
-          if(/red/.test(name))signal.modelLamps.red.push(material);
-          else if(/amber|yellow/.test(name))signal.modelLamps.amber.push(material);
-          else if(/green/.test(name))signal.modelLamps.green.push(material);
-          return material;
-        });
-        object.material=Array.isArray(object.material)?cloned:cloned[0];
+function addImportedSignalModels(){
+  if(!loadedModels.horizontalSignal)return;
+  for(let i=0;i<trafficSignals.length;i+=4){
+    const signal=trafficSignals[i];
+    const model=loadedModels.horizontalSignal.scene.clone(true);prepModel(model);
+    fitModelToDimensions(model,new THREE.Vector3(5.21,6.06,0.66));
+    model.position.set(signal.x,0,signal.z);
+    model.rotation.y=signal.yaw;
+    model.traverse(object=>{
+      if(!object.isMesh||!object.material)return;
+      const source=Array.isArray(object.material)?object.material:[object.material];
+      const cloned=source.map(original=>{
+        const material=original.clone();
+        const name=(object.name+" "+(material.name||"")).toLowerCase();
+        if(/red/.test(name))signal.modelLamps.red.push(material);
+        else if(/amber|yellow/.test(name))signal.modelLamps.amber.push(material);
+        else if(/green/.test(name))signal.modelLamps.green.push(material);
+        if(/lamp|signal|light/.test(name))material.emissiveIntensity=Math.min(material.emissiveIntensity||0.25,0.25);
+        return material;
       });
-      scene.add(model);
-      signal.body.visible=false;
-      signal.lampGroup.position.y=2.05;
-      signal.redBulb.position.set(-0.43,5.38,0.42);
-      signal.amberBulb.position.set(0,5.38,0.42);
-      signal.greenBulb.position.set(0.43,5.38,0.42);
-    }
+      object.material=Array.isArray(object.material)?cloned:cloned[0];
+    });
+    scene.add(model);
+    signal.body.visible=false;
+    signal.lampGroup.position.y=0;
+    signal.redBulb.position.set(-0.43,5.38,0.42);
+    signal.amberBulb.position.set(0,5.38,0.42);
+    signal.greenBulb.position.set(0.43,5.38,0.42);
   }
+}
+function addImportedStreetProps(){
   if(loadedModels.stopSign){
     const stops=[[-52,113,Math.PI/2],[148,-113,-Math.PI/2],[-248,-13,0],[352,113,Math.PI],[ -452,-113,0],[452,213,Math.PI/2]];
     for(const [x,z,yaw] of stops){
@@ -1005,6 +1007,7 @@ function addImportedStreetProps(){
     createTrafficSignal(ix-13,iz+13,0,"z");
     createTrafficSignal(ix+13,iz-13,Math.PI,"z");
   }
+  addImportedSignalModels();
   const planters=[[-25,-25],[-25,25],[25,-25],[25,25],[-25,0],[25,0],[0,-25],[0,25]];
   for(const [x,z] of planters)place("planter",new THREE.Vector3(2,1.25,1),{x,z},rand()*Math.PI*2,{hw:1,hd:0.55});
   const benches=[[-20,-25],[-10,-25],[0,-25],[10,-25],[20,-25]];
