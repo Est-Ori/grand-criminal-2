@@ -81,7 +81,7 @@ app.innerHTML = [
   '<section id="hud" class="hidden"><div class="hud-brand">GRAND CRIMINAL <b>II</b><small id="district"></small><small id="game-clock"></small></div><div id="mission-card"><small id="mission-label"></small><strong id="mission-text"></strong><div id="mission-progress"></div></div><div id="money"></div><div id="energy"><span>VIGOR</span><i><b id="energy-fill"></b></i></div><canvas id="minimap" width="192" height="192" aria-label="Mapa da cidade"></canvas><div id="vehicle-gauge" class="hidden"><div><strong id="speed-value">000</strong><small>KM/H</small></div><b id="gear-value">N</b><span>VELOCIDADE</span><i class="condition-meter"><b id="condition-fill"></b></i><i class="fuel-meter"><b id="fuel-fill"></b></i></div><div id="context-hint"></div><button id="pause">Ⅱ</button></section>',
   '<section id="store-panel" class="overlay hidden"><div class="panel store-panel"><button id="store-close" class="close">×</button><div class="eyebrow" id="store-eyebrow">COMÉRCIO LOCAL</div><h2 id="store-title"></h2><p id="store-description"></p><div id="store-items"></div><div class="store-footer"><span id="store-balance"></span><button id="store-leave" class="secondary"></button></div></div></section>',
   '<section id="pause-screen" class="screen hidden"><div class="panel pause-panel"><div class="eyebrow">GRAND CRIMINAL II</div><h2 id="paused-title"></h2><button id="resume" class="primary"></button><button id="pause-options" class="secondary">OPÇÕES</button><button id="to-title" class="secondary">TELA INICIAL</button></div></section>',
-  '<section id="mobile-controls" class="hidden"><div class="move-pad"><button data-key="KeyW" class="up">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div><div class="action-pad"><button id="mobile-sprint" data-key="ShiftLeft">RUN</button><button id="mobile-camera">CAM</button><button id="mobile-interact">E</button><button id="mobile-brake">■</button></div></section>',
+  '<section id="mobile-controls" class="hidden"><div class="move-pad"><button data-key="KeyW" class="up">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div><div class="action-pad"><button id="mobile-sprint" data-key="ShiftLeft">RUN</button><button id="mobile-camera">CAM</button><button id="mobile-interact">E</button><button id="mobile-brake">■</button></div><button id="mobile-horn" class="hidden">BUZINA</button></section>',
   '<section id="dialogue-panel" class="dialogue-panel hidden" role="dialog" aria-modal="true" aria-labelledby="dialogue-speaker"><div class="dialogue-card"><div class="dialogue-accent"></div><div class="dialogue-meta"><span id="dialogue-chapter">ALAMEDA CITY</span><span id="dialogue-counter">1 / 1</span></div><div class="dialogue-speaker-row"><div id="dialogue-avatar" class="dialogue-avatar">?</div><div><small>CONVERSA</small><h2 id="dialogue-speaker"></h2></div></div><p id="dialogue-line"></p><button id="dialogue-next" class="primary">CONTINUAR <span>↵</span></button><small class="dialogue-hint">E / ENTER</small></div></section>',
   '<div id="toast" class="hidden"></div>'
 ].join("");
@@ -2281,6 +2281,25 @@ function updateEngineSound(speed,proximity=0,vehicle=null){
   playSample(selected,playback,Math.min(0.74,proximity*(vehicle===activeVehicle?0.68:0.34)));
   realSfx.currentEngine=selected;
 }
+function playVehicleHorn(){
+  if(!started||paused||!inVehicle||!activeVehicle){toast("Entre em um veículo para usar a buzina.");return;}
+  initAudio();
+  const ctx=audio?.ctx;if(!ctx)return;
+  if(ctx.state==="suspended")ctx.resume();
+  const now=ctx.currentTime,output=ctx.createGain();
+  const level=activeVehicle.kind==="bike"?0.065:0.095;
+  output.gain.setValueAtTime(0.0001,now);
+  output.gain.exponentialRampToValueAtTime(level,now+0.025);
+  output.gain.setValueAtTime(level,now+0.19);
+  output.gain.exponentialRampToValueAtTime(0.0001,now+0.42);
+  output.connect(audio.master);
+  const frequencies=activeVehicle.kind==="bike"?[520]:activeVehicle.kind==="bus"?[330,495]:[410,515];
+  for(const frequency of frequencies){
+    const oscillator=ctx.createOscillator();
+    oscillator.type="triangle";oscillator.frequency.setValueAtTime(frequency,now);
+    oscillator.connect(output);oscillator.start(now);oscillator.stop(now+0.43);
+  }
+}
 function applyVolume() {
   if(audio)audio.master.gain.setTargetAtTime(settings.volume,audio.ctx.currentTime,0.05);
   if(realSfx){
@@ -2329,13 +2348,14 @@ function toggleCameraMode(){
 function setPaused(value) {
   if(dialogueOpen)return;
   paused=value;$("#pause-screen").classList.toggle("hidden",!paused);
-  if(paused){keys.clear();stopFootsteps();if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.carStart,realSfx.bikeIdle,realSfx.bikeStart,realSfx.busIdle])stopSample(sample);realSfx.currentEngine=null;}document.exitPointerLock?.();}
+  if(paused){$("#mobile-horn").classList.add("hidden");keys.clear();stopFootsteps();if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.carStart,realSfx.bikeIdle,realSfx.bikeStart,realSfx.busIdle])stopSample(sample);realSfx.currentEngine=null;}document.exitPointerLock?.();}
 }
 
 const keys=new Set();
 addEventListener("keydown",e=>{
   if(dialogueOpen){if(["Enter","Space","KeyE"].includes(e.code)){e.preventDefault();advanceDialogue();}else if(e.code==="Escape"){e.preventDefault();closeDialogue();}return;}
   if(e.code==="Escape"&&started&&!insideStore){setPaused(!paused);return;}
+  if(e.code==="KeyH"&&!e.repeat&&started&&!paused){playVehicleHorn();return;}
   if(e.code==="KeyV"&&!e.repeat&&started&&!paused&&!insideStore){toggleCameraMode();return;}
   keys.add(e.code);
   if(e.code==="KeyE"&&!e.repeat&&started&&!paused)interact();
@@ -2362,6 +2382,7 @@ for(const btn of document.querySelectorAll("[data-key]")){
   for(const ev of ["pointerup","pointercancel","lostpointercapture"])btn.addEventListener(ev,()=>keys.delete(code));
 }
 $("#mobile-interact").onclick=interact;
+$("#mobile-horn").onclick=playVehicleHorn;
 $("#dialogue-next").onclick=advanceDialogue;
 $("#mobile-camera").onclick=()=>toggleCameraMode();
 $("#mobile-brake").onpointerdown=()=>keys.add("Space");
@@ -2604,6 +2625,7 @@ function updateMarker(now) {
   else missionMarker.visible=false;
 }
 function updateContextHint() {
+  if(isMobile)$("#mobile-horn").classList.toggle("hidden",!inVehicle||!started||paused||dialogueOpen);
   if(dialogueOpen)return;
   if(insideStore){setText("#context-hint",t("leave"));return;}
   if(insideFacility){
