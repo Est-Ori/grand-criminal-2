@@ -560,6 +560,35 @@ function applyVehicleModel(vehicle, gltf) {
     if(n.includes("steer_fl")||n.includes("steer_fr")||n.includes("fork")) vehicle.steeringParts=(vehicle.steeringParts||[]).concat(o);
   });
 }
+async function loadPbrSurface(slug, tileMeters, material, repeatX = 1, repeatY = 1) {
+  const base = "https://tevy.dev/materials/" + slug + "/v1/";
+  const [color, normal, orm] = await Promise.all([
+    ktx2Loader.loadAsync(base + "color-1k.ktx2"),
+    ktx2Loader.loadAsync(base + "normal-1k.ktx2"),
+    ktx2Loader.loadAsync(base + "orm-1k.ktx2")
+  ]);
+  for (const texture of [color,normal,orm]) {
+    texture.wrapS=THREE.RepeatWrapping;texture.wrapT=THREE.RepeatWrapping;
+    texture.repeat.set(repeatX,repeatY);texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  }
+  color.colorSpace=THREE.SRGBColorSpace;
+  material.map=color;material.normalMap=normal;material.roughnessMap=orm;material.metalnessMap=orm;
+  material.color.setHex(0xffffff);material.needsUpdate=true;
+  console.info("Material PBR carregado:",slug,"escala",tileMeters,"m");
+}
+async function loadWorldMaterials() {
+  const jobs = [
+    loadPbrSurface("asphalt",4,roadMaterial,ROAD/4,1450/4),
+    loadPbrSurface("paving-slabs",2,M.sidewalk,2.8,4),
+    loadPbrSurface("runoff-turf",2,ground.material,180,180)
+  ];
+  const results=await Promise.allSettled(jobs);
+  results.forEach((result,index)=>{
+    if(result.status==="rejected")console.warn("Material PBR não carregou; mantendo alternativa procedural.",index,result.reason);
+  });
+}
+loadWorldMaterials();
+
 async function loadProductionAssets() {
   const jobs = Object.entries(ASSETS).map(async ([key,url])=>{
     try { loadedModels[key]=await loadGLB(url); prepModel(loadedModels[key].scene); }
