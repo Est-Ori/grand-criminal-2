@@ -1416,7 +1416,7 @@ function interact() {
         vehicle.chassis.add(headlight);vehicle.chassis.add(target);vehicle.headlights.push(headlight);
       }
     }
-    vehicle.doorTarget=1;vehicle.doorCloseTimer=0.85;
+    vehicle.doorTarget=1;vehicle.doorCloseTimer=0.85;startVehicleSound(vehicle);
     player.visible=false;player.position.copy(vehicle.root.position);toast("Veículo ocupado.");return;
   }
   const shop=nearestShop();
@@ -1431,23 +1431,75 @@ function interact() {
 }
 
 let audio = null;
+let realSfx = null;
+const SOUND_ASSETS = {
+  carDrive:"https://sfxmint.com/dl/mechanical-engine-87.mp3",
+  carIdle:"https://sfxmint.com/dl/mechanical-engine-88.mp3",
+  carStart:"https://sfxmint.com/dl/mechanical-engine-93.mp3",
+  bikeIdle:"https://sfxmint.com/dl/motorcycle-idle-07.mp3",
+  bikeStart:"https://sfxmint.com/dl/motorcycle-start-09.mp3",
+  busIdle:"https://sfxmint.com/dl/car-engine-start-12.mp3",
+  footsteps:"https://sfxmint.com/dl/footsteps-concrete-45.mp3"
+};
+function makeSample(url,loop=false){
+  const sample=new Audio(url);
+  sample.preload="auto";sample.loop=loop;sample.volume=0;
+  return sample;
+}
+function initRealSfx(){
+  if(realSfx)return;
+  realSfx={
+    carDrive:makeSample(SOUND_ASSETS.carDrive,true),
+    carIdle:makeSample(SOUND_ASSETS.carIdle,true),
+    carStart:makeSample(SOUND_ASSETS.carStart,false),
+    bikeIdle:makeSample(SOUND_ASSETS.bikeIdle,true),
+    bikeStart:makeSample(SOUND_ASSETS.bikeStart,false),
+    busIdle:makeSample(SOUND_ASSETS.busIdle,true),
+    footsteps:makeSample(SOUND_ASSETS.footsteps,true),
+    currentEngine:null
+  };
+}
+function playSample(sample,rate=1,volume=1){
+  if(!sample)return;
+  sample.playbackRate=THREE.MathUtils.clamp(rate,0.68,1.55);
+  sample.volume=THREE.MathUtils.clamp(settings.volume*volume,0,1);
+  if(sample.paused)sample.play().catch(()=>{});
+}
+function stopSample(sample,reset=false){
+  if(!sample)return;
+  sample.pause();
+  if(reset){try{sample.currentTime=0;}catch{}}
+}
+function startVehicleSound(vehicle){
+  if(!realSfx||!vehicle)return;
+  const start=vehicle.kind==="bike"?realSfx.bikeStart:realSfx.carStart;
+  for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.bikeIdle,realSfx.busIdle])stopSample(sample,true);
+  realSfx.currentEngine=null;
+  stopSample(start,true);playSample(start,1,0.75);
+}
 function initAudio() {
   if(audio)return;
   const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
   const ctx=new Ctx(),master=ctx.createGain();master.gain.value=settings.volume;master.connect(ctx.destination);
-  const engineFilter=ctx.createBiquadFilter();engineFilter.type="lowpass";engineFilter.frequency.value=420;engineFilter.connect(master);
+  const engineFilter=ctx.createBiquadFilter();engineFilter.type="lowpass";engineFilter.frequency.value=360;engineFilter.connect(master);
   const engine1=ctx.createOscillator(),engine2=ctx.createOscillator(),engineGain=ctx.createGain();
   engine1.type="sawtooth";engine2.type="triangle";engine1.frequency.value=48;engine2.frequency.value=24;
   engineGain.gain.value=0;engine1.connect(engineGain);engine2.connect(engineGain);engineGain.connect(engineFilter);engine1.start();engine2.start();
   const ambienceBuffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=ambienceBuffer.getChannelData(0);
-  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*0.18;
+  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*0.12;
   const ambience=ctx.createBufferSource();ambience.buffer=ambienceBuffer;ambience.loop=true;
-  const ambienceFilter=ctx.createBiquadFilter();ambienceFilter.type="lowpass";ambienceFilter.frequency.value=220;
-  const ambienceGain=ctx.createGain();ambienceGain.gain.value=0.018;ambience.connect(ambienceFilter);ambienceFilter.connect(ambienceGain);ambienceGain.connect(master);ambience.start();
+  const ambienceFilter=ctx.createBiquadFilter();ambienceFilter.type="lowpass";ambienceFilter.frequency.value=260;
+  const ambienceGain=ctx.createGain();ambienceGain.gain.value=0.012;ambience.connect(ambienceFilter);ambienceFilter.connect(ambienceGain);ambienceGain.connect(master);ambience.start();
   audio={ctx,master,engine1,engine2,engineGain,ambienceGain};
+  initRealSfx();
 }
 function playFootstep() {
   if(!audio)return;
+  if(realSfx){
+    const sample=realSfx.footsteps;
+    playSample(sample,THREE.MathUtils.clamp(playerSpeed/1.35,0.72,1.48),0.42);
+    return;
+  }
   const {ctx,master}=audio;
   const buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*0.075),ctx.sampleRate),data=buffer.getChannelData(0);
   for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);
@@ -1456,14 +1508,33 @@ function playFootstep() {
   const gain=ctx.createGain();gain.gain.setValueAtTime(0.045,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.075);
   src.connect(filter);filter.connect(gain);gain.connect(master);src.start();
 }
-function updateEngineSound(speed,proximity=0) {
+function stopFootsteps(){
+  if(realSfx)stopSample(realSfx.footsteps,true);
+}
+function updateEngineSound(speed,proximity=0,vehicle=null){
   if(!audio)return;
   const s=Math.abs(speed),{ctx,engine1,engine2,engineGain}=audio;
-  engine1.frequency.setTargetAtTime(42+s*4.2,ctx.currentTime,0.08);
-  engine2.frequency.setTargetAtTime(21+s*2.1,ctx.currentTime,0.08);
-  engineGain.gain.setTargetAtTime(Math.min(0.075,0.009+s*0.0016)*proximity,ctx.currentTime,0.12);
+  engine1.frequency.setTargetAtTime(39+s*3.4,ctx.currentTime,0.08);
+  engine2.frequency.setTargetAtTime(19+s*1.7,ctx.currentTime,0.08);
+  engineGain.gain.setTargetAtTime(Math.min(0.038,0.004+s*0.0007)*proximity,ctx.currentTime,0.16);
+  if(!realSfx)return;
+  const selected=vehicle?.kind==="bike"?realSfx.bikeIdle:vehicle?.kind==="bus"?realSfx.busIdle:(s<1.4?realSfx.carIdle:realSfx.carDrive);
+  for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.bikeIdle,realSfx.busIdle]){
+    if(sample!==selected)stopSample(sample);
+  }
+  if(proximity<=0.005||!selected){stopSample(selected);realSfx.currentEngine=null;return;}
+  const playback=vehicle?.kind==="bike"?0.78+s/28:vehicle?.kind==="bus"?0.82+s/40:0.82+s/54;
+  playSample(selected,playback,Math.min(0.74,proximity*(vehicle===activeVehicle?0.68:0.34)));
+  realSfx.currentEngine=selected;
 }
-function applyVolume() { if(audio)audio.master.gain.setTargetAtTime(settings.volume,audio.ctx.currentTime,0.05); }
+function applyVolume() {
+  if(audio)audio.master.gain.setTargetAtTime(settings.volume,audio.ctx.currentTime,0.05);
+  if(realSfx){
+    for(const sample of Object.values(realSfx)){
+      if(sample instanceof HTMLAudioElement&&!sample.paused)sample.volume=Math.min(1,sample.volume*(settings.volume||0));
+    }
+  }
+}
 
 function applyQuality() {
   const q=settings.quality,scale=q==="low"?0.82:q==="medium"?1.15:q==="high"?1.55:2;
@@ -1485,7 +1556,7 @@ function refreshLanguage() {
 $("#start").onclick=()=>{started=true;paused=false;$("#title-screen").classList.add("hidden");$("#hud").classList.remove("hidden");if(isMobile)$("#mobile-controls").classList.remove("hidden");initAudio();audio?.ctx.resume();refreshLanguage();};
 $("#pause").onclick=()=>setPaused(true);
 $("#resume").onclick=()=>setPaused(false);
-$("#to-title").onclick=()=>{setPaused(false);started=false;$("#hud").classList.add("hidden");$("#mobile-controls").classList.add("hidden");$("#title-screen").classList.remove("hidden");};
+$("#to-title").onclick=()=>{setPaused(false);started=false;if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.bikeIdle,realSfx.busIdle,realSfx.footsteps])stopSample(sample,true);realSfx.currentEngine=null;}$("#hud").classList.add("hidden");$("#mobile-controls").classList.add("hidden");$("#title-screen").classList.remove("hidden");};
 $("#options-open").onclick=()=>$("#options").classList.remove("hidden");
 $("#pause-options").onclick=()=>$("#options").classList.remove("hidden");
 $("#options-close").onclick=()=>$("#options").classList.add("hidden");
@@ -1708,8 +1779,8 @@ function updatePedestrians(dt,now) {
   if(playerActor.mixer)playerActor.mixer.update(dt);
 }
 function updatePlayer(dt) {
-  if(insideStore)return;
-  if(inVehicle&&activeVehicle){player.position.copy(activeVehicle.root.position);return;}
+  if(insideStore){stopFootsteps();return;}
+  if(inVehicle&&activeVehicle){stopFootsteps();player.position.copy(activeVehicle.root.position);return;}
   const f=(keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(keys.has("KeyS")||keys.has("ArrowDown")?1:0);
   const s=(keys.has("KeyD")||keys.has("ArrowRight")?1:0)-(keys.has("KeyA")||keys.has("ArrowLeft")?1:0);
   const forward=new THREE.Vector3(Math.sin(cameraYaw),0,Math.cos(cameraYaw));
