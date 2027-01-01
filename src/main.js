@@ -2141,10 +2141,13 @@ function updateVehicles(dt) {
       } else if (braking) {
         v.speed = moveTowards(v.speed, 0, v.brakeAcceleration * dt);
       } else if (throttle > 0) {
-        if (v.speed < 0) v.speed = moveTowards(v.speed, 0, v.brakeAcceleration * dt);
-        else const engineCondition=0.4+0.6*THREE.MathUtils.clamp(v.health/100,0,1);
-        const engineLimit=v.maxForwardSpeed*(0.58+0.42*THREE.MathUtils.clamp(v.health/100,0,1));
-        v.speed = Math.min(engineLimit, v.speed + v.engineAcceleration * engineCondition * dt);
+        if(v.speed<0){
+          v.speed=moveTowards(v.speed,0,v.brakeAcceleration*dt);
+        }else{
+          const engineCondition=0.4+0.6*THREE.MathUtils.clamp(v.health/100,0,1);
+          const engineLimit=v.maxForwardSpeed*(0.58+0.42*THREE.MathUtils.clamp(v.health/100,0,1));
+          v.speed=Math.min(engineLimit,v.speed+v.engineAcceleration*engineCondition*dt);
+        }
       } else if (throttle < 0) {
         if (v.speed > 0.15) v.speed = moveTowards(v.speed, 0, v.brakeAcceleration * dt);
         else v.speed = Math.max(-v.maxReverseSpeed, v.speed - v.reverseAcceleration * dt);
