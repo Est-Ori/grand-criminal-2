@@ -2336,6 +2336,29 @@ function interactWithStoryActor(actor){
   };
   openDialogue(actor,storyDialogueFor(actor),complete);
 }
+function ensureVehicleHeadlights(vehicle){
+  if(!vehicle||vehicle.kind==="bike"||vehicle.headlights.length)return;
+  const frontZ=Math.max(1.8,vehicle.halfL*0.9);
+  const headY=vehicle.kind==="bus"?2.05:vehicle.variant==="fireTruck"?2.05:vehicle.variant==="ambulance"?1.18:0.72;
+  for(const side of [-1,1]){
+    const headlight=new THREE.SpotLight(0xffedcf,0,52,0.3,0.56,2);
+    const target=new THREE.Object3D();
+    headlight.position.set(side*(vehicle.kind==="bus"?0.93:0.68),headY,frontZ);
+    target.position.set(side*0.55,headY*0.35,frontZ+24);
+    headlight.target=target;headlight.castShadow=false;
+    vehicle.chassis.add(headlight);vehicle.chassis.add(target);
+    headlight.userData.gc2Target=target;
+    vehicle.headlights.push(headlight);
+  }
+}
+function clearVehicleHeadlights(vehicle){
+  if(!vehicle)return;
+  for(const lamp of vehicle.headlights){
+    vehicle.chassis.remove(lamp);
+    if(lamp.userData.gc2Target)vehicle.chassis.remove(lamp.userData.gc2Target);
+  }
+  vehicle.headlights.length=0;
+}
 function interact() {
   if(dialogueOpen){advanceDialogue();return;}
   if(insideStore){leaveShop();return;}
@@ -2365,16 +2388,7 @@ function interact() {
   const vehicle=nearestVehicle(5.5);
   if(vehicle){
     inVehicle=true;activeVehicle=vehicle;lastUsedVehicleIndex=vehicles.indexOf(vehicle);vehicle.ai=false;vehicle.parked=false;vehicle.speed=0;vehicle.velocity.set(0,0,0);vehicle.driver.visible=cameraMode===0;
-    if(!vehicle.headlights.length&&vehicle.kind!=="bike"){
-      for(const side of [-1,1]){
-        const headlight=new THREE.SpotLight(0xffedcf,0,46,0.29,0.54,2);
-        const target=new THREE.Object3D();
-        headlight.position.set(side*(vehicle.kind==="bus"?0.93:0.68),vehicle.kind==="bus"?2.05:0.72,vehicle.kind==="bus"?6.0:2.18);
-        target.position.set(side*0.55,0.14,vehicle.kind==="bus"?28:25);
-        headlight.target=target;headlight.castShadow=false;headlight.shadow.mapSize.set(256,256);
-        vehicle.chassis.add(headlight);vehicle.chassis.add(target);vehicle.headlights.push(headlight);
-      }
-    }
+    ensureVehicleHeadlights(vehicle);
     vehicle.doorTarget=1;vehicle.doorCloseTimer=0.85;startVehicleSound(vehicle);
     player.visible=false;player.position.copy(vehicle.root.position);toast("Veículo ocupado.");return;
   }
@@ -2658,7 +2672,18 @@ function moveTowards(value, target, step) {
   return Math.max(target, value - step);
 }
 function updateVehicles(dt) {
+  const lightFocus=inVehicle&&activeVehicle?activeVehicle.root.position:player.position;
+  const daylight=0.5+0.5*Math.sin(clock.elapsedTime*0.012+0.9);
+  const nightFactor=THREE.MathUtils.clamp((0.46-daylight)/0.46,0,1);
   for (const v of vehicles) {
+    const lightDistance=Math.hypot(v.root.position.x-lightFocus.x,v.root.position.z-lightFocus.z);
+    const shouldIlluminate=nightFactor>0.03&&(v.ai||v===activeVehicle)&&lightDistance<(isMobile?58:92);
+    if(shouldIlluminate)ensureVehicleHeadlights(v);
+    else if(v!==activeVehicle&&v.headlights.length)clearVehicleHeadlights(v);
+    if(v.headlights.length){
+      const proximity=v===activeVehicle?1:THREE.MathUtils.clamp(1-lightDistance/100,0.45,0.85);
+      for(const lamp of v.headlights)lamp.intensity=nightFactor*(v===activeVehicle?38:24)*proximity;
+    }
     if(v===activeVehicle)v.driver.visible=cameraMode===0;
     if(v.wipers.length){
       const wipeAmount=rainIntensity>0.18?Math.sin(clock.elapsedTime*8.5)*0.58:0;
@@ -2881,11 +2906,6 @@ function updateVehicles(dt) {
       for(const light of v.brakeLights){
         if(light.isMaterial)light.emissiveIntensity=brakeActive?2.1:0.18;
         else if(light.material?.emissive)light.material.emissiveIntensity=brakeActive?2.1:0.18;
-      }
-      if(v.headlights.length){
-        const daylight=0.5+0.5*Math.sin(clock.elapsedTime*0.012+0.9);
-        const nightFactor=THREE.MathUtils.clamp((0.42-daylight)/0.42,0,1);
-        for(const lamp of v.headlights)lamp.intensity=nightFactor*38;
       }
       const signalBlink=Math.sin(clock.elapsedTime*Math.PI*4)>0;
       for(const side of ["left","right"]){
