@@ -23,7 +23,7 @@ const I18N = {
     start:"INICIAR JOGO", options:"OPÇÕES", home:"TELA INICIAL", low:"Baixa", medium:"Média", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Qualidade gráfica", volume:"Volume geral", language:"Idioma",
     objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", interact:"E • INTERAGIR", enter:"E • ENTRAR NO VEÍCULO", exit:"E • SAIR DO VEÍCULO",
     walk:"WASD • MOUSE PARA OLHAR • E INTERAGIR", mobile:"Use os controles • arraste o lado direito para olhar",
-    market:"MERCADO 24H", garage:"OFICINA CENTRAL", clothing:"ATELIÊ URBANO", leave:"SAIR DA LOJA", buy:"COMPRAR", close:"FECHAR",
+    market:"MERCADO 24H", garage:"OFICINA CENTRAL", clothing:"ATELIÊ URBANO", fuelStation:"POSTO ALAMEDA", fuel:"Combustível", leave:"SAIR DA LOJA", buy:"COMPRAR", close:"FECHAR",
     snack:"Lanche", repair:"Revisão do veículo", outfit:"Novo visual", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Veículo revisado.",
     talk:"Converse com Joana na oficina", find:"Encontre os documentos no antigo depósito", return:"Volte à oficina e fale com Joana",
     done:"Capítulo concluído", titleline:"Uma cidade viva. Novas histórias. Um novo começo.", pauseHint:"ESC • CONTINUAR",
@@ -33,7 +33,7 @@ const I18N = {
     start:"START GAME", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
     objective:"OBJECTIVE", money:"BALANCE", district:"ALAMEDA DOWNTOWN", interact:"E • INTERACT", enter:"E • ENTER VEHICLE", exit:"E • EXIT VEHICLE",
     walk:"WASD • MOUSE LOOK • E INTERACT", mobile:"Use the controls • drag the right side to look",
-    market:"24H MARKET", garage:"CENTRAL GARAGE", clothing:"URBAN ATELIER", leave:"LEAVE STORE", buy:"BUY", close:"CLOSE",
+    market:"24H MARKET", garage:"CENTRAL GARAGE", clothing:"URBAN ATELIER", fuelStation:"ALAMEDA FUEL", fuel:"Fuel", leave:"LEAVE STORE", buy:"BUY", close:"CLOSE",
     snack:"Snack", repair:"Vehicle service", outfit:"New outfit", noMoney:"Not enough money.", bought:"Purchase complete.", repaired:"Vehicle serviced.",
     talk:"Talk to Joana at the garage", find:"Find the documents at the old depot", return:"Return to the garage and talk to Joana",
     done:"Chapter completed", titleline:"A living city. New stories. A new beginning.", pauseHint:"ESC • RESUME",
@@ -43,7 +43,7 @@ const I18N = {
     start:"INICIAR JUEGO", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
     objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", interact:"E • INTERACTUAR", enter:"E • ENTRAR AL VEHÍCULO", exit:"E • SALIR DEL VEHÍCULO",
     walk:"WASD • RATÓN PARA MIRAR • E INTERACTUAR", mobile:"Usa los controles • arrastra el lado derecho para mirar",
-    market:"MERCADO 24H", garage:"TALLER CENTRAL", clothing:"ATELIER URBANO", leave:"SALIR DE LA TIENDA", buy:"COMPRAR", close:"CERRAR",
+    market:"MERCADO 24H", garage:"TALLER CENTRAL", clothing:"ATELIER URBANO", fuelStation:"GASOLINERA ALAMEDA", fuel:"Combustible", leave:"SALIR DE LA TIENDA", buy:"COMPRAR", close:"CERRAR",
     snack:"Merienda", repair:"Revisión del vehículo", outfit:"Nuevo estilo", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Vehículo revisado.",
     talk:"Habla con Joana en el taller", find:"Encuentra los documentos en el antiguo depósito", return:"Regresa al taller y habla con Joana",
     done:"Capítulo completado", titleline:"Una ciudad viva. Nuevas historias. Un nuevo comienzo.", pauseHint:"ESC • CONTINUAR",
@@ -962,6 +962,17 @@ function progressMission(actorOrMarker) {
   }
 }
 function enterShop(shop) {
+  if(shop.type==="fuel"){
+    const vehicle=inVehicle&&activeVehicle?activeVehicle:vehicles
+      .filter(v=>!v.ai&&v.parked&&Math.hypot(v.root.position.x-shop.x,v.root.position.z-shop.z)<16)
+      .sort((a,b)=>Math.hypot(a.root.position.x-shop.x,a.root.position.z-shop.z)-Math.hypot(b.root.position.x-shop.x,b.root.position.z-shop.z))[0];
+    if(!vehicle){toast("Estacione um veículo junto às bombas.");return;}
+    shop.serviceVehicle=vehicle;
+    if(inVehicle&&activeVehicle){
+      activeVehicle.speed=0;activeVehicle.parked=true;activeVehicle.driver.visible=false;
+      inVehicle=false;activeVehicle=null;player.visible=true;
+    }
+  }
   insideStore=shop;shop.returnPosition=player.position.clone();player.position.set(shop.x,0,shop.z+1.8);
   shop.interior.visible=true;player.visible=false;shop.root.visible=false;if(shop.externalModel)shop.externalModel.visible=false;
   $("#store-panel").classList.remove("hidden");renderShop(shop);
@@ -973,9 +984,10 @@ function leaveShop() {
   $("#store-panel").classList.add("hidden");insideStore=null;
 }
 function renderShop(shop) {
-  const name=shop.type==="market"?t("market"):shop.type==="garage"?t("garage"):t("clothing");
+  const name=shop.type==="market"?t("market"):shop.type==="garage"?t("garage"):shop.type==="fuel"?t("fuelStation"):t("clothing");
   setText("#store-title",name);
-  setText("#store-description",shop.type==="garage"?"Serviços para manter seu veículo em boas condições.":"Produtos e serviços locais para sua jornada.");
+  const description=shop.type==="garage"?"Serviços para manter seu veículo em boas condições.":shop.type==="fuel"?"Abastecimento para veículos estacionados nas bombas.":"Produtos e serviços locais para sua jornada.";
+  setText("#store-description",description);
   const items=shop.type==="market"
     ? [{id:"snack",name:t("snack"),price:15,desc:"Recupere energia."}]
     : shop.type==="garage"
@@ -991,14 +1003,20 @@ function buyStoreItem(id,shop) {
   const prices={snack:15,repair:80,outfit:90,fuel:75},price=prices[id]||99999;
   if(money<price){toast(t("noMoney"));return;}
   let serviceVehicle=null;
-  if(id==="repair"){serviceVehicle=vehicles.filter(v=>Math.hypot(v.root.position.x-shop.x,v.root.position.z-shop.z)<18).sort((a,b)=>Math.hypot(a.root.position.x-shop.x,a.root.position.z-shop.z)-Math.hypot(b.root.position.x-shop.x,b.root.position.z-shop.z))[0];if(!serviceVehicle){toast("Estacione um veículo perto da oficina.");return;}}
+  if(id==="repair"){
+    serviceVehicle=vehicles.filter(v=>!v.ai&&v.parked&&Math.hypot(v.root.position.x-shop.x,v.root.position.z-shop.z)<18)
+      .sort((a,b)=>Math.hypot(a.root.position.x-shop.x,a.root.position.z-shop.z)-Math.hypot(b.root.position.x-shop.x,b.root.position.z-shop.z))[0];
+    if(!serviceVehicle){toast("Estacione um veículo perto da oficina.");return;}
+  }
   if(id==="fuel"){
-    serviceVehicle=vehicles.filter(v=>Math.hypot(v.root.position.x-shop.x,v.root.position.z-shop.z)<16).sort((a,b)=>Math.hypot(a.root.position.x-shop.x,a.root.position.z-shop.z)-Math.hypot(b.root.position.x-shop.x,b.root.position.z-shop.z))[0];
-    if(!serviceVehicle){toast("Estacione um veículo junto às bombas.");return;}
+    serviceVehicle=shop.serviceVehicle;
+    if(!serviceVehicle||Math.hypot(serviceVehicle.root.position.x-shop.x,serviceVehicle.root.position.z-shop.z)>=16){
+      toast("Estacione um veículo junto às bombas.");return;
+    }
   }
   money-=price;
   if(id==="repair"){serviceVehicle.health=100;toast(t("repaired"));}
-  else if(id==="fuel"){serviceVehicle.fuel=100;toast("Tanque abastecido.");}
+  else if(id==="fuel"){serviceVehicle.fuel=100;toast("Tanque abastecido.");shop.serviceVehicle=serviceVehicle;}
   else if(id==="snack"){energy=Math.min(100,energy+45);toast(t("bought")+" • energia "+Math.round(energy)+"%");}
   else if(id==="outfit"){
     const tint=rand()>0.5?0x344e66:0x675248;M.shirt.color.setHex(tint);
@@ -1228,7 +1246,7 @@ function updateVehicles(dt) {
         v.driver.userData.armL.rotation.y = v.steeringAngle * 0.5;
         v.driver.userData.armR.rotation.y = v.steeringAngle * 0.5;
       }
-      if(Math.abs(v.speed)>0.5)v.fuel=Math.max(0,v.fuel-dt*(0.0018+Math.abs(v.speed)*0.00016));
+      if(Math.abs(v.speed)>0.5)v.fuel=Math.max(0,v.fuel-dt*(0.008+Math.abs(v.speed)*0.0009));
       else if(throttle>0&&v.fuel>0)v.fuel=Math.max(0,v.fuel-dt*0.0015);
       v.lastAcceleration = (v.speed - currentSpeed) / Math.max(dt, 0.0001);
     }
