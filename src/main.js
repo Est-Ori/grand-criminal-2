@@ -17,7 +17,7 @@ const saveSettings = () => { try { localStorage.setItem("gc2-settings", JSON.str
 
 const I18N = {
   "pt-BR": {
-    start:"INICIAR JOGO", options:"OPÇÕES", continue:"CONTINUAR", paused:"PAUSADO", quality:"Qualidade gráfica", volume:"Volume geral", language:"Idioma",
+    start:"INICIAR JOGO", options:"OPÇÕES", home:"TELA INICIAL", low:"Baixa", medium:"Média", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Qualidade gráfica", volume:"Volume geral", language:"Idioma",
     objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", interact:"E • INTERAGIR", enter:"E • ENTRAR NO VEÍCULO", exit:"E • SAIR DO VEÍCULO",
     walk:"WASD • MOUSE PARA OLHAR • E INTERAGIR", mobile:"Use os controles • arraste o lado direito para olhar",
     market:"MERCADO 24H", garage:"OFICINA CENTRAL", clothing:"ATELIÊ URBANO", leave:"SAIR DA LOJA", buy:"COMPRAR", close:"FECHAR",
@@ -27,7 +27,7 @@ const I18N = {
     story1:"Joana precisa de ajuda para localizar os documentos perdidos da oficina.", story2:"Os documentos estão no antigo depósito, perto da zona industrial.", story3:"Você encontrou os documentos. Volte à oficina.", meetMateus:"Converse com Mateus no mercado", inspectTerminal:"Visite o terminal público no distrito leste", visitSquare:"Passe pela praça central", returnMateus:"Volte ao mercado e fale com Mateus"
   },
   en: {
-    start:"START GAME", options:"OPTIONS", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
+    start:"START GAME", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
     objective:"OBJECTIVE", money:"BALANCE", district:"ALAMEDA DOWNTOWN", interact:"E • INTERACT", enter:"E • ENTER VEHICLE", exit:"E • EXIT VEHICLE",
     walk:"WASD • MOUSE LOOK • E INTERACT", mobile:"Use the controls • drag the right side to look",
     market:"24H MARKET", garage:"CENTRAL GARAGE", clothing:"URBAN ATELIER", leave:"LEAVE STORE", buy:"BUY", close:"CLOSE",
@@ -37,7 +37,7 @@ const I18N = {
     story1:"Joana needs help finding the garage's missing documents.", story2:"The documents are at the old depot near the industrial district.", story3:"You found the documents. Return to the garage.", meetMateus:"Talk to Mateus at the market", inspectTerminal:"Visit the public terminal in the east district", visitSquare:"Visit the central square", returnMateus:"Return to the market and talk to Mateus"
   },
   es: {
-    start:"INICIAR JUEGO", options:"OPCIONES", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
+    start:"INICIAR JUEGO", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
     objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", interact:"E • INTERACTUAR", enter:"E • ENTRAR AL VEHÍCULO", exit:"E • SALIR DEL VEHÍCULO",
     walk:"WASD • RATÓN PARA MIRAR • E INTERACTUAR", mobile:"Usa los controles • arrastra el lado derecho para mirar",
     market:"MERCADO 24H", garage:"TALLER CENTRAL", clothing:"ATELIER URBANO", leave:"SALIR DE LA TIENDA", buy:"COMPRAR", close:"CERRAR",
@@ -446,14 +446,17 @@ for (let i=0;i<(isMobile?16:32);i++) {
 
 const ASSETS = {
   walker:"https://tevy.dev/models/casual-walker/v1/lod1.glb",
+  hero:"https://tevy.dev/models/casual-walker/v1/lod" + (isMobile ? "1" : "0") + ".glb",
   woman:"https://tevy.dev/models/hiker/v1/lod1.glb",
+  womanHero:"https://tevy.dev/models/hiker/v1/lod" + (isMobile ? "1" : "0") + ".glb",
   worker:"https://tevy.dev/models/road-worker/v1/lod1.glb",
+  workerHero:"https://tevy.dev/models/road-worker/v1/lod" + (isMobile ? "1" : "0") + ".glb",
   tower:"https://tevy.dev/models/office-tower/v2/lod2.glb",
   pencil:"https://tevy.dev/models/pencil-building/v1/lod2.glb",
   shop:"https://tevy.dev/models/supermarket-shell/v2/lod1.glb",
-  sedan:"https://tevy.dev/models/family-sedan/v1/lod1.glb",
-  taxi:"https://tevy.dev/models/city-taxi/v1/lod1.glb",
-  bike:"https://tevy.dev/models/sport-motorcycle/v1/lod1.glb"
+  sedan:"https://tevy.dev/models/family-sedan/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  taxi:"https://tevy.dev/models/city-taxi/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  bike:"https://tevy.dev/models/sport-motorcycle/v1/lod" + (isMobile ? "2" : "1") + ".glb"
 };
 const gltfLoader = new GLTFLoader();
 const loadedModels = {};
@@ -528,17 +531,18 @@ async function loadProductionAssets() {
   });
   await Promise.all(jobs);
   const walker=loadedModels.walker, woman=loadedModels.woman||walker, worker=loadedModels.worker||walker;
+  const hero=loadedModels.hero||walker, womanHero=loadedModels.womanHero||woman, workerHero=loadedModels.workerHero||worker;
   if(walker){
     player.children.slice().forEach(c=>{ if(c!==playerFallback) player.remove(c); });
     playerFallback.visible=false;
-    playerActor=attachCharacter(player,walker,1);
+    playerActor=attachCharacter(player,hero,1);
     for(let i=0;i<people.length;i++){
       const p=people[i];p.group.children.slice().forEach(c=>p.group.remove(c));
       const actor=attachCharacter(p.group,(i%4===0?woman:i%5===0?worker:walker),0.98);
       p.mixer=actor.mixer;p.actions=actor.actions;p.current=actor.current;
     }
     for(let i=0;i<storyActors.length;i++){
-      const target=storyActors[i],modelGltf=(i===0&&woman)?woman:worker;
+      const target=storyActors[i],modelGltf=(i===0?womanHero:workerHero);
       target.group.children.slice().forEach(c=>target.group.remove(c));
       const actor=attachCharacter(target.group,modelGltf,1);
       target.mixer=actor.mixer;target.actions=actor.actions;target.current=actor.current;
@@ -767,7 +771,9 @@ applyQuality();
 function refreshLanguage() {
   setText("#start",t("start"));setText("#options-open",t("options"));setText("#resume",t("continue"));
   setText("#quality-label",t("quality"));setText("#volume-label",t("volume"));setText("#language-label",t("language"));
-  setText("#paused-title",t("paused"));setText("#title-line",t("titleline"));setText("#context-hint",isMobile?t("mobile"):t("walk"));setText("#store-leave",t("leave"));
+  setText("#paused-title",t("paused"));setText("#title-line",t("titleline"));setText("#context-hint",isMobile?t("mobile"):t("walk"));
+  setText("#store-leave",t("leave"));setText("#pause-options",t("options"));setText("#to-title",t("home"));setText("#options h2",t("options"));
+  ["low","medium","high","ultra"].forEach((key,i)=>$("#quality").options[i].textContent=t(key));
   updateHUD();
 }
 $("#start").onclick=()=>{started=true;paused=false;$("#title-screen").classList.add("hidden");$("#hud").classList.remove("hidden");if(isMobile)$("#mobile-controls").classList.remove("hidden");initAudio();audio?.ctx.resume();refreshLanguage();};
