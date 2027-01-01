@@ -49,8 +49,8 @@ Os modelos são carregados como GLB e as superfícies PBR como KTX2 pelo navegad
 ## Navegação e campanha
 
 - Minimap circular centrado no jogador, com ruas, praça, lojas, edifícios públicos, veículos próximos, funcionários visíveis e objetivo ativo.
-- Quatro capítulos de campanha com personagens, objetivos por marcador, recompensas e progresso salvo no navegador.
-- Duas atividades opcionais repetíveis após a campanha: rota de serviços públicos (hospital, quartel, praça e prefeitura; recompensa $650) e conferência de transporte (terminal e três pontos de ônibus; recompensa $850).
+- Quatro capítulos de campanha com personagens, diálogos localizados em português, inglês e espanhol, objetivos por marcador, recompensas e progresso salvo no navegador.
+- Três atividades opcionais após a campanha: rota de serviços públicos (hospital, quartel, praça e prefeitura; $650), conferência de transporte (terminal e pontos de ônibus; $850) e busca de objeto perdido (terminal, mochila no ponto central e devolução à delegacia; $500).
 - Os pontos de ônibus opcionais possuem abrigos 3D importados e modelos alternativos locais se o download externo falhar.
 - Salvamento automático periódico, ao avançar objetivos, ao fechar a página e ao sair para segundo plano. Ao reabrir, dinheiro, energia, progresso, atividade opcional, posição e o último veículo estacionado são restaurados.
 
@@ -91,4 +91,4 @@ Os arquivos são CC0 1.0 e carregados por URL direta; as páginas descrevem efei
 - As árvores importadas usam o atributo de vento dos modelos e balançam suavemente; as colisões de pedestres, prédios e veículos usam círculos e caixas orientadas (OBB/SAT), não corpos rígidos com deformação.
 - O trânsito segue rotas em faixas, respeita fases de semáforos e reduz a velocidade diante de obstáculos. O ônibus urbano possui fileiras de assentos e passageiros sentados. Os pontos de ônibus permitem consultar as linhas e são marcados no minimapa. Ainda não existe navegação urbana complexa com mudança de faixa e rotas dinâmicas.
 - O HUD veicular exibe velocidade, marcha, combustível e condição mecânica. O áudio de motor, passos e ambiente combina amostras externas com síntese Web Audio de fallback.
-- O mercado, a oficina, o ateliê, o posto e os interiores do hospital, prefeitura, quartel e delegacia são acessíveis. Há compras, revisão, abastecimento, recuperação de vigor, funcionários interativos e quatro capítulos de campanha.
+- O mercado, a oficina, o ateliê, o posto e os interiores do hospital, prefeitura, quartel e delegacia são acessíveis. A oficina faz revisão e oferece até dois níveis de preparação de motor e dirigibilidade por veículo; os níveis são salvos na campanha. Há compras, abastecimento, recuperação de vigor e funcionários interativos.
