@@ -961,19 +961,32 @@ const fireStationActor=addStoryPerson("paulo","PAULO • BOMBEIROS",-256,-254,0x
 const policeStationActor=addStoryPerson("ines","INES • DELEGACIA",344,346,0x6a5b6e);
 for(const actor of [liaActor,cityHallActor,fireStationActor,policeStationActor])actor.group.visible=false;
 
-function addPedestrian(x, z, routeIndex) {
-  const fallback = createFallbackPerson(scene, x, z, [0x465e70,0x66594e,0x536b58,0x6c596a][routeIndex%4]);
-  const p = { ...fallback, phase:rand()*6, speed:range(1.05,1.42), target:null, stopTimer:range(0,2) };
-  const way = (routeIndex % 2 === 0)
-    ? [new THREE.Vector3(x,0,z),new THREE.Vector3(x+range(4,9),0,z+range(-5,5)),new THREE.Vector3(x,0,z+range(-8,-4))]
-    : [new THREE.Vector3(x,0,z),new THREE.Vector3(x+range(-5,5),0,z+range(4,9)),new THREE.Vector3(x+range(-6,6),0,z)];
-  p.route=way; p.routeIndex=0; p.target=way[1]; people.push(p);
+function addPedestrian(x,z,routeIndex,walkAxis="z"){
+  const fallback=createFallbackPerson(scene,x,z,[0x465e70,0x66594e,0x536b58,0x6c596a][routeIndex%4]);
+  const p={...fallback,phase:rand()*6,speed:range(1.0,1.38),target:null,stopTimer:range(0.4,2.2),walkAxis,blockedTimer:0};
+  const direction=routeIndex%4<2?1:-1;
+  const start=walkAxis==="z"?z:x;
+  const span1=range(18,27)*direction,span2=range(38,54)*direction,span3=range(18,27)*direction;
+  const sideA=range(-0.55,0.55),sideB=range(-0.65,0.65);
+  const point=(along,side)=>{
+    return walkAxis==="z"
+      ?new THREE.Vector3(x+side,0,along)
+      :new THREE.Vector3(along,0,z+side);
+  };
+  const way=[
+    point(start,0),
+    point(start+span1,sideA),
+    point(start+span2,sideB),
+    point(start+span3,-sideA)
+  ];
+  p.route=way;p.routeIndex=0;p.target=way[1];
+  people.push(p);
 }
-for (let i=0;i<(isMobile?20:48);i++) {
+for(let i=0;i<(isMobile?20:48);i++){
   const road=Math.round(range(-6,6))*GRID,side=rand()>0.5?1:-1;
-  const along=range(-630,630);
-  if(i%2===0)addPedestrian(road+side*(ROAD/2+3.2),along,i);
-  else addPedestrian(along,road+side*(ROAD/2+3.2),i);
+  const along=range(-620,620);
+  if(i%2===0)addPedestrian(road+side*(ROAD/2+3.2),along,i,"z");
+  else addPedestrian(along,road+side*(ROAD/2+3.2),i,"x");
 }
 
 const ASSETS = {
@@ -2298,10 +2311,21 @@ function updatePedestrians(dt,now) {
     if(p.mixer)p.mixer.update(dt);
     if(!p.target)continue;
     const dx=p.target.x-p.group.position.x,dz=p.target.z-p.group.position.z,d=Math.hypot(dx,dz);
-    if(d<0.7){p.routeIndex=(p.routeIndex+1)%p.route.length;p.target=p.route[p.routeIndex];p.stopTimer=range(0.5,1.8);playActor(p,"idle");continue;}
+    if(d<0.75){
+      p.routeIndex=(p.routeIndex+1)%p.route.length;p.target=p.route[p.routeIndex];
+      p.stopTimer=range(0.8,2.6);p.blockedTimer=0;playActor(p,"idle");continue;
+    }
     if(p.stopTimer>0){p.stopTimer-=dt;playActor(p,"idle");continue;}
     const nx=p.group.position.x+dx/d*p.speed*dt,nz=p.group.position.z+dz/d*p.speed*dt;
-    if(canPlayerMove(nx,nz,p.group)){p.group.position.x=nx;p.group.position.z=nz;}
+    if(canPlayerMove(nx,nz,p.group)){
+      p.group.position.x=nx;p.group.position.z=nz;p.blockedTimer=0;
+    }else{
+      p.blockedTimer=(p.blockedTimer||0)+dt;
+      if(p.blockedTimer>1.35){
+        p.routeIndex=(p.routeIndex+1)%p.route.length;p.target=p.route[p.routeIndex];
+        p.stopTimer=range(0.35,0.8);p.blockedTimer=0;
+      }
+    }
     faceDirectionSmooth(p.group,Math.atan2(dx,dz),dt,7.5);playActor(p,"walk");setActorWalkRate(p,p.speed);
     if(!p.actions||!Object.keys(p.actions).length){
       p.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(now*5+p.phase+i*Math.PI)*0.28);
