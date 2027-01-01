@@ -528,7 +528,9 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
     }
     box(fallback,2.2,0.1,10.8,M.concrete,0,2.78,0);
     box(fallback,2.7,0.12,0.2,M.lamp,0,1.65,5.98);
-    box(fallback,2.7,0.12,0.2,mat(0xb32c26,0.4,0.1,{emissive:0x5e100b}),0,1.65,-5.98);
+    const busTailMat=mat(0x641e1b,0.35,0.08,{emissive:0xff2118,emissiveIntensity:0.18});
+    box(fallback,2.7,0.12,0.2,busTailMat,0,1.65,-5.98);
+    fallback.userData.brakeLights=[busTailMat];
   } else {
     box(fallback,bodyW,0.68,bodyL,paint,0,0.64,0);
     box(fallback,1.7,0.62,2.4,M.darkGlass,0,1.22,-0.05);
@@ -537,15 +539,20 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
       const wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.22,16),wheelMat);
       wheel.rotation.z=Math.PI/2;wheel.position.set(xx,0.36,zz);fallback.add(wheel);
     }
+    const brakeLights=[];
     for(const xx of [-0.7,0.7]){
       box(fallback,0.35,0.18,0.08,M.lamp,xx,0.68,2.42);
-      box(fallback,0.35,0.16,0.08,mat(0xb32c26,0.4,0.1,{emissive:0x5e100b}),xx,0.7,-2.42);
+      const tailMat=mat(0x641e1b,0.35,0.08,{emissive:0xff2118,emissiveIntensity:0.18});
+      const tail=box(fallback,0.35,0.16,0.08,tailMat,xx,0.7,-2.42);
+      brakeLights.push(tailMat);
     }
+    fallback.userData.brakeLights=brakeLights;
   }
-  const driver = makeSeatedDriver(root, isBike);driver.visible=ai;
+  const driver = makeSeatedDriver(chassis, isBike);driver.visible=ai;
   if(isBus)driver.position.z=4.75;
   const car = {
     root,chassis,kind,variant,fallback,driver,ai,axis,dir,
+    brakeLights:fallback.userData.brakeLights||[],headlights:[],
     speed:ai?(isBus?range(6,9):range(7,12)):0,
     aiCruiseSpeed:ai?(isBus?range(8,11):range(9,14)):0,
     velocity:new THREE.Vector3(),steeringAngle:0,
@@ -757,13 +764,20 @@ function applyVehicleModel(vehicle, gltf) {
       }
     }
     if(o.isMesh&&o.material){
-      const materials=Array.isArray(o.material)?o.material:[o.material];
-      for(const material of materials){
+      const sourceMaterials=Array.isArray(o.material)?o.material:[o.material];
+      const localMaterials=sourceMaterials.map(material=>material.clone());
+      o.material=Array.isArray(o.material)?localMaterials:localMaterials[0];
+      for(const material of localMaterials){
         const label=(o.name+" "+(material.name||"")).toLowerCase();
         if(/glass|window|windshield|windscreen/.test(label)){
           material.transparent=true;material.opacity=Math.min(material.opacity??1,0.62);
           material.depthWrite=false;material.roughness=Math.min(material.roughness??0.35,0.22);
           material.needsUpdate=true;
+        }
+        if(/brake|tail.?light|rear.?light/.test(label)){
+          material.emissive=material.emissive||new THREE.Color(0xff2118);
+          material.emissive.setHex(0xff2118);material.emissiveIntensity=0.18;
+          vehicle.brakeLights.push(material);
         }
       }
     }
@@ -1091,7 +1105,17 @@ function interact() {
   }
   const vehicle=nearestVehicle(5.5);
   if(vehicle){
-    inVehicle=true;activeVehicle=vehicle;vehicle.ai=false;vehicle.parked=false;vehicle.speed=0;vehicle.driver.visible=false;
+    inVehicle=true;activeVehicle=vehicle;vehicle.ai=false;vehicle.parked=false;vehicle.speed=0;vehicle.velocity.set(0,0,0);vehicle.driver.visible=false;
+    if(!vehicle.headlights.length&&vehicle.kind!=="bike"){
+      for(const side of [-1,1]){
+        const headlight=new THREE.SpotLight(0xffedcf,0,46,0.29,0.54,2);
+        const target=new THREE.Object3D();
+        headlight.position.set(side*(vehicle.kind==="bus"?0.93:0.68),vehicle.kind==="bus"?2.05:0.72,vehicle.kind==="bus"?6.0:2.18);
+        target.position.set(side*0.55,0.14,vehicle.kind==="bus"?28:25);
+        headlight.target=target;headlight.castShadow=false;headlight.shadow.mapSize.set(256,256);
+        vehicle.chassis.add(headlight);vehicle.chassis.add(target);vehicle.headlights.push(headlight);
+      }
+    }
     vehicle.doorTarget=1;vehicle.doorCloseTimer=0.85;
     player.visible=false;player.position.copy(vehicle.root.position);toast("Veículo ocupado.");return;
   }
@@ -1242,6 +1266,11 @@ function updateVehicles(dt) {
         v.speed=moveTowards(v.speed,0,8*dt);
       }
       v.root.rotation.y=v.axis==="x"?(v.dir>0?Math.PI/2:-Math.PI/2):(v.dir>0?0:Math.PI);
+      const yielding=v.speed<v.aiCruiseSpeed*0.72;
+      for(const light of v.brakeLights){
+        if(light.isMaterial)light.emissiveIntensity=yielding?1.35:0.18;
+        else if(light.material?.emissive)light.material.emissiveIntensity=yielding?1.35:0.18;
+      }
     }
 
     if (v === activeVehicle) {
@@ -1313,6 +1342,16 @@ function updateVehicles(dt) {
       }
       if(Math.abs(v.speed)>0.5)v.fuel=Math.max(0,v.fuel-dt*(0.008+Math.abs(v.speed)*0.0009));
       else if(throttle>0&&v.fuel>0)v.fuel=Math.max(0,v.fuel-dt*0.0015);
+      const brakeActive=braking||(throttle<0&&currentSpeed>0.25)||(v.lastAcceleration||0)<-2.2;
+      for(const light of v.brakeLights){
+        if(light.isMaterial)light.emissiveIntensity=brakeActive?2.1:0.18;
+        else if(light.material?.emissive)light.material.emissiveIntensity=brakeActive?2.1:0.18;
+      }
+      if(v.headlights.length){
+        const daylight=0.5+0.5*Math.sin(clock.elapsedTime*0.012+0.9);
+        const nightFactor=THREE.MathUtils.clamp((0.42-daylight)/0.42,0,1);
+        for(const lamp of v.headlights)lamp.intensity=nightFactor*38;
+      }
       v.lastAcceleration = (v.speed - currentSpeed) / Math.max(dt, 0.0001);
     }
 
