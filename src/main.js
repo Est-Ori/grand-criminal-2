@@ -2774,6 +2774,7 @@ function updateGamepadInput(dt){
   for(const code of desired)if(!gamepadKeys.has(code))syncInputKey(gamepadKeys,code,true);
 
   const currentButtons=new Set();
+  if(pad&&!started&&!paused&&buttonPressed(0))currentButtons.add("startGame");
   if(pad&&started){
     if(buttonPressed(9))currentButtons.add("pause");
     if(!paused){
@@ -2784,6 +2785,7 @@ function updateGamepadInput(dt){
     }
   }
   const rising=name=>currentButtons.has(name)&&!activeGamepadButtons.has(name);
+  if(rising("startGame"))$("#start").click();
   if(rising("interact")){if(dialogueOpen)advanceDialogue();else interact();}
   if(rising("camera")&&!insideStore)toggleCameraMode();
   if(rising("horn"))playVehicleHorn();
