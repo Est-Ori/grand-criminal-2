@@ -523,7 +523,7 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
     lateralGrip:isBike?5.5:isBus?6.2:8.5,
     halfW:isBike?0.56:isBus?1.48:1.18,
     halfL:isBike?1.28:isBus?6.2:variant==="pickup"?2.8:2.55,
-    health:100,wheels:[],wheelSpin:0,parked:!ai,model:null
+    health:100,wheels:[],wheelSpin:0,parked:!ai,model:null,doors:[],driverDoor:null,driverDoorRest:null,doorAngle:0,doorTarget:0,doorCloseTimer:0
   };
   root.userData.vehicle = car; vehicles.push(car); return car;
 }
@@ -712,6 +712,13 @@ function applyVehicleModel(vehicle, gltf) {
     if(n.includes("wheel")&&!n.includes("steering_wheel")) vehicle.wheels.push(o);
     if(n.includes("steering_wheel")) vehicle.steeringWheel=o;
     if(n.includes("steer_fl")||n.includes("steer_fr")||n.includes("fork")) vehicle.steeringParts=(vehicle.steeringParts||[]).concat(o);
+    if(n.includes("door")){
+      const door={node:o,rest:o.quaternion.clone(),sign:/_fl|_rl|left/.test(n)?1:-1};
+      vehicle.doors.push(door);
+      if(/door_fl|driver_door|door_front_left/.test(n)&&!vehicle.driverDoor){
+        vehicle.driverDoor=o;vehicle.driverDoorRest=o.quaternion.clone();
+      }
+    }
     if(o.isMesh&&o.material){
       const materials=Array.isArray(o.material)?o.material:[o.material];
       for(const material of materials){
@@ -988,7 +995,8 @@ function buyStoreItem(id,shop) {
 function interact() {
   if(insideStore){leaveShop();return;}
   if(inVehicle&&activeVehicle){
-    inVehicle=false;activeVehicle.speed=0;activeVehicle.parked=true;activeVehicle.driver.visible=false;player.visible=true;
+    inVehicle=false;activeVehicle.speed=0;activeVehicle.parked=true;activeVehicle.driver.visible=false;
+    activeVehicle.doorTarget=1;activeVehicle.doorCloseTimer=0.85;player.visible=true;
     const a=activeVehicle.root.rotation.y;
     player.position.set(activeVehicle.root.position.x+Math.cos(a)*2.6,0,activeVehicle.root.position.z-Math.sin(a)*2.6);
     activeVehicle=null;toast(t("exit"));return;
@@ -996,6 +1004,7 @@ function interact() {
   const vehicle=nearestVehicle(5.5);
   if(vehicle){
     inVehicle=true;activeVehicle=vehicle;vehicle.ai=false;vehicle.parked=false;vehicle.speed=0;vehicle.driver.visible=false;
+    vehicle.doorTarget=1;vehicle.doorCloseTimer=0.85;
     player.visible=false;player.position.copy(vehicle.root.position);toast("Veículo ocupado.");return;
   }
   const shop=nearestShop();
@@ -1114,6 +1123,15 @@ function moveTowards(value, target, step) {
 }
 function updateVehicles(dt) {
   for (const v of vehicles) {
+    if(v.doorCloseTimer>0){
+      v.doorCloseTimer-=dt;
+      if(v.doorCloseTimer<=0)v.doorTarget=0;
+    }
+    if(v.driverDoor&&v.driverDoorRest){
+      v.doorAngle=THREE.MathUtils.damp(v.doorAngle,v.doorTarget,5.5,dt);
+      const swing=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),v.doorAngle);
+      v.driverDoor.quaternion.copy(v.driverDoorRest).multiply(swing);
+    }
     if (v.ai) {
       const next = v.root.position[v.axis] + v.speed * v.dir * dt;
       const clear = canVehicleMove(v, v.axis === "x" ? next : v.root.position.x, v.axis === "z" ? next : v.root.position.z);
