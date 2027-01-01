@@ -513,10 +513,10 @@ markerRing.rotation.x = Math.PI / 2; markerRing.position.y = 0.22; missionMarker
 const markerBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.75, 7.2, 12, 1, true), new THREE.MeshBasicMaterial({ color:0xffc75e, transparent:true, opacity:0.18, side:THREE.DoubleSide }));
 markerBeam.position.y = 3.6; missionMarker.add(markerBeam); scene.add(missionMarker);
 
-function makeSeatedDriver(parent, bike = false) {
+function makeSeatedDriver(parent, bike = false, seatSide = 0.4, clothingColor = null) {
   const driver = new THREE.Group(); driver.name = "seated-driver"; parent.add(driver);
-  const x = bike ? 0 : 0.4, baseY = bike ? 0.72 : 0.68, front = bike ? 0.18 : 0.18;
-  const shirt = mat(bike ? 0x32434b : 0x3a4a52, 0.9), trousers = mat(0x22292c, 0.95);
+  const x = bike ? 0 : seatSide, baseY = bike ? 0.72 : 0.68, front = bike ? 0.18 : 0.18;
+  const shirt = mat(clothingColor ?? (bike ? 0x32434b : 0x3a4a52), 0.9), trousers = mat(0x22292c, 0.95);
   const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.36, 4, 8), shirt);
   torso.position.set(x, baseY + 0.24, front); torso.rotation.x = -0.2; driver.add(torso);
   sphere(driver, 0.145, M.skin, x, baseY + 0.62, front + 0.06);
@@ -552,6 +552,13 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
       for(let z=-4.4;z<=3.7;z+=1.55)box(fallback,0.055,0.84,1.25,glass,side*1.34,1.95,z);
       box(fallback,0.06,1.85,0.95,glass,side*1.34,1.35,0.5);
     }
+    const busSeatMat=mat(0x43545a,0.88);
+    for(const row of [-3.7,-1.7,0.3,2.3]){
+      for(const side of [-1,1]){
+        box(fallback,0.5,0.14,0.52,busSeatMat,side*0.72,0.82,row);
+        box(fallback,0.5,0.58,0.14,busSeatMat,side*0.72,1.12,row-0.22);
+      }
+    }
     const wheelMat=mat(0x101315,0.98);
     for(const side of [-1,1])for(const z of [-3.9,3.85]){
       const wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.48,0.48,0.28,18),wheelMat);
@@ -581,8 +588,21 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
   }
   const driver = makeSeatedDriver(chassis, isBike);driver.visible=ai;
   if(isBus)driver.position.z=4.75;
+  const passengers=[];
+  if(isBus){
+    const clothing=[0x536b75,0x6b5a4a,0x4b6655,0x66546b,0x8a6b4d,0x3f5867,0x71645a,0x496568];
+    let passengerIndex=0;
+    for(const row of [-3.7,-1.7,0.3,2.3]){
+      for(const side of [-1,1]){
+        const passenger=makeSeatedDriver(chassis,false,side*0.72,clothing[passengerIndex++%clothing.length]);
+        passenger.scale.setScalar(0.82);
+        passenger.position.z=row;
+        passengers.push(passenger);
+      }
+    }
+  }
   const car = {
-    root,chassis,kind,variant,fallback,driver,ai,axis,dir,
+    root,chassis,kind,variant,fallback,driver,passengers,ai,axis,dir,
     brakeLights:fallback.userData.brakeLights||[],headlights:[],
     speed:ai?(isBus?range(6,9):range(7,12)):0,
     aiCruiseSpeed:ai?(isBus?range(8,11):range(9,14)):0,
