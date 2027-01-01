@@ -1647,7 +1647,8 @@ const skyDay=new THREE.Color(0x9aaeb8),skyNight=new THREE.Color(0x101c2b);
 const fogColor=new THREE.Color();
 function animate() {
   requestAnimationFrame(animate);
-  const dt=Math.min(clock.getDelta(),0.04),now=clock.elapsedTime;\n  treeWindTime.value=now;
+  const dt=Math.min(clock.getDelta(),0.04),now=clock.elapsedTime;
+  treeWindTime.value=now;
   const daylight=0.5+0.5*Math.sin(now*0.012+0.9);
   sun.intensity=0.04+2.2*daylight;hemi.intensity=0.22+1.25*daylight;
   const solarAngle=now*0.012+0.9;
