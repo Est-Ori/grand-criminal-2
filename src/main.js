@@ -1966,8 +1966,9 @@ function animate() {
   }else{
     player.visible=!inVehicle&&!insideStore;
     const lookAt=new THREE.Vector3(focus.x,1.3,focus.z);
-    const dist=inVehicle?10.8:8.1;
-    const desired=new THREE.Vector3(focus.x-Math.sin(cameraHeading)*dist,focus.y+(inVehicle?4.0:3.05)+cameraPitch*4,focus.z-Math.cos(cameraHeading)*dist);
+    const dist=insideStore?5.1:(inVehicle?9.4:6.4);
+    const cameraHeight=insideStore?2.35:(inVehicle?3.7:2.55);
+    const desired=new THREE.Vector3(focus.x-Math.sin(cameraHeading)*dist,focus.y+cameraHeight+cameraPitch*3.2,focus.z-Math.cos(cameraHeading)*dist);
     const rayX=desired.x-lookAt.x,rayZ=desired.z-lookAt.z;
     let nearestWall=1;
   for(const collider of cameraOcclusionBoxes){
