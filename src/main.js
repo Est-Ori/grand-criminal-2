@@ -1667,13 +1667,13 @@ async function loadProductionAssets() {
     :"MODELOS ALTERNATIVOS DISPONÍVEIS • CONTINUE PARA JOGAR");
 
   // Stream the remaining city, store, prop and vehicle assets without blocking play.
-  const priority=["tower","apartment","mixedTenant","apartmentBlock","koreanVilla","pencil","streetTree","parkTree","sedan","suv","hatchback","taxi","bike","shop","storefront","hospitalBuilding","fireStation","policeStation","townHall","bus","fuelStation","cityLamp","horizontalSignal","sidewalkFence"];
+  const priority=["tower","apartment","mixedTenant","apartmentBlock","koreanVilla","pencil","streetTree","parkTree","sedan","suv","hatchback","taxi","bike","police","ambulance","fireTruck","deliveryVan","shop","storefront","hospitalBuilding","fireStation","policeStation","townHall","bus","fuelStation","cityLamp","horizontalSignal","trafficLight","stopSign","sidewalkFence","busShelter","hydrant","bench","planter","streetBin","wasteBin","bollard","parkingSign","noParkingSign"];
   const remaining=Object.keys(ASSETS).filter(key=>!attemptedAssets.has(key));
   remaining.sort((a,b)=>{
     const ai=priority.indexOf(a),bi=priority.indexOf(b);
     return (ai<0?999:ai)-(bi<0?999:bi);
   });
-  await loadAssetQueue(remaining,isMobile?2:5,(done,total,key)=>{
+  await loadAssetQueue(remaining,isMobile?2:4,(done,total,key)=>{
     if(done%3===0||done===total)setText("#asset-status","CIDADE "+Math.round(done/total*100)+"% • "+key.toUpperCase());
   });
 
