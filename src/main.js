@@ -2456,7 +2456,7 @@ function toggleVehicleSiren(){
   gain.gain.value=0.0001;
   a.connect(gain);b.connect(gain);gain.connect(audio.master);
   a.start();b.start();
-  gain.gain.setTargetAtTime(0.035*settings.volume,ctx.currentTime,0.08);
+  gain.gain.setTargetAtTime(0.035,ctx.currentTime,0.08);
   activeVehicle.sirenAudio={a,b,gain,ctx};
   activeVehicle.sirenActive=true;
   toast(t("sirenOn"));
