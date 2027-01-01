@@ -1925,29 +1925,8 @@ function canInteractWithFacilityStaff(actor){
   }
   return false;
 }
-function interactWithStoryActor(actor){
-  if(!actor)return;
-  if(missionIndex>=4&&sideMission){progressMission(actor);return;}
-  if(missionIndex>=4&&actor.id==="bruno"){
-    sideMission={id:"civicRoute",stage:0};toast(t("civicJob"));updateMissionUI();return;
-  }
-  if(missionIndex>=4&&actor.id==="davi"){
-    sideMission={id:"transitCheck",stage:0};toast(t("transitJob"));updateMissionUI();return;
-  }
-  if(missionIndex>=4&&actor.id==="lia"){
-    energy=100;updateMoney();toast("Atendimento no hospital concluído. Vigor restaurado.");
-  }else if(missionIndex>=4&&actor.id==="davi"){
-    toast("Davi: confira os horários nos pontos de transporte da cidade.");
-  }else if(missionIndex>=4&&actor.id==="bruno"){
-    toast(settings.language==="en"?"Bruno: municipal notices and public services are available here.":settings.language==="es"?"Bruno: aquí encontrarás avisos municipales y servicios públicos.":"Bruno: os avisos municipais e serviços públicos estão disponíveis neste prédio.");
-  }else if(missionIndex>=4&&actor.id==="paulo"){
-    toast(settings.language==="en"?"Paulo: the fire station supports community safety services.":settings.language==="es"?"Paulo: el parque de bomberos apoya los servicios de seguridad comunitaria.":"Paulo: o quartel mantém serviços de segurança e apoio à comunidade.");
-  }else if(missionIndex>=4&&actor.id==="ines"){
-    toast(settings.language==="en"?"Ines: the front desk can help with lost property.":settings.language==="es"?"Ines: recepción puede ayudar con objetos perdidos.":"Ines: o balcão de atendimento pode orientar sobre objetos perdidos.");
-  }else progressMission(actor);
-}function storyDialogueFor(actor){
+function storyDialogueFor(actor){
   const language=settings.language==="en"?"en":settings.language==="es"?"es":"pt";
-  const chapterDone=missionIndex>=4;
   const side=Boolean(sideMission);
   const lines={
     pt:{
