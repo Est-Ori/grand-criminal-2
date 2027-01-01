@@ -430,8 +430,8 @@ function addCityBlocks() {
       const dims=dimensions[kind]||[range(22,36),range(20,34),range(18,62)];
       const [w,d,h]=dims;
       const fallback = makeFallbackBuilding(x, z, w, d, h, Math.floor(rand() * 6));
-      buildingAnchors.push({ x, z, kind, fallback, w, d, h, hasStorefront:kind==="fallback"&&rand()>0.38 });
       const buildingCollider={x,z,hw:w/2+1,hd:d/2+1};
+      buildingAnchors.push({x,z,kind,fallback,w,d,h,collider:buildingCollider,model:null,hasStorefront:kind==="fallback"&&rand()>0.38});
       staticColliders.push(buildingCollider);cameraOcclusionBoxes.push(buildingCollider);
     }
   }
@@ -459,6 +459,102 @@ function addCityBlocks() {
 }
 
 addCityBlocks();
+
+const facilityGroups=[];
+function createFacilityInterior(kind){
+  const anchor=buildingAnchors.find(item=>item.kind===kind);
+  if(!anchor)return null;
+  const title={
+    hospitalBuilding:"Hospital Alameda",
+    townHall:"Prefeitura de Alameda",
+    fireStation:"Quartel de Bombeiros",
+    policeStation:"Delegacia Central"
+  }[kind]||"Serviço Público";
+  const room=new THREE.Group();room.position.set(anchor.x,0,anchor.z);scene.add(room);room.visible=false;
+  const width=34,depth=26,height=7;
+  const plaster=mat(kind==="hospitalBuilding"?0xd1d8d5:kind==="townHall"?0xb9b9ac:0x707a7a,0.92);
+  const floor=mat(kind==="hospitalBuilding"?0x8d9c9a:0x696f70,0.96);
+  const trim=mat(0x39464a,0.58,0.28);
+  const glass=mat(0x35505a,0.2,0.26);
+  box(room,width,0.22,depth,floor,0,0.02,0);
+  box(room,width,height,0.28,plaster,0,height/2,depth/2);
+  box(room,0.28,height,depth,plaster,-width/2,height/2,0);
+  box(room,0.28,height,depth,plaster,width/2,height/2,0);
+  box(room,11,height,0.28,plaster,-11,height/2,-depth/2);
+  box(room,11,height,0.28,plaster,11,height/2,-depth/2);
+  box(room,width,0.28,depth,trim,0,height,0);
+  box(room,8,0.15,0.32,M.concrete,0,0.08,-depth/2);
+  const frontDoor=new THREE.Group();frontDoor.position.set(0,0,-depth/2+0.16);room.add(frontDoor);
+  box(frontDoor,3.4,3.8,0.12,glass,-2.25,1.9,0);
+  box(frontDoor,3.4,3.8,0.12,glass,2.25,1.9,0);
+  box(frontDoor,0.12,3.8,0.18,trim,0,1.9,0);
+  box(room,width-3,0.12,0.12,trim,0,4.2,-depth/2-0.07);
+  for(const x of [-12,-4,4,12]){
+    const lamp=new THREE.PointLight(kind==="hospitalBuilding"?0xe4f0eb:0xffdfae,7,18);
+    lamp.position.set(x,5.8,0);room.add(lamp);
+    const panel=box(room,2.4,0.08,1.2,mat(0xd8ded9,0.6),x,6.65,0);
+  }
+  box(room,8.6,0.18,2.2,trim,0,0.14,-6.5);
+  box(room,8.2,1.25,1.8,plaster,0,0.85,-6.5);
+  box(room,5.2,0.12,0.12,glass,0,1.58,-7.45);
+  for(const x of [-10,-5,5,10]){
+    box(room,2.1,0.18,0.8,trim,x,0.52,5.5);
+    box(room,2.1,0.72,0.15,plaster,x,0.95,5.82);
+  }
+  if(kind==="hospitalBuilding"){
+    for(const x of [-9,0,9]){
+      box(room,3.5,0.22,6,mat(0xdce2df),x,0.5,2.8);
+      box(room,3.5,0.1,1.3,mat(0x637f86),x,1.25,4.7);
+      box(room,0.16,1.6,0.16,trim,x-1.45,1.0,2.8);
+      box(room,0.16,1.6,0.16,trim,x+1.45,1.0,2.8);
+    }
+    for(const z of [-1,1,3])box(room,2.8,1.7,0.12,glass,12,1.0,z);
+    setFacilitySign(room,"ATENDIMENTO • RECEPÇÃO",0,4.2,-12.9);
+  }else if(kind==="townHall"){
+    box(room,8,2.1,1.2,mat(0x46565b),0,1.1,4.7);
+    box(room,12,2.3,0.18,glass,0,4.3,12.9);
+    for(const x of [-8,-4,4,8])box(room,1.6,1.2,0.8,trim,x,0.7,-1);
+    setFacilitySign(room,"PREFEITURA • SERVIÇO AO CIDADÃO",0,4.2,-12.9);
+  }else if(kind==="fireStation"){
+    box(room,17,4.9,0.18,trim,0,2.45,12.9);
+    for(const x of [-6,0,6])box(room,4.6,4.4,0.12,mat(0x9aa8a7,0.4,0.3),x,2.35,12.75);
+    for(const x of [-12,-8,8,12]){
+      box(room,1.8,2.6,1.2,mat(0x4c5555),x,1.3,-1);
+      box(room,1.7,0.1,1.25,trim,x,2.55,-1);
+    }
+    setFacilitySign(room,"CORPO DE BOMBEIROS",0,4.2,-12.9);
+  }else{
+    box(room,12,1.2,2.2,mat(0x59666a),0,0.8,5.8);
+    box(room,8,3.1,0.16,glass,0,3.1,12.8);
+    for(const x of [-10,-5,5,10])box(room,2.5,0.2,0.8,trim,x,0.5,-2.5);
+    setFacilitySign(room,"ATENDIMENTO • DELEGACIA",0,4.2,-12.9);
+  }
+  const interiorColliders=[
+    {x:anchor.x-width/2,z:anchor.z,hw:0.28,hd:depth/2},
+    {x:anchor.x+width/2,z:anchor.z,hw:0.28,hd:depth/2},
+    {x:anchor.x,z:anchor.z+depth/2,hw:width/2,hd:0.28},
+    {x:anchor.x-11,z:anchor.z-depth/2,hw:5.5,hd:0.28},
+    {x:anchor.x+11,z:anchor.z-depth/2,hw:5.5,hd:0.28},
+    {x:anchor.x,z:anchor.z-6.5,hw:4.4,hd:1.2}
+  ];
+  const facility={
+    id:kind==="hospitalBuilding"?"hospital":kind==="townHall"?"cityHall":kind==="fireStation"?"fireStation":"policeStation",
+    kind,title,anchor,room,interiorColliders,
+    entry:{x:anchor.x,z:anchor.z-anchor.d/2-7},
+    spawn:{x:anchor.x,z:anchor.z-8}
+  };
+  facilityGroups.push(facility);return facility;
+}
+function setFacilitySign(parent,label,x,y,z){
+  const board=box(parent,10,0.85,0.16,mat(0x35464a),x,y,z);
+  const signText=mat(0xe8ddc4,0.8,0.04,{emissive:0x282318,emissiveIntensity:0.08});
+  box(parent,8,0.12,0.035,signText,x,y,z-0.1);
+  return board;
+}
+createFacilityInterior("hospitalBuilding");
+createFacilityInterior("townHall");
+createFacilityInterior("fireStation");
+createFacilityInterior("policeStation");
 
 const shopDefs = [
   { id:"market", title:"Mercado Alameda", type:"market", x:42, z:-42, color:0x537567 },
@@ -962,7 +1058,7 @@ function applyBuildingModel(anchor, gltf) {
   const clone = gltf.scene.clone(true); prepModel(clone);
   fitModelToDimensions(clone, new THREE.Vector3(anchor.w, anchor.h, anchor.d));
   clone.position.add(new THREE.Vector3(anchor.x, 0, anchor.z));
-  scene.add(clone); anchor.fallback.visible=false;
+  scene.add(clone);anchor.model=clone;anchor.fallback.visible=false;
 }
 function applyVehicleModel(vehicle, gltf) {
   const clone = gltf.scene.clone(true); prepModel(clone);
