@@ -520,8 +520,9 @@ function applyVehicleModel(vehicle, gltf) {
   vehicle.root.add(clone); vehicle.model=clone; vehicle.fallback.visible=false;
   clone.traverse(o=>{
     const n=o.name.toLowerCase();
-    if(n.includes("wheel")) vehicle.wheels.push(o);
-    if(n.includes("steer_fl")||n.includes("steer_fr")) vehicle.steeringParts=(vehicle.steeringParts||[]).concat(o);
+    if(n.includes("wheel")&&!n.includes("steering_wheel")) vehicle.wheels.push(o);
+    if(n.includes("steering_wheel")) vehicle.steeringWheel=o;
+    if(n.includes("steer_fl")||n.includes("steer_fr")||n.includes("fork")) vehicle.steeringParts=(vehicle.steeringParts||[]).concat(o);
   });
 }
 async function loadProductionAssets() {
@@ -845,6 +846,7 @@ function updateVehicles(dt) {
       player.position.copy(v.root.position);
       if(v.kind==="bike")v.root.rotation.z=THREE.MathUtils.damp(v.root.rotation.z,-steer*0.13,5,dt);
       if(v.steeringParts)for(const part of v.steeringParts)part.rotation.y=steer*0.3;
+      if(v.steeringWheel)v.steeringWheel.rotation.z=steer*0.5;
       if(v.driver.userData.armL){v.driver.userData.armL.rotation.y=steer*0.22;v.driver.userData.armR.rotation.y=steer*0.22;}
     }
     v.wheelSpin+=(v===activeVehicle?v.speed:v.ai?v.speed*v.dir:0)*dt*1.4;
