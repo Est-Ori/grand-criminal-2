@@ -1602,6 +1602,12 @@ function interact() {
     player.visible=false;player.position.copy(vehicle.root.position);toast("Veículo ocupado.");return;
   }
   const shop=nearestShop();
+  const target=missionTarget();
+  const markerDistance=target?Math.hypot(player.position.x-target.x,player.position.z-target.z):Infinity;
+  const markerStage=(missionIndex===1&&[1,2].includes(missionStage))
+    ||(missionIndex===2&&[1,2].includes(missionStage))
+    ||(missionIndex===3&&[1,2].includes(missionStage));
+  if(markerStage&&markerDistance<7){progressMission("marker");return;}
   const actor=nearestStoryActor(5);
   if(actor){
     if(missionIndex>=4&&actor.id==="lia"){
@@ -1612,10 +1618,7 @@ function interact() {
     return;
   }
   if(shop){enterShop(shop);return;}
-  const target=missionTarget();
-  if(target&&Math.hypot(player.position.x-target.x,player.position.z-target.z)<7){
-    progressMission("marker");return;
-  }
+  if(target&&markerDistance<7){progressMission("marker");return;}
   toast(t("interact"));
 }
 
