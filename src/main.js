@@ -486,8 +486,14 @@ function makeShopShell(def) {
     const clerkActor=makeFallbackHumanoid(interior,def.type==="garage"?0x52616c:def.type==="clothing"?0x6c5062:0x506b5e,0xb88468);
     clerk=clerkActor.root;clerk.position.set(5.55,0,-3.2);clerk.rotation.y=Math.PI;
   }
-  const exteriorCollider=def.type!=="fuel"?{x:def.x,z:def.z,hw:11.5,hd:8.5}:null;
-  if(exteriorCollider)staticColliders.push(exteriorCollider);
+  const exteriorColliders=def.type!=="fuel"?[
+    {x:def.x-10.9,z:def.z,hw:0.4,hd:8.1},
+    {x:def.x+10.9,z:def.z,hw:0.4,hd:8.1},
+    {x:def.x,z:def.z+7.9,hw:10.9,hd:0.4},
+    {x:def.x-7,z:def.z-7.9,hw:3.5,hd:0.4},
+    {x:def.x+7,z:def.z-7.9,hw:3.5,hd:0.4}
+  ]:[];
+  for(const collider of exteriorColliders)staticColliders.push(collider);
   const interiorColliders=[
     {x:def.x-10.5,z:def.z,hw:0.22,hd:7.5},
     {x:def.x+10.5,z:def.z,hw:0.22,hd:7.5},
@@ -504,7 +510,7 @@ function makeShopShell(def) {
     {x:def.x-4.2,z:def.z+3.8,hw:0.7,hd:0.5},
     {x:def.x+5.6,z:def.z-4.2,hw:1.8,hd:0.7}
   ];
-  shopGroups.push({ ...def, root:g, interior, sign, clerk, clerkMixer:null, exteriorCollider, interiorColliders, walkable:def.type!=="fuel" });
+  shopGroups.push({ ...def, root:g, interior, sign, clerk, clerkMixer:null, exteriorColliders, interiorColliders, walkable:def.type!=="fuel" });
 }
 shopDefs.forEach(makeShopShell);
 const worldLabelData = { market: $("#store-panel") };
@@ -1386,9 +1392,8 @@ function enterShop(shop) {
   insideStore=shop;
   if(!shop.returnPosition)shop.returnPosition=player.position.clone();
   if(shop.walkable){
-    if(shop.exteriorCollider){
-      const index=staticColliders.indexOf(shop.exteriorCollider);
-      if(index>=0)staticColliders.splice(index,1);
+    for(const collider of shop.exteriorColliders){
+      const index=staticColliders.indexOf(collider);if(index>=0)staticColliders.splice(index,1);
     }
     for(const collider of shop.interiorColliders)staticColliders.push(collider);
     player.position.set(shop.x,0,shop.z-3.2);
@@ -1409,7 +1414,7 @@ function leaveShop() {
     for(const collider of leaving.interiorColliders){
       const index=staticColliders.indexOf(collider);if(index>=0)staticColliders.splice(index,1);
     }
-    if(leaving.exteriorCollider)staticColliders.push(leaving.exteriorCollider);
+    for(const collider of leaving.exteriorColliders)staticColliders.push(collider);
   }
   player.visible=true;player.position.copy(leaving.returnPosition||new THREE.Vector3(leaving.x,0,leaving.z-12));
   $("#store-panel").classList.add("hidden");insideStore=null;
