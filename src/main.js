@@ -385,7 +385,7 @@ function addCityBlocks() {
       const dims=dimensions[kind]||[range(22,36),range(20,34),range(18,62)];
       const [w,d,h]=dims;
       const fallback = makeFallbackBuilding(x, z, w, d, h, Math.floor(rand() * 6));
-      buildingAnchors.push({ x, z, kind, fallback, w, d, h });
+      buildingAnchors.push({ x, z, kind, fallback, w, d, h, hasStorefront:kind==="fallback"&&rand()>0.38 });
       staticColliders.push({ x, z, hw: w / 2 + 1, hd: d / 2 + 1 });
     }
   }
@@ -682,6 +682,7 @@ const ASSETS = {
   worker:"https://tevy.dev/models/road-worker/v1/lod1.glb",
   workerHero:"https://tevy.dev/models/road-worker/v1/lod" + (isMobile ? "1" : "0") + ".glb",
   tower:"https://tevy.dev/models/office-tower/v2/lod" + (isMobile ? "2" : "1") + ".glb",
+  storefront:"https://tevy.dev/models/storefront-module/v2/lod1.glb",
   mixedTenant:"https://tevy.dev/models/mixed-tenant-block/v1/lod1.glb",
   apartmentBlock:"https://tevy.dev/models/apartment-block/v2/lod1.glb",
   koreanVilla:"https://tevy.dev/models/korean-villa-block/v1/lod1.glb",
@@ -755,9 +756,10 @@ function fitModelToDimensions(root, target) {
   const size = bounds.getSize(new THREE.Vector3());
   const center = bounds.getCenter(new THREE.Vector3());
   if (size.x < 0.001 || size.y < 0.001 || size.z < 0.001) return;
-  const scale = new THREE.Vector3(target.x / size.x, target.y / size.y, target.z / size.z);
-  root.scale.copy(scale);
-  root.position.set(-center.x * scale.x, -bounds.min.y * scale.y, -center.z * scale.z);
+  // Preserve the source model's proportions: never stretch buildings or vehicles per axis.
+  const scaleFactor = Math.min(target.x / size.x, target.y / size.y, target.z / size.z);
+  root.scale.setScalar(scaleFactor);
+  root.position.set(-center.x * scaleFactor, -bounds.min.y * scaleFactor, -center.z * scaleFactor);
   root.updateMatrixWorld(true);
 }
 function applyBuildingModel(anchor, gltf) {
@@ -920,6 +922,17 @@ async function loadProductionAssets() {
   for(const anchor of buildingAnchors){
     const model=loadedModels[anchor.kind]||null;
     if(model) applyBuildingModel(anchor,model);
+    if(anchor.hasStorefront&&loadedModels.storefront){
+      const width=12,spacing=12;
+      const count=Math.max(1,Math.floor(anchor.w/spacing));
+      for(let i=0;i<count;i++){
+        const offset=(i-(count-1)/2)*spacing;
+        const shopfront=loadedModels.storefront.scene.clone(true);prepModel(shopfront);
+        fitModelToDimensions(shopfront,new THREE.Vector3(12,6,2.71));
+        shopfront.position.set(anchor.x+offset,0,anchor.z-anchor.d/2-1.28);
+        scene.add(shopfront);
+      }
+    }
   }
   const fuelShop=shopGroups.find(shop=>shop.type==="fuel");
   if(loadedModels.fuelStation&&fuelShop){
