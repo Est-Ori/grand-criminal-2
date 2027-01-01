@@ -977,6 +977,17 @@ box(terminalGroup,0.9,1.25,0.72,mat(0x343f43),0,0.63,0);
 const terminalScreen=box(terminalGroup,0.72,0.68,0.08,mat(0x153a48,0.2,0.2,{emissive:0x12506b,emissiveIntensity:0.85}),0,1.25,-0.38);terminalScreen.rotation.x=-0.12;
 box(terminalGroup,1.3,0.12,1.1,M.concrete,0,0.06,0);
 addStaticCollider({x:350,z:-250,hw:0.75,hd:0.7});
+const lostPropertyBag=new THREE.Group();lostPropertyBag.position.set(20,0,86.5);scene.add(lostPropertyBag);
+const bagFabric=mat(0x283f50,0.94),bagTrim=mat(0x9b8663,0.72,0.08),bagMetal=mat(0x232b2e,0.48,0.62);
+box(lostPropertyBag,0.82,0.38,0.46,bagFabric,0,0.28,0);
+box(lostPropertyBag,0.72,0.075,0.42,mat(0x38576b,0.92),0,0.49,0);
+box(lostPropertyBag,0.16,0.11,0.035,bagTrim,0,0.51,-0.239);
+for(const side of [-1,1]){
+  const strap=new THREE.Mesh(new THREE.TorusGeometry(0.19,0.035,7,16,Math.PI),bagMetal);
+  strap.rotation.z=Math.PI/2;strap.position.set(side*0.19,0.61,0);lostPropertyBag.add(strap);
+}
+lostPropertyBag.visible=sideMission?.id==="lostProperty"&&sideMission.stage===1;
+addStaticCollider({x:20,z:86.5,hw:0.46,hd:0.27});
 function addStoryPerson(id, name, x, z, color) {
   const fallback = createFallbackPerson(scene,x,z,color); fallback.group.userData.storyId=id;
   const label = document.createElement("div"); label.className="npc-label"; label.textContent=name; app.appendChild(label);
@@ -1809,11 +1820,13 @@ function progressMission(actorOrMarker) {
     else if(sideMission.id==="lostProperty"){
       if(sideMission.stage<2&&actorOrMarker==="marker"){
         sideMission.stage++;
+        if(sideMission.stage===1)lostPropertyBag.visible=true;
+        else lostPropertyBag.visible=false;
         toast(sideMission.stage===1?t("lostPropertyStep1"):t("lost2"));
         updateMissionUI();return;
       }
       if(sideMission.stage===2&&actorOrMarker?.id==="ines"){
-        sideMission=null;money+=500;updateHUD();toast(t("lostPropertyComplete"));
+        sideMission=null;lostPropertyBag.visible=false;money+=500;updateHUD();toast(t("lostPropertyComplete"));
         if(insideFacility?.id==="policeStation")leaveFacility();
         return;
       }
