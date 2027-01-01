@@ -2023,6 +2023,8 @@ function storyDialogueFor(actor){
       daviSideStart:["Estamos revisando os pontos de ônibus de Alameda.","Confira o terminal, visite as paradas dos distritos industrial e sul e depois volte aqui.","O mapa marca cada parada para ajudar no percurso."],
       daviSideComplete:["Todos os pontos foram conferidos e as informações de transporte estão atualizadas.","Obrigado por ajudar quem depende dos ônibus da cidade."],
       paulo:["Sou Paulo, do quartel de bombeiros. A equipe mantém ações de prevenção e apoio à comunidade.","O prédio está aberto para informações sobre os serviços da cidade."],
+      inesLostStart:["Olá, sou Inês, da Delegacia Central. Recebemos um registro de uma mochila esquecida no terminal.","Confira o registro e procure a mochila no ponto central. Quando encontrar, traga-a de volta para mim."],
+      inesLostComplete:["Você encontrou a mochila! Vou registrar a devolução para que a pessoa responsável possa recuperá-la.","Obrigado por ajudar no atendimento de objetos perdidos."],
       ines:["Sou Inês, da Delegacia Central. O balcão de atendimento orienta moradores sobre documentos e objetos perdidos.","Posso explicar onde procurar os serviços municipais."]
     },
     en:{
@@ -2045,6 +2047,8 @@ function storyDialogueFor(actor){
       daviSideStart:["We're reviewing Alameda's bus stops.","Check the terminal, visit the industrial and south district stops, then come back here.","The minimap marks each stop to help you plan the route."],
       daviSideComplete:["All stops have been checked and the transit information is up to date.","Thanks for helping the people who rely on the city's buses."],
       paulo:["I'm Paulo from the fire station. Our team supports prevention and community services.","You can ask here about the city's public services."],
+      inesLostStart:["Hello, I'm Ines at the central police station. We received a report about a backpack left at the terminal.","Check the record and look for the backpack at the central stop. Bring it back here when you find it."],
+      inesLostComplete:["You found the backpack! I'll record its return so its owner can collect it.","Thank you for helping with the lost-property desk."],
       ines:["I'm Ines from the central police station. The front desk helps residents with documents and lost property.","I can point you toward the right municipal service."]
     },
     es:{
@@ -2067,6 +2071,8 @@ function storyDialogueFor(actor){
       daviSideStart:["Estamos revisando las paradas de autobús de Alameda.","Consulta la terminal, visita las paradas de los distritos industrial y sur y luego vuelve aquí.","El minimapa señala cada parada para ayudarte con el recorrido."],
       daviSideComplete:["Todas las paradas están revisadas y la información de transporte está actualizada.","Gracias por ayudar a quienes utilizan los autobuses de la ciudad."],
       paulo:["Soy Paulo, del parque de bomberos. Nuestro equipo apoya acciones de prevención y servicios comunitarios.","Aquí puedes consultar información sobre los servicios de la ciudad."],
+      inesLostStart:["Hola, soy Inés de la comisaría central. Recibimos un aviso sobre una mochila olvidada en la terminal.","Consulta el registro y busca la mochila en la parada central. Cuando la encuentres, tráela aquí."],
+      inesLostComplete:["¡Encontraste la mochila! Registraré la devolución para que su dueño pueda recogerla.","Gracias por ayudar en la oficina de objetos perdidos."],
       ines:["Soy Inés, de la comisaría central. Recepción orienta a los vecinos sobre documentos y objetos perdidos.","Puedo indicarte dónde buscar el servicio adecuado."]
     }
   }[language];
@@ -2099,7 +2105,11 @@ function storyDialogueFor(actor){
     return lines.brunoRepeat;
   }
   if(actor.id==="paulo")return lines.paulo;
-  if(actor.id==="ines")return lines.ines;
+  if(actor.id==="ines"){
+    if(missionIndex>=4&&sideMission?.id==="lostProperty"&&sideMission.stage===2)return lines.inesLostComplete;
+    if(missionIndex>=4&&!side)return lines.inesLostStart;
+    return lines.ines;
+  }
   return [actor.name];
 }
 function openDialogue(actor,lines,onComplete){
