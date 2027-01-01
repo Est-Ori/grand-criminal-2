@@ -1272,18 +1272,24 @@ function updateVehicles(dt) {
       v.steeringAngle = THREE.MathUtils.damp(v.steeringAngle, desiredSteer, 7.5, dt);
 
       // Bicycle-model steering: positive D/right input rotates the heading to the right.
+      const oldForward = new THREE.Vector3(Math.sin(v.root.rotation.y),0,Math.cos(v.root.rotation.y));
+      const oldRight = new THREE.Vector3(oldForward.z,0,-oldForward.x);
+      const lateralSpeed = v.velocity.dot(oldRight);
       const yawRate = (v.speed / v.wheelBase) * Math.tan(v.steeringAngle);
       v.root.rotation.y += yawRate * dt;
 
-      const heading = new THREE.Vector3(Math.sin(v.root.rotation.y), 0, Math.cos(v.root.rotation.y));
-      const nx = v.root.position.x + heading.x * v.speed * dt;
-      const nz = v.root.position.z + heading.z * v.speed * dt;
-      if (Math.abs(v.speed) > 0.01 && canVehicleMove(v, nx, nz)) {
-        v.root.position.x = nx;
-        v.root.position.z = nz;
+      const heading = new THREE.Vector3(Math.sin(v.root.rotation.y),0,Math.cos(v.root.rotation.y));
+      const lateralAxis = new THREE.Vector3(heading.z,0,-heading.x);
+      const lateralDrift = THREE.MathUtils.damp(lateralSpeed,0,v.lateralGrip,dt);
+      v.velocity.copy(heading).multiplyScalar(v.speed).addScaledVector(lateralAxis,lateralDrift);
+      const nx = v.root.position.x + v.velocity.x * dt;
+      const nz = v.root.position.z + v.velocity.z * dt;
+      if (Math.abs(v.speed) > 0.01 && canVehicleMove(v,nx,nz)) {
+        v.root.position.x=nx;
+        v.root.position.z=nz;
       } else if (Math.abs(v.speed) > 0.01) {
-        if (Math.abs(v.speed) > 5) v.health = Math.max(0, v.health - Math.min(8, Math.abs(v.speed) * 0.12));
-        v.speed = 0;
+        if (Math.abs(v.speed) > 5) v.health=Math.max(0,v.health-Math.min(8,Math.abs(v.speed)*0.12));
+        v.speed=0;v.velocity.set(0,0,0);
       }
       player.position.copy(v.root.position);
 
