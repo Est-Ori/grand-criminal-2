@@ -32,7 +32,7 @@ canvas{position:fixed;inset:0;z-index:0;display:block}
 .subtle{font-size:12px;line-height:1.7;color:#99aaad;margin:22px 0 0}
 #hud{position:fixed;z-index:3;inset:0;pointer-events:none;padding:24px}
 .hud-brand{font-size:11px;letter-spacing:.2em;font-weight:950;text-shadow:0 2px 8px #000}
-.hud-brand b{color:#d0b17e}.hud-brand small{display:block;margin-top:8px;color:#d5e0df;font-size:9px;letter-spacing:.24em;font-weight:700}
+.hud-brand b{color:#d0b17e}.hud-brand small{display:block;margin-top:8px;color:#d5e0df;font-size:9px;letter-spacing:.24em;font-weight:700}.hud-brand #game-clock{margin-top:4px;color:#aebfbd;font-size:8px;letter-spacing:.16em;font-weight:650}
 #mission-card{position:absolute;top:96px;left:24px;width:min(330px,68vw);padding:14px 16px 13px;background:linear-gradient(100deg,rgba(8,17,22,.9),rgba(8,17,22,.62));border-left:2px solid #c9a976;box-shadow:0 12px 32px #0003;backdrop-filter:blur(8px)}
 #mission-card small{display:block;font-size:9px;letter-spacing:.22em;color:#cbb383;margin-bottom:7px}
 #mission-card strong{font-size:13px;line-height:1.5;font-weight:650;color:#f0f3f1}
