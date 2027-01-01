@@ -43,7 +43,7 @@ Nos veículos, W/S aceleram e dão ré; A/D esterçam. A câmera pode ser altern
 - Pedestres e personagens da história com modelos rigados, ciclos de animação e rotas de caminhada nas calçadas.
 - Mercado, oficina, ateliê e posto com interiores e serviços.
 - Hospital, prefeitura, quartel e delegacia com interiores acessíveis e funcionários.
-- Campanha principal com quatro capítulos, três atividades opcionais repetíveis (inspeção de serviços públicos, conferência de transporte e objetos perdidos), marcadores de objetivo, recompensas e salvamento automático.
+- Campanha principal com quatro capítulos e quatro atividades opcionais repetíveis: inspeção de serviços públicos ($650), conferência de transporte ($850), objetos perdidos ($500) e inspeção preventiva de hidrantes ($700), com marcadores, recompensas e salvamento automático.
 - Minimap com objetivo, comércio, hospital, prefeitura, quartel, delegacia, pontos de ônibus e veículos próximos.
 - HUD veicular com velocidade, marcha, combustível e condição mecânica; buzina por H no PC e botão contextual no celular; colisões reduzem o desempenho até a revisão na oficina.
 - Opções de qualidade gráfica, volume e idioma (português, inglês e espanhol).
