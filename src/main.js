@@ -1792,9 +1792,9 @@ function enterFacility(facility){
   if(insideStore||insideFacility||inVehicle)return;
   const anchor=facility.anchor;
   facilityReturnPosition=player.position.clone();
-  for(const list of [staticColliders,cameraOcclusionBoxes]){
-    const index=list.indexOf(anchor.collider);if(index>=0)list.splice(index,1);
-  }
+  removeStaticCollider(anchor.collider);
+  const exteriorCameraIndex=cameraOcclusionBoxes.indexOf(anchor.collider);
+  if(exteriorCameraIndex>=0)cameraOcclusionBoxes.splice(exteriorCameraIndex,1);
   if(anchor.model)anchor.model.visible=false;
   anchor.fallback.visible=false;
   facility.room.visible=true;
