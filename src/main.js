@@ -27,7 +27,7 @@ const I18N = {
     start:"INICIAR JOGO", resumeSave:"CONTINUAR", options:"OPÇÕES", home:"TELA INICIAL", low:"Baixa", medium:"Média", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Qualidade gráfica", volume:"Volume geral", language:"Idioma",
     objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", interact:"E • INTERAGIR", enter:"E • ENTRAR NO VEÍCULO", exit:"E • SAIR DO VEÍCULO",
     walk:"WASD • MOUSE PARA OLHAR • E INTERAGIR", mobile:"Use os controles • arraste o lado direito para olhar",
-    market:"MERCADO 24H", garage:"OFICINA CENTRAL", clothing:"ATELIÊ URBANO", fuelStation:"POSTO ALAMEDA", fuel:"Combustível", leave:"SAIR DA LOJA", facilityExit:"E • SAIR DO PRÉDIO", facilityEnter:"E • ENTRAR NO PRÉDIO", buy:"COMPRAR", close:"FECHAR",
+    market:"MERCADO 24H", garage:"OFICINA CENTRAL", clothing:"ATELIÊ URBANO", fuelStation:"POSTO ALAMEDA", fuel:"Combustível", leave:"SAIR DA LOJA", facilityExit:"E • SAIR DO PRÉDIO", facilityEnter:"E • ENTRAR NO PRÉDIO", facilityWelcome:"Você entrou em", facilityGoodbye:"Você saiu de", hospitalName:"Hospital Alameda", cityHallName:"Prefeitura de Alameda", fireStationName:"Quartel de Bombeiros", policeStationName:"Delegacia Central", buy:"COMPRAR", close:"FECHAR",
     snack:"Lanche", repair:"Revisão do veículo", outfit:"Novo visual", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Veículo revisado.",
     talk:"Converse com Joana na oficina", find:"Encontre os documentos no antigo depósito", return:"Volte à oficina e fale com Joana",
     done:"Capítulo concluído", titleline:"Uma cidade viva. Novas histórias. Um novo começo.", pauseHint:"ESC • CONTINUAR",
@@ -40,7 +40,7 @@ const I18N = {
     start:"START GAME", resumeSave:"CONTINUE", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
     objective:"OBJECTIVE", money:"BALANCE", district:"ALAMEDA DOWNTOWN", interact:"E • INTERACT", enter:"E • ENTER VEHICLE", exit:"E • EXIT VEHICLE",
     walk:"WASD • MOUSE LOOK • E INTERACT", mobile:"Use the controls • drag the right side to look",
-    market:"24H MARKET", garage:"CENTRAL GARAGE", clothing:"URBAN ATELIER", fuelStation:"ALAMEDA FUEL", fuel:"Fuel", leave:"LEAVE STORE", facilityExit:"E • LEAVE BUILDING", facilityEnter:"E • ENTER BUILDING", buy:"BUY", close:"CLOSE",
+    market:"24H MARKET", garage:"CENTRAL GARAGE", clothing:"URBAN ATELIER", fuelStation:"ALAMEDA FUEL", fuel:"Fuel", leave:"LEAVE STORE", facilityExit:"E • LEAVE BUILDING", facilityEnter:"E • ENTER BUILDING", facilityWelcome:"You entered", facilityGoodbye:"You left", hospitalName:"Alameda Hospital", cityHallName:"Alameda City Hall", fireStationName:"Fire Station", policeStationName:"Central Police Station", buy:"BUY", close:"CLOSE",
     snack:"Snack", repair:"Vehicle service", outfit:"New outfit", noMoney:"Not enough money.", bought:"Purchase complete.", repaired:"Vehicle serviced.",
     talk:"Talk to Joana at the garage", find:"Find the documents at the old depot", return:"Return to the garage and talk to Joana",
     done:"Chapter completed", titleline:"A living city. New stories. A new beginning.", pauseHint:"ESC • RESUME",
@@ -53,7 +53,7 @@ const I18N = {
     start:"INICIAR JUEGO", resumeSave:"CONTINUAR", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
     objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", interact:"E • INTERACTUAR", enter:"E • ENTRAR AL VEHÍCULO", exit:"E • SALIR DEL VEHÍCULO",
     walk:"WASD • RATÓN PARA MIRAR • E INTERACTUAR", mobile:"Usa los controles • arrastra el lado derecho para mirar",
-    market:"MERCADO 24H", garage:"TALLER CENTRAL", clothing:"ATELIER URBANO", fuelStation:"GASOLINERA ALAMEDA", fuel:"Combustible", leave:"SALIR DE LA TIENDA", facilityExit:"E • SALIR DEL EDIFICIO", facilityEnter:"E • ENTRAR AL EDIFICIO", buy:"COMPRAR", close:"CERRAR",
+    market:"MERCADO 24H", garage:"TALLER CENTRAL", clothing:"ATELIER URBANO", fuelStation:"GASOLINERA ALAMEDA", fuel:"Combustible", leave:"SALIR DE LA TIENDA", facilityExit:"E • SALIR DEL EDIFICIO", facilityEnter:"E • ENTRAR AL EDIFICIO", facilityWelcome:"Has entrado en", facilityGoodbye:"Has salido de", hospitalName:"Hospital Alameda", cityHallName:"Ayuntamiento de Alameda", fireStationName:"Parque de Bomberos", policeStationName:"Comisaría Central", buy:"COMPRAR", close:"CERRAR",
     snack:"Merienda", repair:"Revisión del vehículo", outfit:"Nuevo estilo", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Vehículo revisado.",
     talk:"Habla con Joana en el taller", find:"Encuentra los documentos en el antiguo depósito", return:"Regresa al taller y habla con Joana",
     done:"Capítulo completado", titleline:"Una ciudad viva. Nuevas historias. Un nuevo comienzo.", pauseHint:"ESC • CONTINUAR",
@@ -1515,6 +1515,10 @@ function nearestStoryActor(maxDistance=5) {
   }
   return found;
 }
+function facilityDisplayName(facility){
+  const keys={hospital:"hospitalName",cityHall:"cityHallName",fireStation:"fireStationName",policeStation:"policeStationName"};
+  return t(keys[facility.id]||"cityHallName");
+}
 function nearestFacility(maxDistance=7.5){
   let found=null,best=maxDistance;
   for(const facility of facilityGroups){
@@ -1544,7 +1548,7 @@ function enterFacility(facility){
   setFacilityStaffVisible(facility,true);
   if(facility.id==="cityHall"&&missionIndex===2&&missionStage===1)progressMission("marker");
   if(facility.id==="fireStation"&&missionIndex===3&&missionStage===2)progressMission("marker");
-  toast("Você entrou em: "+facility.title+". Pressione E para sair.");
+  toast(t("facilityWelcome")+" "+facilityDisplayName(facility)+". "+t("facilityExit"));
   saveGameState();
 }
 function leaveFacility(){
@@ -1561,7 +1565,7 @@ function leaveFacility(){
   player.visible=true;
   player.position.copy(facilityReturnPosition||new THREE.Vector3(facility.entry.x,0,facility.entry.z));
   insideFacility=null;facilityReturnPosition=null;
-  toast("Você saiu de: "+facility.title+".");
+  toast(t("facilityGoodbye")+" "+facilityDisplayName(facility)+".");
   saveGameState();
 }
 function missionTarget() {
@@ -1771,11 +1775,11 @@ function interact() {
     }else if(missionIndex>=4&&actor.id==="davi"){
       toast("Davi: confira os horários nos pontos de transporte da cidade.");
     }else if(missionIndex>=4&&actor.id==="bruno"){
-      toast("Bruno: os avisos municipais e serviços públicos estão disponíveis neste prédio.");
+      toast(settings.language==="en"?"Bruno: municipal notices and public services are available here.":settings.language==="es"?"Bruno: aquí encontrarás avisos municipales y servicios públicos.":"Bruno: os avisos municipais e serviços públicos estão disponíveis neste prédio.");
     }else if(missionIndex>=4&&actor.id==="paulo"){
-      toast("Paulo: o quartel mantém atendimento de emergência à comunidade.");
+      toast(settings.language==="en"?"Paulo: the fire station supports community safety services.":settings.language==="es"?"Paulo: el parque de bomberos apoya los servicios de seguridad comunitaria.":"Paulo: o quartel mantém serviços de segurança e apoio à comunidade.");
     }else if(missionIndex>=4&&actor.id==="ines"){
-      toast("Ines: o balcão de atendimento pode orientar sobre objetos perdidos.");
+      toast(settings.language==="en"?"Ines: the front desk can help with lost property.":settings.language==="es"?"Ines: recepción puede ayudar con objetos perdidos.":"Ines: o balcão de atendimento pode orientar sobre objetos perdidos.");
     }else progressMission(actor);
     return;
   }
@@ -2183,7 +2187,7 @@ function updateContextHint() {
   if(inVehicle){setText("#context-hint",t("exit")+" • WASD");return;}
   if(nearestVehicle(5.5)){setText("#context-hint",t("enter"));return;}
   const facility=nearestFacility();
-  if(facility){setText("#context-hint",t("facilityEnter")+" • "+facility.title);return;}
+  if(facility){setText("#context-hint",t("facilityEnter")+" • "+facilityDisplayName(facility));return;}
   const shop=nearestShop();
   if(shop){setText("#context-hint",t("interact")+" • "+shop.title);return;}
   const actor=nearestStoryActor(5);
