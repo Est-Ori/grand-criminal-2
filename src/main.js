@@ -188,24 +188,29 @@ function addStreetFurniture(x, z) {
     crown.position.set(x + range(-3, 3), 3.7, z + range(-3, 3)); crown.castShadow = true; scene.add(crown);
   }
 }
+const BUILDING_WINDOW_GEOMETRY = new THREE.BoxGeometry(1.15, 1.65, 0.06);
+const BUILDING_WINDOW_MATERIALS = [0x294958, 0x1c3541, 0x536b73].map(c => mat(c, 0.22, 0.35));
 function makeFallbackBuilding(x, z, w, d, h, palette) {
   const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
   const colors = [0x727d80, 0x9a9b93, 0x5a686d, 0xa8a59a, 0x596873, 0x867c72];
   const shell = mat(colors[palette % colors.length], 0.78, 0.12);
   box(g, w, h, d, shell, 0, h / 2, 0);
   box(g, w + 0.8, 0.7, d + 0.8, M.concrete, 0, 0.4, 0);
-  const floors = Math.max(2, Math.floor(h / 4.2));
-  const cols = Math.max(2, Math.floor(w / 3.5));
+  const floors = Math.min(7, Math.max(2, Math.floor(h / 7)));
+  const cols = Math.min(6, Math.max(2, Math.floor(w / 5)));
+  const windowMaterial = BUILDING_WINDOW_MATERIALS[palette % BUILDING_WINDOW_MATERIALS.length];
+  const windowMesh = new THREE.InstancedMesh(BUILDING_WINDOW_GEOMETRY, windowMaterial, floors * cols * 2);
+  const dummy = new THREE.Object3D(); let instance = 0;
   for (let f = 0; f < floors; f++) {
     const y = 3 + f * (h - 5) / floors;
     for (let c = 0; c < cols; c++) {
       const px = -w / 2 + 2 + c * (w - 4) / Math.max(1, cols - 1);
-      const win = mat([0x294958, 0x1c3541, 0x536b73][(f + c + palette) % 3], 0.22, 0.35);
-      box(g, 1.15, 1.65, 0.06, win, px, y, -d / 2 - 0.04);
-      box(g, 1.15, 1.65, 0.06, win, px, y, d / 2 + 0.04);
+      dummy.position.set(px, y, -d / 2 - 0.04); dummy.updateMatrix(); windowMesh.setMatrixAt(instance++, dummy.matrix);
+      dummy.position.set(px, y, d / 2 + 0.04); dummy.updateMatrix(); windowMesh.setMatrixAt(instance++, dummy.matrix);
     }
     box(g, w + 0.15, 0.16, d + 0.15, M.concrete, 0, y - 1.85, 0);
   }
+  windowMesh.instanceMatrix.needsUpdate = true; windowMesh.castShadow = false; windowMesh.receiveShadow = true; g.add(windowMesh);
   if (rand() > 0.35) {
     box(g, w * 0.26, 1.2, d * 0.28, M.metal, w * 0.18, h + 0.6, 0);
     cylinder(g, 0.45, 0.55, 1.5, M.concrete, -w * 0.2, h + 0.75, 0, 8);
