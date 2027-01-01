@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+import { UltraHDRLoader } from "three/addons/loaders/UltraHDRLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { clone as cloneSkeleton } from "three/addons/utils/SkeletonUtils.js";
 import "./style.css";
@@ -77,6 +78,32 @@ document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9aaeb8);
 scene.fog = new THREE.FogExp2(0x9aaeb8, 0.00082);
+scene.environmentIntensity = 0.82;
+const skyLoader = new UltraHDRLoader();
+const skyTextures = {};
+let activeSkyName = "";
+async function loadSkyCycle() {
+  const skies = {
+    day:"https://tevy.dev/skies/scattered-cumulus/v1/2k.jpg",
+    dusk:"https://tevy.dev/skies/dusk/v1/2k.jpg",
+    night:"https://tevy.dev/skies/moonlit-night/v1/2k.jpg"
+  };
+  const results = await Promise.all(Object.entries(skies).map(async ([name,url]) => {
+    try {
+      const texture = await skyLoader.loadAsync(url);
+      texture.mapping = THREE.EquirectangularReflectionMapping;
+      skyTextures[name] = texture;
+    } catch (error) {
+      console.warn("HDRI não carregou; usando céu alternativo.",name,error);
+    }
+  }));
+  if(skyTextures.day){
+    scene.background = skyTextures.day;
+    scene.environment = skyTextures.day;
+    activeSkyName = "day";
+  }
+}
+loadSkyCycle();
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 1900);
 const hemi = new THREE.HemisphereLight(0xddeaff, 0x39433f, 1.75);
 scene.add(hemi);
@@ -1247,12 +1274,17 @@ function updateWorldLabels() {
 }
 const clock=new THREE.Clock();
 const skyDay=new THREE.Color(0x9aaeb8),skyNight=new THREE.Color(0x101c2b);
+const fogColor=new THREE.Color();
 function animate() {
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),0.04),now=clock.elapsedTime;
   const daylight=0.5+0.5*Math.sin(now*0.012+0.9);
-  sun.intensity=0.38+2.15*daylight;hemi.intensity=0.62+1.18*daylight;
-  scene.background.lerpColors(skyNight,skyDay,daylight);scene.fog.color.copy(scene.background);
+  sun.intensity=0.24+2.05*daylight;hemi.intensity=0.42+1.12*daylight;
+  fogColor.lerpColors(skyNight,skyDay,daylight);scene.fog.color.copy(fogColor);
+  const skyName=daylight>0.28?"day":daylight>0.11?"dusk":"night";
+  if(skyTextures[skyName]&&activeSkyName!==skyName){
+    activeSkyName=skyName;scene.background=skyTextures[skyName];scene.environment=skyTextures[skyName];
+  }
   M.lamp.emissiveIntensity=0.3+(1-daylight)*1.75;
   for(const light of dynamicStreetLights)light.intensity=(1-daylight)*0.95;
   if(started&&!paused){
