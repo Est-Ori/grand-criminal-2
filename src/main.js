@@ -481,7 +481,9 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
   const driver = makeSeatedDriver(root, isBike);driver.visible=ai;
   if(isBus)driver.position.z=4.75;
   const car = {
-    root,kind,variant,fallback,driver,ai,axis,dir,speed:ai?range(5,9):0,
+    root,kind,variant,fallback,driver,ai,axis,dir,
+    speed:ai?(isBus?range(6,9):range(7,12)):0,
+    aiCruiseSpeed:ai?(isBus?range(8,11):range(9,14)):0,
     velocity:new THREE.Vector3(),steeringAngle:0,
     wheelBase:isBike?1.32:isBus?6.65:2.72,
     maxForwardSpeed:isBike?24:isBus?27:42,
@@ -682,6 +684,17 @@ function applyVehicleModel(vehicle, gltf) {
     if(n.includes("wheel")&&!n.includes("steering_wheel")) vehicle.wheels.push(o);
     if(n.includes("steering_wheel")) vehicle.steeringWheel=o;
     if(n.includes("steer_fl")||n.includes("steer_fr")||n.includes("fork")) vehicle.steeringParts=(vehicle.steeringParts||[]).concat(o);
+    if(o.isMesh&&o.material){
+      const materials=Array.isArray(o.material)?o.material:[o.material];
+      for(const material of materials){
+        const label=(o.name+" "+(material.name||"")).toLowerCase();
+        if(/glass|window|windshield|windscreen/.test(label)){
+          material.transparent=true;material.opacity=Math.min(material.opacity??1,0.62);
+          material.depthWrite=false;material.roughness=Math.min(material.roughness??0.35,0.22);
+          material.needsUpdate=true;
+        }
+      }
+    }
   });
 }
 function addImportedStreetProps(){
@@ -1075,9 +1088,16 @@ function updateVehicles(dt) {
   for (const v of vehicles) {
     if (v.ai) {
       const next = v.root.position[v.axis] + v.speed * v.dir * dt;
-      if (next > 665 || next < -665) v.dir *= -1;
-      else if (canVehicleMove(v, v.axis === "x" ? next : v.root.position.x, v.axis === "z" ? next : v.root.position.z)) v.root.position[v.axis] = next;
-      else v.speed = Math.max(2, v.speed * 0.6);
+      const clear = canVehicleMove(v, v.axis === "x" ? next : v.root.position.x, v.axis === "z" ? next : v.root.position.z);
+      if (next > 665 || next < -665) {
+        v.dir *= -1;
+        v.speed = moveTowards(v.speed, 0, 5 * dt);
+      } else if (clear) {
+        v.speed = moveTowards(v.speed, v.aiCruiseSpeed, 2.4 * dt);
+        v.root.position[v.axis] = v.root.position[v.axis] + v.speed * v.dir * dt;
+      } else {
+        v.speed = moveTowards(v.speed, 0, 8 * dt);
+      }
       v.root.rotation.y = v.axis === "x" ? (v.dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (v.dir > 0 ? 0 : Math.PI);
     }
 
