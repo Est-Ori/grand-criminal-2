@@ -292,12 +292,43 @@ function makeShopShell(def) {
 shopDefs.forEach(makeShopShell);
 const worldLabelData = { market: $("#store-panel") };
 
-const player = new THREE.Group(); scene.add(player); player.position.set(8, 0, 24);
-const playerFallback = new THREE.Group(); player.add(playerFallback);
-const pTorso = box(playerFallback, 0.62, 0.9, 0.34, M.shirt, 0, 1.05, 0);
-const pHead = sphere(playerFallback, 0.23, M.skin, 0, 1.72, 0);
-const pLegs = [-0.18, 0.18].map(x => box(playerFallback, 0.22, 0.78, 0.25, M.pants, x, 0.42, 0));
-const pArms = [-0.42, 0.42].map(x => box(playerFallback, 0.18, 0.68, 0.2, M.shirt, x, 1.08, 0));
+function makeFallbackHumanoid(parent, clothingColor = 0x263b45, skinColor = 0xb88468) {
+  const root = new THREE.Group(); parent.add(root);
+  const shirt = mat(clothingColor, 0.88), pants = mat(0x22282c, 0.92), skin = mat(skinColor, 0.78);
+  const shoe = mat(0x151a1c, 0.9), hair = mat(0x292321, 0.95);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.235, 0.46, 5, 12), shirt);
+  torso.position.y = 1.19; torso.castShadow = true; root.add(torso);
+  cylinder(root,0.09,0.1,0.14,skin,0,1.54,0,10);
+  const head = sphere(root,0.215,skin,0,1.78,0.015); head.scale.set(0.88,1.08,0.91);
+  const hairCap = sphere(root,0.219,hair,0,1.91,-0.005); hairCap.scale.set(0.9,0.55,0.94);
+  sphere(root,0.036,skin,0.205,1.83,0.02);
+  const eyeMat = mat(0x191b1d,0.35);
+  sphere(root,0.021,eyeMat,-0.075,1.80,0.205); sphere(root,0.021,eyeMat,0.075,1.80,0.205);
+  const nose = sphere(root,0.035,skin,0,1.735,0.21); nose.scale.set(0.65,0.9,0.7);
+  const arms = [];
+  for (const side of [-1,1]) {
+    const pivot = new THREE.Group(); pivot.position.set(side*0.31,1.43,0); root.add(pivot);
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.085,0.34,4,9),shirt);
+    upper.position.y=-0.23; upper.rotation.z=side*-0.08; upper.castShadow=true; pivot.add(upper);
+    const hand = sphere(pivot,0.082,skin,0,-0.49,0.01);
+    arms.push(pivot);
+  }
+  const legs = [];
+  for (const side of [-1,1]) {
+    const pivot = new THREE.Group(); pivot.position.set(side*0.125,0.84,0); root.add(pivot);
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.105,0.34,4,9),pants);
+    thigh.position.y=-0.22; thigh.castShadow=true; pivot.add(thigh);
+    const footwear = new THREE.Mesh(new THREE.CapsuleGeometry(0.085,0.17,3,8),shoe);
+    footwear.rotation.x=Math.PI/2; footwear.position.set(0,-0.49,0.065); footwear.castShadow=true; pivot.add(footwear);
+    legs.push(pivot);
+  }
+  return {root,arms,legs,torso,head};
+}
+const player = new THREE.Group(); scene.add(player); player.position.set(12, 0, 40);
+const playerFallbackActor = makeFallbackHumanoid(player,0x263b45,0xb88468);
+const playerFallback = playerFallbackActor.root;
+const pLegs = playerFallbackActor.legs;
+const pArms = playerFallbackActor.arms;
 let playerActor = { mixer:null, actions:{}, current:"idle" };
 const people = [], storyActors = [], vehicles = [];
 let playerSpeed = 0, cameraYaw = 0, cameraPitch = 0.13, vehicleCameraOffset = 0;
@@ -376,12 +407,9 @@ function addTraffic() {
 addTraffic();
 
 function createFallbackPerson(parent, x, z, color = 0x536b73) {
-  const group = new THREE.Group(); group.position.set(x, 0, z); parent.add(group);
-  const shirt = mat(color, 0.9), pants = M.pants;
-  box(group, 0.46, 0.78, 0.3, shirt, 0, 1.12, 0);
-  sphere(group, 0.19, M.skin, 0, 1.7, 0);
-  const legs = [-0.14,0.14].map(xx => box(group,0.18,0.68,0.2,pants,xx,0.42,0));
-  return { group, mixer:null, actions:{}, current:"idle", legs, phase:rand()*6, speed:range(0.4,0.85), route:[] };
+  const actor = makeFallbackHumanoid(parent,color,0xb88468);
+  const group = actor.root; group.position.set(x,0,z);
+  return { group, mixer:null, actions:{}, current:"idle", legs:actor.legs, arms:actor.arms, phase:rand()*6, speed:range(0.4,0.85), route:[] };
 }
 function createStoreInteriors() {
   for (const shop of shopGroups) {
@@ -919,6 +947,10 @@ function updatePedestrians(dt,now) {
     const nx=p.group.position.x+dx/d*p.speed*dt,nz=p.group.position.z+dz/d*p.speed*dt;
     if(canPlayerMove(nx,nz,p.group)){p.group.position.x=nx;p.group.position.z=nz;}
     p.group.rotation.y=Math.atan2(dx,dz);playActor(p,"walk");
+    if(!p.actions||!Object.keys(p.actions).length){
+      p.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(now*5+p.phase+i*Math.PI)*0.28);
+      p.arms.forEach((arm,i)=>arm.rotation.x=-Math.sin(now*5+p.phase+i*Math.PI)*0.18);
+    }
   }
   for(const a of storyActors){if(a.mixer)a.mixer.update(dt);a.group.rotation.y=Math.sin(now*0.35+a.phase)*0.12;}
   if(playerActor.mixer)playerActor.mixer.update(dt);
@@ -942,8 +974,8 @@ function updatePlayer(dt) {
   const moving=dir.lengthSq()>0.01&&playerSpeed>0.4;
   if(playerActor.actions&&Object.keys(playerActor.actions).length)playActor(playerActor,moving?"walk":"idle");
   else {
-    pLegs.forEach((leg,i)=>leg.rotation.x=moving?Math.sin(performance.now()*0.009+i*Math.PI)*0.55:0);
-    pArms.forEach((arm,i)=>arm.rotation.x=moving?-Math.sin(performance.now()*0.009+i*Math.PI)*0.24:0);
+    pLegs.forEach((leg,i)=>leg.rotation.x=moving?Math.sin(performance.now()*0.009+i*Math.PI)*0.58:THREE.MathUtils.damp(leg.rotation.x,0,9,dt));
+    pArms.forEach((arm,i)=>arm.rotation.x=moving?-Math.sin(performance.now()*0.009+i*Math.PI)*0.32:THREE.MathUtils.damp(arm.rotation.x,0,9,dt));
   }
   if(moving){footstepTime-=dt;if(footstepTime<=0){playFootstep();footstepTime=0.42;}}
 }
