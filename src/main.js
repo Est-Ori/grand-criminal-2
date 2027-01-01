@@ -657,6 +657,9 @@ function addTraffic() {
   makeVehicle("car",-420,-204.5,Math.PI/2,true,"x",1,"ambulance");
   makeVehicle("car",365,4.5,Math.PI/2,true,"x",1,"fireTruck");
   makeVehicle("car",120,-104.5,Math.PI/2,true,"x",1,"police");
+  makeVehicle("car",-250,-220,0,false,"z",1,"fireTruck");
+  makeVehicle("car",350,378,Math.PI,false,"z",1,"police");
+  makeVehicle("car",490,-250,Math.PI/2,false,"x",1,"ambulance");
   // Vehicles intentionally parked at reachable curbside spaces.
   makeVehicle("car", 17, 42, Math.PI / 2, false);
   makeVehicle("car", 151, 47, -Math.PI / 2, false);
