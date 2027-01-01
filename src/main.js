@@ -3171,11 +3171,22 @@ for(let i=0;i<puddleCount;i++){
 puddles.instanceMatrix.needsUpdate=true;
 if(puddles.instanceColor)puddles.instanceColor.needsUpdate=true;
 scene.add(puddles);
-let rainIntensity=0;
+let rainIntensity=0,lightningFlash=0,lightningCooldown=range(6,14);
 function updateWeather(dt,now,daylight){
   const phase=(now%420)/420;
   const target=(phase>0.63&&phase<0.82)?0.82:0;
   rainIntensity=THREE.MathUtils.damp(rainIntensity,target,0.22,dt);
+  if(rainIntensity>0.62){
+    lightningCooldown-=dt;
+    if(lightningCooldown<=0){
+      lightningFlash=range(0.72,1);
+      lightningCooldown=range(11,25);
+      playThunder();
+    }
+  }else{
+    lightningCooldown=Math.max(lightningCooldown,4);
+  }
+  lightningFlash=Math.max(0,lightningFlash-dt*3.8);
   const raining=rainIntensity>0.015;
   rainGroup.visible=raining;
   if(raining){
@@ -3209,6 +3220,26 @@ function updateWeather(dt,now,daylight){
   if(audio?.rainGain)audio.rainGain.gain.setTargetAtTime((started&&!paused?rainIntensity:0)*0.035,audio.ctx.currentTime,0.8);
 }
 
+function playThunder(){
+  if(!audio?.ctx)return;
+  const ctx=audio.ctx,now=ctx.currentTime;
+  const length=Math.floor(ctx.sampleRate*2.4);
+  const buffer=ctx.createBuffer(1,length,ctx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++){
+    const fade=1-i/length;
+    data[i]=(Math.random()*2-1)*fade*fade;
+  }
+  const source=ctx.createBufferSource();source.buffer=buffer;
+  const low=ctx.createBiquadFilter();low.type="lowpass";low.frequency.value=145;
+  const rumble=ctx.createBiquadFilter();rumble.type="peaking";rumble.frequency.value=58;rumble.Q.value=0.8;rumble.gain.value=5;
+  const gain=ctx.createGain();gain.gain.setValueAtTime(0.0001,now);
+  gain.gain.linearRampToValueAtTime(0.085*settings.volume,now+0.18);
+  gain.gain.exponentialRampToValueAtTime(0.0001,now+2.4);
+  source.connect(low);low.connect(rumble);rumble.connect(gain);gain.connect(audio.master);
+  source.start(now+0.28);source.stop(now+2.5);
+}
+
 let hudClockTimer=0;
 function updateGameClock(now){
   const phase=((now*0.012+0.9+Math.PI/2)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
@@ -3227,8 +3258,8 @@ function animate() {
   updateWeather(dt,now,daylight);
   hudClockTimer+=dt;
   if(started&&hudClockTimer>=0.5){updateGameClock(now);hudClockTimer=0;}
-  sun.intensity=(0.04+2.2*daylight)*(1-rainIntensity*0.28);
-  hemi.intensity=(0.22+1.25*daylight)*(1-rainIntensity*0.16);
+  sun.intensity=(0.04+2.2*daylight)*(1-rainIntensity*0.28)+lightningFlash*3.4;
+  hemi.intensity=(0.22+1.25*daylight)*(1-rainIntensity*0.16)+lightningFlash*1.45;
   const solarAngle=now*0.012+0.9;
   sun.position.set(Math.cos(solarAngle)*260,25+daylight*330,Math.sin(solarAngle)*180);
   fogColor.lerpColors(skyNight,skyDay,daylight);scene.fog.color.copy(fogColor);
