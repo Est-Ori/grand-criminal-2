@@ -68,7 +68,7 @@ canvas{position:fixed;inset:0;z-index:0;display:block}
   .title-footer{font-size:7px;right:12px;bottom:13px}
   .panel{padding:27px}.panel h2{font-size:29px}
   #hud{padding:16px}#mission-card{top:83px;left:13px;width:min(245px,65vw);padding:11px 12px}
-  #mission-card strong{font-size:11px}#money{right:13px;top:17px;font-size:11px}#energy{right:13px;top:41px;width:116px}
+  #mission-card strong{font-size:11px}#money{right:13px;top:17px;font-size:11px}#energy{right:13px;top:41px;width:116px}#vehicle-gauge{right:12px;bottom:88px;min-width:150px;padding:10px 12px 20px}#speed-value{font-size:31px}#vehicle-gauge>span{left:12px}
   #pause{right:13px;top:53px;width:38px;height:38px}
   #context-hint{bottom:105px;left:15px;font-size:10px;max-width:65vw}
   #mobile-controls{bottom:14px;left:11px;right:11px}
@@ -77,3 +77,11 @@ canvas{position:fixed;inset:0;z-index:0;display:block}
   .store-item{align-items:flex-start}.store-item button{min-width:105px;font-size:9px}
   .store-footer{font-size:10px}
 }
+
+#vehicle-gauge{position:absolute;right:24px;bottom:24px;min-width:188px;padding:13px 15px;display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,rgba(7,15,19,.94),rgba(17,29,34,.78));border:1px solid #d3e0dc66;box-shadow:0 12px 34px #0007;backdrop-filter:blur(10px)}
+#vehicle-gauge>div{display:flex;align-items:baseline;gap:5px}
+#speed-value{font-size:39px;line-height:1;font-weight:900;letter-spacing:-.065em;font-variant-numeric:tabular-nums;color:#f0f4f1}
+#vehicle-gauge small{font-size:9px;letter-spacing:.16em;color:#bdc9c5}
+#gear-value{margin-left:auto;display:grid;place-items:center;width:34px;height:34px;border:1px solid #c9a976;color:#f1d8a8;font-size:14px;font-weight:900}
+#vehicle-gauge>span{position:absolute;left:15px;bottom:4px;font-size:7px;letter-spacing:.18em;color:#8ea09c}
+#vehicle-gauge{padding-bottom:22px}
