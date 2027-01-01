@@ -527,7 +527,7 @@ markerBeam.position.y = 3.6; missionMarker.add(markerBeam); scene.add(missionMar
 
 function makeSeatedDriver(parent, bike = false, seatSide = 0.4, clothingColor = null) {
   const driver = new THREE.Group(); driver.name = "seated-driver"; parent.add(driver);
-  const x = bike ? 0 : seatSide, baseY = bike ? 0.72 : 0.68, front = bike ? 0.18 : 0.18;
+  const x = bike ? 0 : -Math.abs(seatSide), baseY = bike ? 0.72 : 0.68, front = bike ? 0.18 : 0.18;
   const shirt = mat(clothingColor ?? (bike ? 0x32434b : 0x3a4a52), 0.9), trousers = mat(0x22292c, 0.95);
   const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.36, 4, 8), shirt);
   torso.position.set(x, baseY + 0.24, front); torso.rotation.x = -0.2; driver.add(torso);
@@ -1194,7 +1194,7 @@ async function loadProductionAssets() {
 loadProductionAssets();
 
 function localPointToVehicle(x,z,vehicle) {
-  const dx=x-vehicle.root.position.x,dz=z-vehicle.root.position.z,a=-vehicle.root.rotation.y;
+  const dx=x-vehicle.root.position.x,dz=z-vehicle.root.position.z,a=vehicle.root.rotation.y;
   return {x:dx*Math.cos(a)-dz*Math.sin(a),z:dx*Math.sin(a)+dz*Math.cos(a)};
 }
 function circleOverlapsVehicle(x,z,r,vehicle) {
