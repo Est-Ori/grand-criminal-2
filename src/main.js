@@ -518,7 +518,7 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
   const paint = mat([0x273e4b,0x8a3430,0x9fa7a7,0x22262a,0x8a744f,0x3f6558][vehicles.length % 6], 0.26, 0.58);
   const isBike=kind==="bike",isBus=kind==="bus";
   const bodyW=isBike?0.65:isBus?2.65:2.05;
-  const bodyL=isBike?2:isBus?11.8:variant==="pickup"?5.3:4.8;
+  const bodyL=isBike?2:isBus?11.8:variant==="pickup"?5.3:variant==="minivan"?5.15:variant==="hatchback"?4.1:variant==="suv"?4.65:variant==="taxi"?4.7:4.91;
   if (kind === "bike") {
     const wheelMat = mat(0x111416, 0.95);
     for (const zz of [-0.74, 0.74]) {
@@ -580,7 +580,7 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
     rollingResistance:0.48,airDrag:0.017,
     lateralGrip:isBike?5.5:isBus?6.2:8.5,
     halfW:isBike?0.56:isBus?1.48:1.18,
-    halfL:isBike?1.28:isBus?6.2:variant==="pickup"?2.8:2.55,
+    halfL:isBike?1.28:isBus?6.2:variant==="pickup"?2.8:variant==="minivan"?2.72:variant==="hatchback"?2.1:variant==="suv"?2.45:2.55,
     wheelRadius:isBike?0.34:isBus?0.48:0.36,
     health:100,fuel:100,wheels:[],wheelSpin:0,steeringParts:[],steeringWheel:null,steeringWheelRest:null,parked:!ai,model:null,doors:[],driverDoor:null,driverDoorRest:null,doorAngle:0,doorTarget:0,doorCloseTimer:0
   };
@@ -592,7 +592,7 @@ function addTraffic() {
     const axis = i % 2 ? "x" : "z", lane = lanes[Math.floor(i / 2) % lanes.length] + (i % 4 < 2 ? -4.5 : 4.5);
     const dir = i % 4 < 2 ? 1 : -1;
     const pos = rand() < 0.58 ? range(-260,260) : range(-620,620);
-    const variant = i % 9 === 0 ? "pickup" : i % 4 === 0 ? "taxi" : "sedan";
+    const variant=i%13===0?"minivan":i%11===0?"suv":i%9===0?"pickup":i%7===0?"hatchback":i%4===0?"taxi":"sedan";
     makeVehicle("car", axis === "x" ? pos : lane, axis === "x" ? lane : pos,
       axis === "x" ? (dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (dir > 0 ? 0 : Math.PI),
       true, axis, dir, variant);
@@ -693,6 +693,9 @@ const ASSETS = {
   pencil:"https://tevy.dev/models/pencil-building/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   shop:"https://tevy.dev/models/supermarket-shell/v2/lod1.glb",
   sedan:"https://tevy.dev/models/family-sedan/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  suv:"https://tevy.dev/models/suv/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  hatchback:"https://tevy.dev/models/hatchback/v1/lod" + (isMobile ? "2" : "1") + ".glb",
+  minivan:"https://tevy.dev/models/family-minivan/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   pickup:"https://tevy.dev/models/pickup-truck/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   taxi:"https://tevy.dev/models/city-taxi/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   bike:"https://tevy.dev/models/sport-motorcycle/v1/lod" + (isMobile ? "2" : "1") + ".glb",
@@ -770,8 +773,16 @@ function applyVehicleModel(vehicle, gltf) {
     : vehicle.kind === "bus"
       ? new THREE.Vector3(2.89,3.1,12.4)
       : vehicle.variant === "pickup"
-        ? new THREE.Vector3(1.9,1.82,5.3)
-        : new THREE.Vector3(2.1,1.45,4.91);
+        ? new THREE.Vector3(2.21,1.82,5.3)
+        : vehicle.variant === "suv"
+          ? new THREE.Vector3(2.14,1.7,4.65)
+          : vehicle.variant === "hatchback"
+            ? new THREE.Vector3(2.03,1.47,4.1)
+            : vehicle.variant === "minivan"
+              ? new THREE.Vector3(2.25,1.74,5.15)
+              : vehicle.variant === "taxi"
+                ? new THREE.Vector3(1.75,1.73,4.7)
+                : new THREE.Vector3(2.1,1.45,4.91);
   fitModelToDimensions(clone, target);
   vehicle.chassis.add(clone); vehicle.model=clone; vehicle.fallback.visible=false;
   clone.traverse(o=>{
@@ -924,7 +935,7 @@ async function loadProductionAssets() {
   }
   for(let i=0;i<vehicles.length;i++){
     const v=vehicles[i];
-    const asset=v.kind==="bike"?loadedModels.bike:v.kind==="bus"?loadedModels.bus:v.variant==="pickup"?loadedModels.pickup:v.variant==="taxi"?loadedModels.taxi:loadedModels.sedan;
+    const asset=v.kind==="bike"?loadedModels.bike:v.kind==="bus"?loadedModels.bus:loadedModels[v.variant]||loadedModels.sedan;
     if(asset)applyVehicleModel(v,asset);
   }
   addImportedStreetProps();
