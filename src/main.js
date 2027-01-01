@@ -2779,15 +2779,14 @@ function updatePedestrians(dt,now) {
     const distanceSq=pdx*pdx+pdz*pdz;
     p.group.visible=distanceSq<drawRange*drawRange;
     const animStep=distanceSq<nearAnimationRange*nearAnimationRange?0:distanceSq<drawRange*drawRange?0.1:Infinity;
-    if(p.mixer){
-      if(animStep===0)p.mixer.update(dt);
-      else if(Number.isFinite(animStep)){
-        p.animLodTimer=(p.animLodTimer||0)+dt;
-        if(p.animLodTimer>=animStep){
-          p.mixer.update(p.animLodTimer);p.animLodTimer=0;
-        }
+    let animateActor=animStep===0,animationDt=dt;
+    if(Number.isFinite(animStep)&&animStep>0){
+      p.animLodTimer=(p.animLodTimer||0)+dt;
+      if(p.animLodTimer>=animStep){
+        animationDt=p.animLodTimer;p.animLodTimer=0;animateActor=true;
       }
-    }
+    }else if(animStep===0)p.animLodTimer=0;
+    if(p.mixer&&animateActor)p.mixer.update(animationDt);
     if(!p.target)continue;
     const dx=p.target.x-p.group.position.x,dz=p.target.z-p.group.position.z,d=Math.hypot(dx,dz);
     if(p.crossingWait){
@@ -2815,8 +2814,7 @@ function updatePedestrians(dt,now) {
       }
     }
     faceDirectionSmooth(p.group,Math.atan2(dx,dz),dt,7.5);playActor(p,"walk");setActorWalkRate(p,p.speed);
-    if((!p.actions||!Object.keys(p.actions).length)&&
-       (animStep===0||(p.animLodTimer||0)===0)){
+    if((!p.actions||!Object.keys(p.actions).length)&&animateActor){
       p.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(now*5+p.phase+i*Math.PI)*0.28);
       p.arms.forEach((arm,i)=>arm.rotation.x=-Math.sin(now*5+p.phase+i*Math.PI)*0.18);
     }
