@@ -2928,6 +2928,38 @@ function getTrafficFollowSpeed(vehicle,desiredSpeed,heading){
     const followingLimit=leadVelocity+safeBraking;
     allowedSpeed=Math.min(allowedSpeed,followingLimit);
   }
+  const pedestrianActors=people;
+  for(const pedestrian of pedestrianActors){
+    if(!pedestrian.group.visible)continue;
+    const dx=pedestrian.group.position.x-vehicle.root.position.x;
+    const dz=pedestrian.group.position.z-vehicle.root.position.z;
+    const relative=new THREE.Vector3(dx,0,dz);
+    const ahead=relative.dot(heading);
+    if(ahead<=0)continue;
+    const lateral=Math.abs(relative.dot(right));
+    const radius=0.48;
+    if(lateral>(vehicle.halfW||1.15)+radius+0.42)continue;
+    const clearance=ahead-(vehicle.halfL||2.5)-radius;
+    if(clearance>24)continue;
+    const pedestrianLimit=Math.sqrt(Math.max(0,2*(vehicle.brakeAcceleration||8.5)*(1-rainIntensity*0.18)*Math.max(0,clearance-1.8)));
+    allowedSpeed=Math.min(allowedSpeed,pedestrianLimit);
+  }
+  if(!inVehicle&&!busPassenger&&!insideStore&&!insideFacility&&player.visible){
+    const dx=player.position.x-vehicle.root.position.x;
+    const dz=player.position.z-vehicle.root.position.z;
+    const relative=new THREE.Vector3(dx,0,dz);
+    const ahead=relative.dot(heading);
+    if(ahead>0){
+      const lateral=Math.abs(relative.dot(right));
+      if(lateral<(vehicle.halfW||1.15)+0.62+0.42){
+        const clearance=ahead-(vehicle.halfL||2.5)-0.62;
+        if(clearance<24){
+          const playerLimit=Math.sqrt(Math.max(0,2*(vehicle.brakeAcceleration||8.5)*(1-rainIntensity*0.18)*Math.max(0,clearance-2)));
+          allowedSpeed=Math.min(allowedSpeed,playerLimit);
+        }
+      }
+    }
+  }
   return Math.max(0,allowedSpeed);
 }
 function updateVehicles(dt) {
