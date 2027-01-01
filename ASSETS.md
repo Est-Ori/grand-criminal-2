@@ -20,6 +20,7 @@ Os modelos são carregados como GLB e as superfícies PBR como KTX2 pelo navegad
 | Blocos residenciais | Apartment Block, Korean Villa Block | https://tevy.dev/models/apartment-block · https://tevy.dev/models/korean-villa-block |
 | Marco urbano | Town Hall | https://tevy.dev/models/town-hall |
 | Mercado e posto | Supermarket Shell, Fuel Station Canopy | https://tevy.dev/models/supermarket-shell · https://tevy.dev/models/fuel-station |
+| Árvores | Plane Tree e Cherry Blossom Tree, com dados de vento | https://tevy.dev/models/plane-tree · https://tevy.dev/models/cherry-blossom-tree |
 | Mobiliário de rua | City Street Lamp, Traffic Light, Glass Bus Shelter, Public Waste Bin, Park Bench, Fire Hydrant, Bollards e sinalização | https://tevy.dev/models/city-street-lamp · https://tevy.dev/models/traffic-light · https://tevy.dev/models/glass-bus-shelter · https://tevy.dev/models/waste-bin |
 
 ## Veículos
@@ -38,6 +39,9 @@ Os modelos são carregados como GLB e as superfícies PBR como KTX2 pelo navegad
 | Ambulância | Ambulance | 2,55 × 3,01 × 7,29 m |
 | Caminhão de bombeiros | Fire Engine | 3,21 × 3,68 × 10,53 m |
 | Van de entregas | High-Roof Delivery Van | 2,46 × 2,55 × 5,95 m |
+| Viatura | Police Patrol Car | 2,13 × 1,6 × 5,22 m |
+| Ambulância | Ambulance | 2,55 × 3,01 × 7,29 m |
+| Caminhão de bombeiros | Fire Engine | 3,21 × 3,68 × 10,53 m |
 
 ## Materiais PBR
 
@@ -59,7 +63,7 @@ Páginas de origem: https://tevy.dev/materials/asphalt · https://tevy.dev/mater
 ## Estado atual das simulações
 
 - A direção usa um modelo cinemático com aceleração progressiva, marcha à ré, frenagem, grip lateral e inclinação da carroceria; não é uma simulação completa de suspensão, pneus e deformação.
-- As colisões de pedestres, prédios e veículos usam círculos e caixas orientadas (OBB/SAT), não corpos rígidos com deformação.
+- As árvores importadas usam o atributo de vento dos modelos e balançam suavemente; as colisões de pedestres, prédios e veículos usam círculos e caixas orientadas (OBB/SAT), não corpos rígidos com deformação.
 - O trânsito segue rotas em faixas e respeita fases de semáforos; ainda não existe navegação urbana complexa com mudança de faixa e rotas dinâmicas.
 - O áudio de motor, passos e ambiente é sintetizado via Web Audio, não gravações de estúdio.
 - O mercado, a oficina, o ateliê, o posto, compras, abastecimento e duas sequências iniciais de missões estão implementados; os catálogos e atividades ainda podem ser expandidos.
