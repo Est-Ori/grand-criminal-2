@@ -1014,19 +1014,23 @@ function addPedestrian(x,z,routeIndex,walkAxis="z"){
   p.route=way;p.routeIndex=0;p.target=way[1];
   people.push(p);
 }
-for(let i=0;i<(isMobile?20:48);i++){
+for(let i=0;i<(isMobile?24:64);i++){
   const road=Math.round(range(-6,6))*GRID,side=rand()>0.5?1:-1;
-  const along=range(-620,620);
+  const along=rand()<0.68?range(-300,300):range(-620,620);
   if(i%2===0)addPedestrian(road+side*(ROAD/2+3.2),along,i,"z");
   else addPedestrian(along,road+side*(ROAD/2+3.2),i,"x");
 }
+for(let i=0;i<(isMobile?2:4);i++){
+  const angle=(i/Math.max(1,isMobile?2:4))*Math.PI*2;
+  addPedestrian(Math.cos(angle)*18,Math.sin(angle)*18,100+i,"x");
+}
 
 const ASSETS = {
-  walker:"https://tevy.dev/models/casual-walker/v1/lod1.glb",
+  walker:"https://tevy.dev/models/casual-walker/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   hero:"https://tevy.dev/models/casual-walker/v1/lod" + (isMobile ? "1" : "0") + ".glb",
-  woman:"https://tevy.dev/models/hiker/v1/lod1.glb",
+  woman:"https://tevy.dev/models/hiker/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   womanHero:"https://tevy.dev/models/hiker/v1/lod" + (isMobile ? "1" : "0") + ".glb",
-  worker:"https://tevy.dev/models/road-worker/v1/lod1.glb",
+  worker:"https://tevy.dev/models/road-worker/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   workerHero:"https://tevy.dev/models/road-worker/v1/lod" + (isMobile ? "1" : "0") + ".glb",
   dogWalker:"https://tevy.dev/models/dog-walker/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   cyclist:"https://tevy.dev/models/cyclist/v1/lod" + (isMobile ? "2" : "1") + ".glb",
