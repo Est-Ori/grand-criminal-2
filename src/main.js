@@ -2655,7 +2655,7 @@ function updateVehicles(dt) {
         let dx=target.x-v.root.position.x,dz=target.z-v.root.position.z;
         let distance=Math.hypot(dx,dz);
         if(distance<3.2){
-          if(target.stopId)v.busDwell=4.5;
+          if(target.stopId){v.busDwell=4.5;v.doorTarget=1;v.doorCloseTimer=4.2;}
           v.routePointIndex=(v.routePointIndex+1)%points.length;
           target=points[v.routePointIndex];
           dx=target.x-v.root.position.x;dz=target.z-v.root.position.z;
