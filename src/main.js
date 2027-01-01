@@ -97,7 +97,9 @@ const M = {
   skin: mat(0xb88468, 0.75), hair: mat(0x292321, 0.92), shirt: mat(0x263b45, 0.95), pants: mat(0x22282c, 0.95)
 };
 const box = (parent, w, h, d, material, x = 0, y = 0, z = 0) => {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  const key=[w,h,d].map(n=>Math.round(n*1000)).join(":");
+  let geometry=boxGeometryCache.get(key);if(!geometry){geometry=new THREE.BoxGeometry(w,h,d);boxGeometryCache.set(key,geometry);}
+  const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh;
 };
 const sphere = (parent, r, material, x = 0, y = 0, z = 0) => {
@@ -120,6 +122,7 @@ let randomSeed = 782341;
 const rand = () => { randomSeed = (randomSeed * 1664525 + 1013904223) >>> 0; return randomSeed / 4294967296; };
 const range = (a, b) => a + rand() * (b - a);
 
+const boxGeometryCache=new Map();
 function makeGroundTexture(color, speckle) {
   const canvas = document.createElement("canvas"); canvas.width = canvas.height = 512;
   const ctx = canvas.getContext("2d"); ctx.fillStyle = color; ctx.fillRect(0, 0, 512, 512);
@@ -171,11 +174,13 @@ function addRoadsAndStreets() {
     }
   }
 }
+const dynamicStreetLights=[];
 function addStreetFurniture(x, z) {
   const pole = new THREE.Group(); pole.position.set(x, 0, z); scene.add(pole);
   cylinder(pole, 0.065, 0.09, 5.4, M.metal, 0, 2.7, 0, 8);
   const arm = box(pole, 1.1, 0.08, 0.08, M.metal, 0.45, 5.25, 0);
   sphere(pole, 0.16, M.lamp, 0.96, 5.1, 0);
+  if(rand()>0.91){const light=new THREE.PointLight(0xffd6a2,0,34,2);light.position.set(x+0.96,5.0,z);scene.add(light);dynamicStreetLights.push(light);}
   if (rand() > 0.4) {
     const trunkH = 2.3;
     cylinder(scene, 0.15, 0.23, trunkH, M.bark, x + range(-3, 3), trunkH / 2, z + range(-3, 3), 8);
@@ -421,8 +426,9 @@ for (let i=0;i<(isMobile?16:32);i++) {
 
 const ASSETS = {
   walker:"https://tevy.dev/models/casual-walker/v1/lod1.glb",
+  woman:"https://tevy.dev/models/hiker/v1/lod1.glb",
   worker:"https://tevy.dev/models/road-worker/v1/lod1.glb",
-  tower:"https://tevy.dev/models/office-tower/v2/lod2.glb",
+  tower:"https://tevy.dev/models/office-tower/v2/lod1.glb",
   pencil:"https://tevy.dev/models/pencil-building/v1/lod1.glb",
   shop:"https://tevy.dev/models/supermarket-shell/v2/lod1.glb",
   sedan:"https://tevy.dev/models/family-sedan/v1/lod1.glb",
@@ -485,18 +491,18 @@ async function loadProductionAssets() {
     catch(error){ console.warn("Asset externo indisponível:",key,error); }
   });
   await Promise.all(jobs);
-  const walker=loadedModels.walker, worker=loadedModels.worker||walker;
+  const walker=loadedModels.walker, woman=loadedModels.woman||walker, worker=loadedModels.worker||walker;
   if(walker){
     player.children.slice().forEach(c=>{ if(c!==playerFallback) player.remove(c); });
     playerFallback.visible=false;
     playerActor=attachCharacter(player,walker,1);
-    for(const p of people){
-      p.group.children.slice().forEach(c=>p.group.remove(c));
-      const actor=attachCharacter(p.group,walker,0.98);
+    for(let i=0;i<people.length;i++){
+      const p=people[i];p.group.children.slice().forEach(c=>p.group.remove(c));
+      const actor=attachCharacter(p.group,(i%4===0?woman:i%5===0?worker:walker),0.98);
       p.mixer=actor.mixer;p.actions=actor.actions;p.current=actor.current;
     }
     for(let i=0;i<storyActors.length;i++){
-      const target=storyActors[i],modelGltf=(i===1&&worker)?worker:walker;
+      const target=storyActors[i],modelGltf=(i===0&&woman)?woman:worker;
       target.group.children.slice().forEach(c=>target.group.remove(c));
       const actor=attachCharacter(target.group,modelGltf,1);
       target.mixer=actor.mixer;target.actions=actor.actions;target.current=actor.current;
@@ -592,7 +598,7 @@ function progressMission(actorOrMarker) {
   if(missionIndex>0)return;
   if(missionStage===0&&actorOrMarker&&actorOrMarker.id==="joana"){
     missionStage=1;toast(t("story1"));updateMissionUI();
-  } else if(missionStage===1&&actorOrMarker==="marker"){
+  } else if(missionStage===1&&(actorOrMarker==="marker"||(actorOrMarker&&actorOrMarker.id==="rafael"))){
     missionStage=2;toast(t("story3"));updateMissionUI();
   } else if(missionStage===2&&actorOrMarker&&actorOrMarker.id==="joana"){
     missionIndex=1;missionStage=3;money+=700;toast(t("done")+" • +$700");updateHUD();
@@ -849,9 +855,15 @@ function updateWorldLabels() {
   for(const actor of storyActors)show(actor.label,actor.group.position);
 }
 const clock=new THREE.Clock();
+const skyDay=new THREE.Color(0x9aaeb8),skyNight=new THREE.Color(0x101c2b);
 function animate() {
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),0.04),now=clock.elapsedTime;
+  const daylight=0.5+0.5*Math.sin(now*0.012+0.9);
+  sun.intensity=0.38+2.15*daylight;hemi.intensity=0.62+1.18*daylight;
+  scene.background.lerpColors(skyNight,skyDay,daylight);scene.fog.color.copy(scene.background);
+  M.lamp.emissiveIntensity=0.3+(1-daylight)*1.75;
+  for(const light of dynamicStreetLights)light.intensity=(1-daylight)*0.95;
   if(started&&!paused){
     updatePlayer(dt);updateVehicles(dt);updatePedestrians(dt,now);updateMarker(now);updateContextHint();
     if(toastTime>0){toastTime-=dt;if(toastTime<=0)$("#toast").classList.add("hidden");}
