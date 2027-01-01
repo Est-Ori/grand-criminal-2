@@ -153,7 +153,26 @@ function addGroundStrip(width,depth,x,z,material,y=-0.015){
   const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,depth),material);
   mesh.rotation.x=-Math.PI/2;mesh.position.set(x,y,z);mesh.receiveShadow=true;scene.add(mesh);return mesh;
 }
+function addBoxInstanceBatch(parent,geometry,material,entries){
+  if(!entries.length)return null;
+  const mesh=new THREE.InstancedMesh(geometry,material,entries.length);
+  const dummy=new THREE.Object3D();
+  for(let i=0;i<entries.length;i++){
+    const e=entries[i];
+    dummy.position.set(e.x,e.y,e.z);
+    dummy.rotation.set(0,e.ry||0,0);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i,dummy.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate=true;
+  mesh.castShadow=false;mesh.receiveShadow=true;parent.add(mesh);
+  return mesh;
+}
 function addRoadsAndStreets() {
+  const centreMarks=[],edgeMarks=[],zebraMarks=[];
+  const centreGeometry=new THREE.BoxGeometry(5.8,0.022,0.13);
+  const edgeGeometry=new THREE.BoxGeometry(12,0.018,0.11);
+  const zebraGeometry=new THREE.BoxGeometry(ROAD-2,0.024,0.62);
   for(let i=-6;i<=6;i++){
     const road=i*GRID;
     addGroundStrip(ROAD,1450,road,0,roadMaterial,-0.105);
@@ -171,25 +190,30 @@ function addRoadsAndStreets() {
         if(rand()>0.66)addStreetFurniture(hx,hz);
       }
     }
-    // Dashed centre markings and continuous lane-edge lines.
+    // Broken centre lines: one instanced draw call for every road in the city.
     for(let p=-680;p<=680;p+=15){
-      box(scene,0.13,0.022,5.8,M.curb,road,0.018,p);
-      box(scene,5.8,0.022,0.13,M.curb,p,0.018,road);
+      centreMarks.push({x:road,y:0.018,z:p,ry:Math.PI/2});
+      centreMarks.push({x:p,y:0.018,z:road,ry:0});
     }
+    // Lane boundaries use a separate instanced batch.
     for(const side of [-1,1]){
       for(let p=-680;p<=680;p+=20){
-        box(scene,0.11,0.018,12,M.curb,road+side*7.6,0.018,p);
-        box(scene,12,0.018,0.11,M.curb,p,0.018,road+side*7.6);
+        edgeMarks.push({x:road+side*7.6,y:0.018,z:p,ry:Math.PI/2});
+        edgeMarks.push({x:p,y:0.018,z:road+side*7.6,ry:0});
       }
     }
-    // Zebra crossings at each intersection.
+    // Zebra crossings at every junction, with both road directions in one batch.
     for(let p=-600;p<=600;p+=100){
       for(let stripe=-3;stripe<=3;stripe++){
-        box(scene,ROAD-2,0.024,0.62,M.curb,road,0.025,p+10.4+stripe*1.08);
-        box(scene,0.62,0.024,ROAD-2,M.curb,p+10.4+stripe*1.08,0.025,road);
+        const offset=p+10.4+stripe*1.08;
+        zebraMarks.push({x:road,y:0.025,z:offset,ry:0});
+        zebraMarks.push({x:offset,y:0.025,z:road,ry:Math.PI/2});
       }
     }
   }
+  addBoxInstanceBatch(scene,centreGeometry,M.curb,centreMarks);
+  addBoxInstanceBatch(scene,edgeGeometry,M.curb,edgeMarks);
+  addBoxInstanceBatch(scene,zebraGeometry,M.curb,zebraMarks);
 }
 const dynamicStreetLights=[];
 function addStreetFurniture(x, z) {
