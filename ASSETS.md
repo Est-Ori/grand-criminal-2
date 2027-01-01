@@ -77,7 +77,7 @@ Páginas de origem: https://tevy.dev/materials/asphalt · https://tevy.dev/mater
 | Motor de ônibus | https://sfxmint.com/sounds/car-engine-start-12 |
 | Passos em concreto | https://sfxmint.com/sounds/footsteps-concrete-45 |
 
-Os arquivos são CC0 1.0 e carregados por URL direta; as páginas descrevem efeitos gerados por IA e dedicados ao domínio público. O sistema alterna amostras de motor conforme veículo, velocidade e proximidade; os passos acompanham o movimento do personagem. Os veículos também animam limpadores de para-brisa durante a chuva, usando os pivôs do modelo quando disponíveis e peças alternativas quando necessário. Se a conexão externa estiver indisponível, o motor sintetizado continua como fallback.
+Os arquivos são CC0 1.0 e carregados por URL direta; as páginas descrevem efeitos gerados por IA e dedicados ao domínio público. O sistema alterna amostras de motor conforme veículo, velocidade e proximidade; os passos acompanham o movimento do personagem. Os veículos também animam limpadores de para-brisa durante a chuva, usando os pivôs do modelo quando disponíveis e peças alternativas quando necessário. Faróis automáticos acendem nos veículos próximos durante a noite e são removidos da cena quando deixam de ser necessários. Se a conexão externa estiver indisponível, o motor sintetizado continua como fallback.
 
 ## Carregamento e desempenho
 
