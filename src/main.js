@@ -58,7 +58,7 @@ app.innerHTML = [
   '<section id="hud" class="hidden"><div class="hud-brand">GRAND CRIMINAL <b>II</b><small id="district"></small></div><div id="mission-card"><small id="mission-label"></small><strong id="mission-text"></strong><div id="mission-progress"></div></div><div id="money"></div><div id="energy"><span>VIGOR</span><i><b id="energy-fill"></b></i></div><div id="vehicle-gauge" class="hidden"><div><strong id="speed-value">000</strong><small>KM/H</small></div><b id="gear-value">N</b><span>VELOCIDADE</span><i class="fuel-meter"><b id="fuel-fill"></b></i></div><div id="context-hint"></div><button id="pause">Ⅱ</button></section>',
   '<section id="store-panel" class="overlay hidden"><div class="panel store-panel"><button id="store-close" class="close">×</button><div class="eyebrow" id="store-eyebrow">COMÉRCIO LOCAL</div><h2 id="store-title"></h2><p id="store-description"></p><div id="store-items"></div><div class="store-footer"><span id="store-balance"></span><button id="store-leave" class="secondary"></button></div></div></section>',
   '<section id="pause-screen" class="screen hidden"><div class="panel pause-panel"><div class="eyebrow">GRAND CRIMINAL II</div><h2 id="paused-title"></h2><button id="resume" class="primary"></button><button id="pause-options" class="secondary">OPÇÕES</button><button id="to-title" class="secondary">TELA INICIAL</button></div></section>',
-  '<section id="mobile-controls" class="hidden"><div class="move-pad"><button data-key="KeyW" class="up">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div><div class="action-pad"><button id="mobile-interact">E</button><button id="mobile-brake">■</button></div></section>',
+  '<section id="mobile-controls" class="hidden"><div class="move-pad"><button data-key="KeyW" class="up">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div><div class="action-pad"><button id="mobile-sprint" data-key="ShiftLeft">RUN</button><button id="mobile-camera">CAM</button><button id="mobile-interact">E</button><button id="mobile-brake">■</button></div></section>',
   '<div id="toast" class="hidden"></div>'
 ].join("");
 
@@ -517,7 +517,7 @@ const pArms = playerFallbackActor.arms;
 let playerActor = { mixer:null, actions:{}, current:"idle" };
 const people = [], storyActors = [], vehicles = [];
 let playerSpeed = 0, cameraYaw = 0, cameraPitch = 0.13, vehicleCameraOffset = 0;
-let started = false, paused = false, insideStore = null, inVehicle = false, activeVehicle = null;
+let started = false, paused = false, insideStore = null, inVehicle = false, activeVehicle = null, cameraMode = 0;
 let money = 350, energy = 100, missionStage = 0, missionIndex = 0, toastTime = 0, footstepTime = 0;
 const missionMarker = new THREE.Group();
 const markerRing = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.13, 10, 32), mat(0xf0bd57, 0.32, 0.2, { emissive:0x9f661e, emissiveIntensity:0.65 }));
@@ -1568,6 +1568,12 @@ $("#store-leave").textContent=t("leave");
 $("#quality").onchange=e=>{settings.quality=e.target.value;applyQuality();saveSettings();};
 $("#volume").oninput=e=>{settings.volume=Number(e.target.value);applyVolume();saveSettings();};
 $("#language").onchange=e=>{settings.language=e.target.value;saveSettings();refreshLanguage();if(insideStore)renderShop(insideStore);};
+function toggleCameraMode(){
+  cameraMode=cameraMode===0?1:0;
+  if(cameraMode===1)player.visible=false;
+  else player.visible=!inVehicle&&!insideStore;
+  toast(cameraMode===1?"CÂMERA EM PRIMEIRA PESSOA":"CÂMERA EM TERCEIRA PESSOA");
+}
 function setPaused(value) {
   paused=value;$("#pause-screen").classList.toggle("hidden",!paused);
   if(paused){keys.clear();stopFootsteps();if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.carStart,realSfx.bikeIdle,realSfx.bikeStart,realSfx.busIdle])stopSample(sample);realSfx.currentEngine=null;}document.exitPointerLock?.();}
@@ -1576,6 +1582,7 @@ function setPaused(value) {
 const keys=new Set();
 addEventListener("keydown",e=>{
   if(e.code==="Escape"&&started&&!insideStore){setPaused(!paused);return;}
+  if(e.code==="KeyV"&&!e.repeat&&started&&!paused&&!insideStore){toggleCameraMode();return;}
   keys.add(e.code);
   if(e.code==="KeyE"&&!e.repeat&&started&&!paused)interact();
   if(["Space","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();
@@ -1599,6 +1606,7 @@ for(const btn of document.querySelectorAll("[data-key]")){
   for(const ev of ["pointerup","pointercancel","lostpointercapture"])btn.addEventListener(ev,()=>keys.delete(code));
 }
 $("#mobile-interact").onclick=interact;
+$("#mobile-camera").onclick=()=>toggleCameraMode();
 $("#mobile-brake").onpointerdown=()=>keys.add("Space");
 $("#mobile-brake").onpointerup=()=>keys.delete("Space");
 $("#mobile-brake").onpointercancel=()=>keys.delete("Space");
@@ -1859,12 +1867,33 @@ function animate() {
     if(toastTime>0){toastTime-=dt;if(toastTime<=0)$("#toast").classList.add("hidden");}
   }
   const focus=inVehicle&&activeVehicle?activeVehicle.root.position:player.position;
-  const lookAt=new THREE.Vector3(focus.x,1.3,focus.z);
   const cameraHeading=inVehicle&&activeVehicle?activeVehicle.root.rotation.y+vehicleCameraOffset:cameraYaw;
-  const dist=inVehicle?10.8:8.1;
-  const desired=new THREE.Vector3(focus.x-Math.sin(cameraHeading)*dist,focus.y+(inVehicle?4.0:3.05)+cameraPitch*4,focus.z-Math.cos(cameraHeading)*dist);
-  const rayX=desired.x-lookAt.x,rayZ=desired.z-lookAt.z;
-  let nearestWall=1;
+  if(cameraMode===1&&started&&!insideStore){
+    player.visible=false;
+    let eye,heading=cameraHeading;
+    if(inVehicle&&activeVehicle){
+      const localEye=activeVehicle.kind==="bike"
+        ?new THREE.Vector3(0,1.52,0.2)
+        :new THREE.Vector3(0,1.22,0.55);
+      eye=localEye.applyAxisAngle(new THREE.Vector3(0,1,0),activeVehicle.root.rotation.y).add(focus);
+    }else{
+      eye=new THREE.Vector3(focus.x,1.66,focus.z);
+      heading=cameraYaw;
+    }
+    camera.position.lerp(eye,0.42);
+    const direction=new THREE.Vector3(
+      Math.sin(heading)*Math.cos(cameraPitch),
+      Math.sin(cameraPitch),
+      Math.cos(heading)*Math.cos(cameraPitch)
+    );
+    camera.lookAt(eye.clone().addScaledVector(direction,30));
+  }else{
+    player.visible=!inVehicle&&!insideStore;
+    const lookAt=new THREE.Vector3(focus.x,1.3,focus.z);
+    const dist=inVehicle?10.8:8.1;
+    const desired=new THREE.Vector3(focus.x-Math.sin(cameraHeading)*dist,focus.y+(inVehicle?4.0:3.05)+cameraPitch*4,focus.z-Math.cos(cameraHeading)*dist);
+    const rayX=desired.x-lookAt.x,rayZ=desired.z-lookAt.z;
+    let nearestWall=1;
   for(const collider of cameraOcclusionBoxes){
     let enter=0,leave=nearestWall;
     if(Math.abs(rayX)<1e-6){
@@ -1883,9 +1912,10 @@ function animate() {
     }
     if(enter<=leave&&leave>0)nearestWall=Math.min(nearestWall,Math.max(0.14,enter-0.035));
   }
-  const cameraTarget=lookAt.clone().lerp(desired,nearestWall);
-  camera.position.lerp(cameraTarget,nearestWall<0.98?0.22:0.085);
-  camera.lookAt(lookAt);
+    const cameraTarget=lookAt.clone().lerp(desired,nearestWall);
+    camera.position.lerp(cameraTarget,nearestWall<0.98?0.22:0.085);
+    camera.lookAt(lookAt);
+  }
   updateWorldLabels();renderer.render(scene,camera);
 }
 refreshLanguage();
