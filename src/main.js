@@ -25,7 +25,7 @@ let lastUsedVehicleIndex=Number.isInteger(savedGame?.vehicle?.index)?savedGame.v
 
 const I18N = {
   "pt-BR": {
-    start:"INICIAR JOGO", resumeSave:"CONTINUAR", options:"OPÇÕES", home:"TELA INICIAL", low:"Baixa", medium:"Média", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Qualidade gráfica", volume:"Volume geral", language:"Idioma",
+    start:"INICIAR JOGO", resumeSave:"CONTINUAR", newCampaign:"NOVA CAMPANHA", confirmNewCampaign:"Iniciar uma nova campanha? O progresso salvo será substituído.", options:"OPÇÕES", home:"TELA INICIAL", low:"Baixa", medium:"Média", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Qualidade gráfica", volume:"Volume geral", language:"Idioma",
     objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", interact:"E • INTERAGIR", enter:"E • ENTRAR NO VEÍCULO", exit:"E • SAIR DO VEÍCULO",
     walk:"WASD • MOUSE PARA OLHAR • E INTERAGIR", mobile:"Use os controles • arraste o lado direito para olhar",
     market:"MERCADO 24H", garage:"OFICINA CENTRAL", clothing:"ATELIÊ URBANO", fuelStation:"POSTO ALAMEDA", fuel:"Combustível", leave:"SAIR DA LOJA", facilityExit:"E • SAIR DO PRÉDIO", facilityEnter:"E • ENTRAR NO PRÉDIO", facilityWelcome:"Você entrou em", facilityGoodbye:"Você saiu de", hospitalName:"Hospital Alameda", cityHallName:"Prefeitura de Alameda", fireStationName:"Quartel de Bombeiros", policeStationName:"Delegacia Central", buy:"COMPRAR", close:"FECHAR",
@@ -41,7 +41,7 @@ const I18N = {
     civicJob:"Bruno oferece uma rota de inspeção dos serviços públicos.",transitJob:"Davi oferece uma conferência dos pontos de ônibus.",civicStep1:"Hospital conferido. Siga para o quartel de bombeiros.",civicStep2:"Quartel visitado. Atravesse a praça central.",civicStep3:"Praça conferida. Volte à prefeitura e fale com Bruno.",civicComplete:"Rota de serviços públicos concluída • +$650",transitStep1:"Terminal conferido. Visite o ponto do distrito industrial.",transitStep2:"Ponto industrial conferido. Visite o ponto do distrito sul.",transitStep3:"Pontos conferidos. Volte ao ponto central e fale com Davi.",transitComplete:"Conferência de transporte concluída • +$850"
   },
   en: {
-    start:"START GAME", resumeSave:"CONTINUE", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
+    start:"START GAME", resumeSave:"CONTINUE", newCampaign:"NEW GAME", confirmNewCampaign:"Start a new campaign? The current saved progress will be replaced.", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
     objective:"OBJECTIVE", money:"BALANCE", district:"ALAMEDA DOWNTOWN", interact:"E • INTERACT", enter:"E • ENTER VEHICLE", exit:"E • EXIT VEHICLE",
     walk:"WASD • MOUSE LOOK • E INTERACT", mobile:"Use the controls • drag the right side to look",
     market:"24H MARKET", garage:"CENTRAL GARAGE", clothing:"URBAN ATELIER", fuelStation:"ALAMEDA FUEL", fuel:"Fuel", leave:"LEAVE STORE", facilityExit:"E • LEAVE BUILDING", facilityEnter:"E • ENTER BUILDING", facilityWelcome:"You entered", facilityGoodbye:"You left", hospitalName:"Alameda Hospital", cityHallName:"Alameda City Hall", fireStationName:"Fire Station", policeStationName:"Central Police Station", buy:"BUY", close:"CLOSE",
@@ -57,7 +57,7 @@ const I18N = {
     civicJob:"Bruno offers a public-service inspection route.",transitJob:"Davi offers a check of the city bus stops.",civicStep1:"Hospital checked. Continue to the fire station.",civicStep2:"Fire station visited. Cross the central square.",civicStep3:"Square checked. Return to city hall and talk to Bruno.",civicComplete:"Public-service route completed • +$650",transitStep1:"Terminal checked. Visit the industrial district stop.",transitStep2:"Industrial stop checked. Visit the south district stop.",transitStep3:"Stops checked. Return to the central stop and talk to Davi.",transitComplete:"Transit check completed • +$850"
   },
   es: {
-    start:"INICIAR JUEGO", resumeSave:"CONTINUAR", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
+    start:"INICIAR JUEGO", resumeSave:"CONTINUAR", newCampaign:"NUEVA CAMPAÑA", confirmNewCampaign:"¿Iniciar una nueva campaña? Se reemplazará el progreso guardado.", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
     objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", interact:"E • INTERACTUAR", enter:"E • ENTRAR AL VEHÍCULO", exit:"E • SALIR DEL VEHÍCULO",
     walk:"WASD • RATÓN PARA MIRAR • E INTERACTUAR", mobile:"Usa los controles • arrastra el lado derecho para mirar",
     market:"MERCADO 24H", garage:"TALLER CENTRAL", clothing:"ATELIER URBANO", fuelStation:"GASOLINERA ALAMEDA", fuel:"Combustible", leave:"SALIR DE LA TIENDA", facilityExit:"E • SALIR DEL EDIFICIO", facilityEnter:"E • ENTRAR AL EDIFICIO", facilityWelcome:"Has entrado en", facilityGoodbye:"Has salido de", hospitalName:"Hospital Alameda", cityHallName:"Ayuntamiento de Alameda", fireStationName:"Parque de Bomberos", policeStationName:"Comisaría Central", buy:"COMPRAR", close:"CERRAR",
@@ -76,7 +76,7 @@ const I18N = {
 const t = key => (I18N[settings.language] || I18N["pt-BR"])[key] || I18N["pt-BR"][key] || key;
 
 app.innerHTML = [
-  '<main id="title-screen" class="screen title-screen"><div class="title-backdrop"></div><div class="title-grain"></div><div class="title-content"><div class="studio">EST-ORI STUDIOS <span>APRESENTA</span></div><h1>GRAND<br><em>CRIMINAL 2</em></h1><div class="title-rule"></div><p id="title-line"></p><div id="asset-status" class="asset-loading" aria-live="polite">CARREGANDO MODELOS 3D...</div><button id="start" class="primary" disabled></button><button id="options-open" class="secondary"></button><div class="platform-note">PC <i>•</i> MOBILE <i>•</i> OPEN WORLD</div></div><div class="title-footer">ALAMEDA CITY — OPEN WORLD PROJECT</div></main>',
+  '<main id="title-screen" class="screen title-screen"><div class="title-backdrop"></div><div class="title-grain"></div><div class="title-content"><div class="studio">EST-ORI STUDIOS <span>APRESENTA</span></div><h1>GRAND<br><em>CRIMINAL 2</em></h1><div class="title-rule"></div><p id="title-line"></p><div id="asset-status" class="asset-loading" aria-live="polite">CARREGANDO MODELOS 3D...</div><button id="start" class="primary" disabled></button><button id="new-game" class="secondary hidden"></button><button id="options-open" class="secondary"></button><div class="platform-note">PC <i>•</i> MOBILE <i>•</i> OPEN WORLD</div></div><div class="title-footer">ALAMEDA CITY — OPEN WORLD PROJECT</div></main>',
   '<section id="options" class="overlay hidden"><div class="panel"><button id="options-close" class="close">×</button><div class="eyebrow">CONFIGURAÇÕES</div><h2>Opções</h2><label><span id="quality-label"></span><select id="quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option><option value="ultra">Máxima</option></select></label><label><span id="volume-label"></span><input id="volume" type="range" min="0" max="1" step=".05"></label><label><span id="language-label"></span><select id="language"><option value="pt-BR">Português</option><option value="en">English</option><option value="es">Español</option></select></label><p class="subtle">A qualidade máxima exige um computador mais potente. No celular, prefira média ou baixa.</p></div></section>',
   '<section id="hud" class="hidden"><div class="hud-brand">GRAND CRIMINAL <b>II</b><small id="district"></small></div><div id="mission-card"><small id="mission-label"></small><strong id="mission-text"></strong><div id="mission-progress"></div></div><div id="money"></div><div id="energy"><span>VIGOR</span><i><b id="energy-fill"></b></i></div><canvas id="minimap" width="192" height="192" aria-label="Mapa da cidade"></canvas><div id="vehicle-gauge" class="hidden"><div><strong id="speed-value">000</strong><small>KM/H</small></div><b id="gear-value">N</b><span>VELOCIDADE</span><i class="condition-meter"><b id="condition-fill"></b></i><i class="fuel-meter"><b id="fuel-fill"></b></i></div><div id="context-hint"></div><button id="pause">Ⅱ</button></section>',
   '<section id="store-panel" class="overlay hidden"><div class="panel store-panel"><button id="store-close" class="close">×</button><div class="eyebrow" id="store-eyebrow">COMÉRCIO LOCAL</div><h2 id="store-title"></h2><p id="store-description"></p><div id="store-items"></div><div class="store-footer"><span id="store-balance"></span><button id="store-leave" class="secondary"></button></div></div></section>',
@@ -87,7 +87,7 @@ app.innerHTML = [
 
 const $ = selector => document.querySelector(selector);
 const setText = (selector, value) => { const el = $(selector); if (el) el.textContent = value; };
-setText("#start", hasSave?t("resumeSave"):t("start")); setText("#options-open", t("options")); setText("#resume", t("continue"));
+setText("#start",hasSave?t("resumeSave"):t("start"));setText("#new-game",t("newCampaign"));$("#new-game").classList.toggle("hidden",!hasSave);setText("#options-open",t("options")); setText("#resume", t("continue"));
 setText("#title-line", t("titleline")); setText("#quality-label", t("quality")); setText("#volume-label", t("volume")); setText("#language-label", t("language"));
 $("#quality").value = settings.quality; $("#volume").value = settings.volume; $("#language").value = settings.language;
 
@@ -2027,7 +2027,7 @@ function applyQuality() {
 applyQuality();
 
 function refreshLanguage() {
-  setText("#start",hasSave?t("resumeSave"):t("start"));setText("#options-open",t("options"));setText("#resume",t("continue"));
+  setText("#start",hasSave?t("resumeSave"):t("start"));setText("#new-game",t("newCampaign"));$("#new-game").classList.toggle("hidden",!hasSave);setText("#options-open",t("options"));setText("#resume",t("continue"));
   setText("#quality-label",t("quality"));setText("#volume-label",t("volume"));setText("#language-label",t("language"));
   setText("#paused-title",t("paused"));setText("#title-line",t("titleline"));setText("#context-hint",isMobile?t("mobile"):t("walk"));
   setText("#store-leave",t("leave"));setText("#pause-options",t("options"));setText("#to-title",t("home"));setText("#options h2",t("options"));
@@ -2038,6 +2038,7 @@ $("#start").onclick=()=>{started=true;paused=false;$("#title-screen").classList.
 $("#pause").onclick=()=>setPaused(true);
 $("#resume").onclick=()=>setPaused(false);
 $("#to-title").onclick=()=>{setPaused(false);started=false;if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.carStart,realSfx.bikeIdle,realSfx.bikeStart,realSfx.busIdle,realSfx.footsteps])stopSample(sample,true);realSfx.currentEngine=null;}$("#hud").classList.add("hidden");$("#mobile-controls").classList.add("hidden");$("#title-screen").classList.remove("hidden");};
+$("#new-game").onclick=()=>{if(confirm(t("confirmNewCampaign"))){localStorage.removeItem("gc2-save");location.reload();}};
 $("#options-open").onclick=()=>$("#options").classList.remove("hidden");
 $("#pause-options").onclick=()=>$("#options").classList.remove("hidden");
 $("#options-close").onclick=()=>$("#options").classList.add("hidden");
