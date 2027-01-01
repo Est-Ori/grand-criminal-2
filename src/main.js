@@ -1944,7 +1944,10 @@ function storyDialogueFor(actor){
       daviReturn:["Tudo conferido. Com os horários atualizados, os moradores terão informações melhores para planejar seus trajetos.","Valeu pela ajuda!"],
       daviOther:["Os horários ficam disponíveis nos pontos sinalizados. Consulte o mapa para encontrar cada parada."],
       brunoStart:["Sou Bruno, da prefeitura. Estamos fazendo uma revisão dos serviços públicos.","Visite o hospital, o quartel e a praça central. Depois volte para registrarmos a inspeção."],
+      brunoRouteComplete:["Você conferiu os principais serviços públicos. A prefeitura já pode registrar a inspeção.","Muito obrigado por ajudar a manter as informações da cidade atualizadas."],
       brunoRepeat:["A prefeitura mantém avisos e informações sobre os serviços municipais. Obrigado pela visita."],
+      daviSideStart:["Estamos revisando os pontos de ônibus de Alameda.","Confira o terminal, visite as paradas dos distritos industrial e sul e depois volte aqui.","O mapa marca cada parada para ajudar no percurso."],
+      daviSideComplete:["Todos os pontos foram conferidos e as informações de transporte estão atualizadas.","Obrigado por ajudar quem depende dos ônibus da cidade."],
       paulo:["Sou Paulo, do quartel de bombeiros. A equipe mantém ações de prevenção e apoio à comunidade.","O prédio está aberto para informações sobre os serviços da cidade."],
       ines:["Sou Inês, da Delegacia Central. O balcão de atendimento orienta moradores sobre documentos e objetos perdidos.","Posso explicar onde procurar os serviços municipais."]
     },
@@ -1963,7 +1966,10 @@ function storyDialogueFor(actor){
       daviReturn:["Everything is checked. Updated schedules will make it easier for residents to plan their trips.","Thanks for your help!"],
       daviOther:["Schedules are posted at marked stops. Check the map to find them."],
       brunoStart:["I'm Bruno from city hall. We're reviewing public services.","Visit the hospital, the fire station and the central square. Then return so we can record the inspection."],
+      brunoRouteComplete:["You've checked the main public services. City hall can now record the inspection.","Thanks for helping keep the city's service information up to date."],
       brunoRepeat:["City hall provides notices and information about municipal services. Thanks for stopping by."],
+      daviSideStart:["We're reviewing Alameda's bus stops.","Check the terminal, visit the industrial and south district stops, then come back here.","The minimap marks each stop to help you plan the route."],
+      daviSideComplete:["All stops have been checked and the transit information is up to date.","Thanks for helping the people who rely on the city's buses."],
       paulo:["I'm Paulo from the fire station. Our team supports prevention and community services.","You can ask here about the city's public services."],
       ines:["I'm Ines from the central police station. The front desk helps residents with documents and lost property.","I can point you toward the right municipal service."]
     },
@@ -1982,7 +1988,10 @@ function storyDialogueFor(actor){
       daviReturn:["Todo está revisado. Los horarios actualizados ayudarán a planificar los viajes.","¡Gracias por tu ayuda!"],
       daviOther:["Los horarios están disponibles en las paradas señalizadas. Consulta el mapa."],
       brunoStart:["Soy Bruno, del ayuntamiento. Estamos revisando los servicios públicos.","Visita el hospital, el parque de bomberos y la plaza central. Después vuelve para registrar la inspección."],
+      brunoRouteComplete:["Has revisado los principales servicios públicos. El ayuntamiento ya puede registrar la inspección.","Gracias por ayudar a mantener actualizada la información de la ciudad."],
       brunoRepeat:["El ayuntamiento ofrece avisos e información sobre los servicios municipales. Gracias por venir."],
+      daviSideStart:["Estamos revisando las paradas de autobús de Alameda.","Consulta la terminal, visita las paradas de los distritos industrial y sur y luego vuelve aquí.","El minimapa señala cada parada para ayudarte con el recorrido."],
+      daviSideComplete:["Todas las paradas están revisadas y la información de transporte está actualizada.","Gracias por ayudar a quienes utilizan los autobuses de la ciudad."],
       paulo:["Soy Paulo, del parque de bomberos. Nuestro equipo apoya acciones de prevención y servicios comunitarios.","Aquí puedes consultar información sobre los servicios de la ciudad."],
       ines:["Soy Inés, de la comisaría central. Recepción orienta a los vecinos sobre documentos y objetos perdidos.","Puedo indicarte dónde buscar el servicio adecuado."]
     }
@@ -2006,9 +2015,12 @@ function storyDialogueFor(actor){
   if(actor.id==="davi"){
     if(missionIndex===3&&missionStage===0)return lines.daviStart;
     if(missionIndex===3&&missionStage===3)return lines.daviReturn;
+    if(missionIndex>=4&&sideMission?.id==="transitCheck"&&sideMission.stage===3)return lines.daviSideComplete;
+    if(missionIndex>=4&&!side)return lines.daviSideStart;
     return lines.daviOther;
   }
   if(actor.id==="bruno"){
+    if(missionIndex>=4&&sideMission?.id==="civicRoute"&&sideMission.stage===3)return lines.brunoRouteComplete;
     if(missionIndex>=4&&!side)return lines.brunoStart;
     return lines.brunoRepeat;
   }
