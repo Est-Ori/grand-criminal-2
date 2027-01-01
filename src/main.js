@@ -2702,6 +2702,15 @@ function updateVehicles(dt) {
         }
       }
     }
+    if(v.passengers?.length){
+      for(let i=0;i<v.passengers.length;i++){
+        const passenger=v.passengers[i];
+        const sway=v.speed>0.8?Math.sin(clock.elapsedTime*1.45+i*1.63)*0.022:Math.sin(clock.elapsedTime*0.8+i)*0.009;
+        passenger.rotation.z=sway;
+        passenger.rotation.y=Math.sin(clock.elapsedTime*0.55+i*1.2)*0.018;
+        passenger.position.y=Math.sin(clock.elapsedTime*1.9+i*1.4)*0.012;
+      }
+    }
     if(v.ai&&v.routeBus){
       const points=v.routePoints;
       let target=points[v.routePointIndex];
