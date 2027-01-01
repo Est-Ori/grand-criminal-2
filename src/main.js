@@ -26,7 +26,7 @@ let lastUsedVehicleIndex=Number.isInteger(savedGame?.vehicle?.index)?savedGame.v
 const I18N = {
   "pt-BR": {
     start:"INICIAR JOGO", resumeSave:"CONTINUAR", newCampaign:"NOVA CAMPANHA", confirmNewCampaign:"Iniciar uma nova campanha? O progresso salvo será substituído.", options:"OPÇÕES", home:"TELA INICIAL", low:"Baixa", medium:"Média", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Qualidade gráfica", volume:"Volume geral", language:"Idioma",
-    objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", weatherClear:"TEMPO LIMPO", weatherRain:"CHUVA", interact:"E • INTERAGIR", enter:"E • ENTRAR NO VEÍCULO", exit:"E • SAIR DO VEÍCULO", hornEnter:"Entre em um veículo para usar a buzina.", cameraFirst:"CÂMERA EM PRIMEIRA PESSOA", cameraThird:"CÂMERA EM TERCEIRA PESSOA",
+    objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", weatherClear:"TEMPO LIMPO", weatherRain:"CHUVA", interact:"E • INTERAGIR", enter:"E • ENTRAR NO VEÍCULO", exit:"E • SAIR DO VEÍCULO", hornEnter:"Entre em um veículo para usar a buzina.",sirenEnter:"Entre em uma viatura, ambulância ou caminhão de bombeiros para usar a sirene.",sirenOn:"Sirene ligada.",sirenOff:"Sirene desligada.",sirenUnavailable:"Este veículo não possui sirene.", cameraFirst:"CÂMERA EM PRIMEIRA PESSOA", cameraThird:"CÂMERA EM TERCEIRA PESSOA",
     walk:"WASD • MOUSE PARA OLHAR • E INTERAGIR", mobile:"Use os controles • arraste o lado direito para olhar",
     market:"MERCADO 24H", garage:"OFICINA CENTRAL", clothing:"ATELIÊ URBANO", fuelStation:"POSTO ALAMEDA", fuel:"Combustível", leave:"SAIR DA LOJA", facilityExit:"E • SAIR DO PRÉDIO", facilityEnter:"E • ENTRAR NO PRÉDIO", facilityWelcome:"Você entrou em", facilityGoodbye:"Você saiu de", hospitalName:"Hospital Alameda", cityHallName:"Prefeitura de Alameda", fireStationName:"Quartel de Bombeiros", policeStationName:"Delegacia Central", buy:"COMPRAR", close:"FECHAR",
     snack:"Lanche", repair:"Revisão do veículo", paintBlue:"Azul metálico",paintRed:"Vermelho rubi",paintSilver:"Prata",paintBlack:"Preto", engineTune:"Preparação do motor", handlingTune:"Melhoria de dirigibilidade", engineDesc:"Aumenta aceleração e velocidade máxima. Até 2 níveis.", handlingDesc:"Melhora aderência e frenagem. Até 2 níveis.", maxUpgrade:"Esta melhoria já está no nível máximo.",parkVehicle:"Estacione um veículo perto da oficina para revisar ou preparar.", outfit:"Novo visual", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Veículo revisado.",
@@ -42,7 +42,7 @@ const I18N = {
   },
   en: {
     start:"START GAME", resumeSave:"CONTINUE", newCampaign:"NEW GAME", confirmNewCampaign:"Start a new campaign? The current saved progress will be replaced.", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
-    objective:"OBJECTIVE", money:"BALANCE", district:"ALAMEDA DOWNTOWN", weatherClear:"CLEAR", weatherRain:"RAIN", interact:"E • INTERACT", enter:"E • ENTER VEHICLE", exit:"E • EXIT VEHICLE", hornEnter:"Enter a vehicle to use the horn.", cameraFirst:"FIRST-PERSON CAMERA", cameraThird:"THIRD-PERSON CAMERA",
+    objective:"OBJECTIVE", money:"BALANCE", district:"ALAMEDA DOWNTOWN", weatherClear:"CLEAR", weatherRain:"RAIN", interact:"E • INTERACT", enter:"E • ENTER VEHICLE", exit:"E • EXIT VEHICLE", hornEnter:"Enter a vehicle to use the horn.",sirenEnter:"Enter a police car, ambulance or fire engine to use the siren.",sirenOn:"Siren on.",sirenOff:"Siren off.",sirenUnavailable:"This vehicle has no siren.", cameraFirst:"FIRST-PERSON CAMERA", cameraThird:"THIRD-PERSON CAMERA",
     walk:"WASD • MOUSE LOOK • E INTERACT", mobile:"Use the controls • drag the right side to look",
     market:"24H MARKET", garage:"CENTRAL GARAGE", clothing:"URBAN ATELIER", fuelStation:"ALAMEDA FUEL", fuel:"Fuel", leave:"LEAVE STORE", facilityExit:"E • LEAVE BUILDING", facilityEnter:"E • ENTER BUILDING", facilityWelcome:"You entered", facilityGoodbye:"You left", hospitalName:"Alameda Hospital", cityHallName:"Alameda City Hall", fireStationName:"Fire Station", policeStationName:"Central Police Station", buy:"BUY", close:"CLOSE",
     snack:"Snack", repair:"Vehicle service", paintBlue:"Metallic blue",paintRed:"Ruby red",paintSilver:"Silver",paintBlack:"Black", engineTune:"Engine tune", handlingTune:"Handling upgrade", engineDesc:"Improves acceleration and top speed. Up to 2 levels.", handlingDesc:"Improves grip and braking. Up to 2 levels.", maxUpgrade:"This upgrade is already at the maximum level.",parkVehicle:"Park a vehicle near the garage for service or tuning.", outfit:"New outfit", noMoney:"Not enough money.", bought:"Purchase complete.", repaired:"Vehicle serviced.",
@@ -58,7 +58,7 @@ const I18N = {
   },
   es: {
     start:"INICIAR JUEGO", resumeSave:"CONTINUAR", newCampaign:"NUEVA CAMPAÑA", confirmNewCampaign:"¿Iniciar una nueva campaña? Se reemplazará el progreso guardado.", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
-    objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", weatherClear:"DESPEJADO", weatherRain:"LLUVIA", interact:"E • INTERACTUAR", enter:"E • ENTRAR AL VEHÍCULO", exit:"E • SALIR DEL VEHÍCULO", hornEnter:"Entra en un vehículo para usar la bocina.", cameraFirst:"CÁMARA EN PRIMERA PERSONA", cameraThird:"CÁMARA EN TERCERA PERSONA",
+    objective:"OBJETIVO", money:"SALDO", district:"CENTRO DE ALAMEDA", weatherClear:"DESPEJADO", weatherRain:"LLUVIA", interact:"E • INTERACTUAR", enter:"E • ENTRAR AL VEHÍCULO", exit:"E • SALIR DEL VEHÍCULO", hornEnter:"Entra en un vehículo para usar la bocina.",sirenEnter:"Entra en un coche policial, ambulancia o camión de bomberos para usar la sirena.",sirenOn:"Sirena encendida.",sirenOff:"Sirena apagada.",sirenUnavailable:"Este vehículo no tiene sirena.", cameraFirst:"CÁMARA EN PRIMERA PERSONA", cameraThird:"CÁMARA EN TERCERA PERSONA",
     walk:"WASD • RATÓN PARA MIRAR • E INTERACTUAR", mobile:"Usa los controles • arrastra el lado derecho para mirar",
     market:"MERCADO 24H", garage:"TALLER CENTRAL", clothing:"ATELIER URBANO", fuelStation:"GASOLINERA ALAMEDA", fuel:"Combustible", leave:"SALIR DE LA TIENDA", facilityExit:"E • SALIR DEL EDIFICIO", facilityEnter:"E • ENTRAR AL EDIFICIO", facilityWelcome:"Has entrado en", facilityGoodbye:"Has salido de", hospitalName:"Hospital Alameda", cityHallName:"Ayuntamiento de Alameda", fireStationName:"Parque de Bomberos", policeStationName:"Comisaría Central", buy:"COMPRAR", close:"CERRAR",
     snack:"Merienda", repair:"Revisión del vehículo", paintBlue:"Azul metálico",paintRed:"Rojo rubí",paintSilver:"Plata",paintBlack:"Negro", engineTune:"Ajuste del motor", handlingTune:"Mejora de conducción", engineDesc:"Aumenta la aceleración y velocidad máxima. Hasta 2 niveles.", handlingDesc:"Mejora el agarre y el frenado. Hasta 2 niveles.", maxUpgrade:"Esta mejora ya está al nivel máximo.",parkVehicle:"Estaciona un vehículo cerca del taller para revisarlo o mejorarlo.", outfit:"Nuevo estilo", noMoney:"Saldo insuficiente.", bought:"Compra realizada.", repaired:"Vehículo revisado.",
@@ -81,7 +81,7 @@ app.innerHTML = [
   '<section id="hud" class="hidden"><div class="hud-brand">GRAND CRIMINAL <b>II</b><small id="district"></small><small id="game-clock"></small></div><div id="mission-card"><small id="mission-label"></small><strong id="mission-text"></strong><div id="mission-progress"></div></div><div id="money"></div><div id="energy"><span>VIGOR</span><i><b id="energy-fill"></b></i></div><canvas id="minimap" width="192" height="192" aria-label="Mapa da cidade"></canvas><div id="vehicle-gauge" class="hidden"><div><strong id="speed-value">000</strong><small>KM/H</small></div><b id="gear-value">N</b><span>VELOCIDADE</span><i class="condition-meter"><b id="condition-fill"></b></i><i class="fuel-meter"><b id="fuel-fill"></b></i></div><div id="context-hint"></div><button id="pause">Ⅱ</button></section>',
   '<section id="store-panel" class="overlay hidden"><div class="panel store-panel"><button id="store-close" class="close">×</button><div class="eyebrow" id="store-eyebrow">COMÉRCIO LOCAL</div><h2 id="store-title"></h2><p id="store-description"></p><div id="store-items"></div><div class="store-footer"><span id="store-balance"></span><button id="store-leave" class="secondary"></button></div></div></section>',
   '<section id="pause-screen" class="screen hidden"><div class="panel pause-panel"><div class="eyebrow">GRAND CRIMINAL II</div><h2 id="paused-title"></h2><button id="resume" class="primary"></button><button id="pause-options" class="secondary">OPÇÕES</button><button id="to-title" class="secondary">TELA INICIAL</button></div></section>',
-  '<section id="mobile-controls" class="hidden"><div class="move-pad"><button data-key="KeyW" class="up">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div><div class="action-pad"><button id="mobile-sprint" data-key="ShiftLeft">RUN</button><button id="mobile-camera">CAM</button><button id="mobile-interact">E</button><button id="mobile-brake">■</button></div><button id="mobile-horn" class="hidden">BUZINA</button></section>',
+  '<section id="mobile-controls" class="hidden"><div class="move-pad"><button data-key="KeyW" class="up">▲</button><div><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div><div class="action-pad"><button id="mobile-sprint" data-key="ShiftLeft">RUN</button><button id="mobile-camera">CAM</button><button id="mobile-interact">E</button><button id="mobile-brake">■</button></div><button id="mobile-horn" class="hidden">BUZINA</button><button id="mobile-siren" class="hidden">SIRENE</button></section>',
   '<section id="dialogue-panel" class="dialogue-panel hidden" role="dialog" aria-modal="true" aria-labelledby="dialogue-speaker"><div class="dialogue-card"><div class="dialogue-accent"></div><div class="dialogue-meta"><span id="dialogue-chapter">ALAMEDA CITY</span><span id="dialogue-counter">1 / 1</span></div><div class="dialogue-speaker-row"><div id="dialogue-avatar" class="dialogue-avatar">?</div><div><small>CONVERSA</small><h2 id="dialogue-speaker"></h2></div></div><p id="dialogue-line"></p><button id="dialogue-next" class="primary">CONTINUAR <span>↵</span></button><small class="dialogue-hint">E / ENTER</small></div></section>',
   '<div id="toast" class="hidden"></div>'
 ].join("");
@@ -918,7 +918,7 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
   }
   const car = {
     root,chassis,kind,variant,fallback,driver,passengers,ai,axis,dir,
-    brakeLights:fallback.userData.brakeLights||[],headlights:[],paintMaterials:[paint],paintHex:paint.color.getHex(),turnIndicatorLights:{left:[],right:[]},turnSignal:"off",turnSignalHold:0,
+    brakeLights:fallback.userData.brakeLights||[],headlights:[],emergency:["police","ambulance","fireTruck"].includes(variant),sirenActive:false,sirenAudio:null,sirenLights:[],paintMaterials:[paint],paintHex:paint.color.getHex(),turnIndicatorLights:{left:[],right:[]},turnSignal:"off",turnSignalHold:0,
     speed:ai?(isBus?range(6,9):range(7,12)):0,
     aiCruiseSpeed:ai?(isBus?range(8,11):range(9,14)):0,
     velocity:new THREE.Vector3(),steeringAngle:0,
@@ -950,6 +950,15 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
       lamp.castShadow=false;car.chassis.add(lamp);
       car.turnIndicatorLights[direction].push(indicatorMat);
     }
+  }
+  if(car.emergency){
+    const roofY=variant==="fireTruck"?3.55:variant==="ambulance"?2.88:1.43;
+    box(car.chassis,1.38,0.1,0.34,mat(0x181e22,0.42,0.48),0,roofY-0.06,0);
+    const red=mat(0x4b1118,0.28,0.02,{emissive:0xff1938,emissiveIntensity:0.035});
+    const blue=mat(0x10234d,0.28,0.02,{emissive:0x1d6cff,emissiveIntensity:0.035});
+    box(car.chassis,0.59,0.18,0.32,red,-0.37,roofY+0.055,0);
+    box(car.chassis,0.59,0.18,0.32,blue,0.37,roofY+0.055,0);
+    car.sirenLights.push({red,blue});
   }
   root.userData.vehicle = car; vehicles.push(car); return car;
 }
@@ -2245,7 +2254,7 @@ function interact() {
         enterShop(fuelStation);return;
       }
     }
-    inVehicle=false;activeVehicle.speed=0;activeVehicle.velocity.set(0,0,0);activeVehicle.parked=true;activeVehicle.driver.visible=false;
+    inVehicle=false;stopVehicleSiren(activeVehicle);activeVehicle.speed=0;activeVehicle.velocity.set(0,0,0);activeVehicle.parked=true;activeVehicle.driver.visible=false;
     activeVehicle.turnSignal="off";activeVehicle.turnSignalHold=0;
     for(const side of ["left","right"])for(const material of activeVehicle.turnIndicatorLights[side])material.emissiveIntensity=0.025;
     for(const lamp of activeVehicle.headlights)lamp.intensity=0;
@@ -2416,6 +2425,42 @@ function playVehicleHorn(){
     oscillator.connect(output);oscillator.start(now);oscillator.stop(now+0.43);
   }
 }
+function stopVehicleSiren(vehicle){
+  if(!vehicle)return;
+  vehicle.sirenActive=false;
+  for(const pair of vehicle.sirenLights||[]){
+    pair.red.emissiveIntensity=0.035;
+    pair.blue.emissiveIntensity=0.035;
+  }
+  const nodes=vehicle.sirenAudio;
+  if(nodes){
+    try{nodes.gain.gain.setTargetAtTime(0.0001,nodes.ctx.currentTime,0.035);}catch{}
+    try{nodes.a.stop();nodes.b.stop();}catch{}
+    try{nodes.a.disconnect();nodes.b.disconnect();nodes.gain.disconnect();}catch{}
+    vehicle.sirenAudio=null;
+  }
+}
+function stopAllVehicleSirens(){
+  for(const vehicle of vehicles)if(vehicle.sirenActive||vehicle.sirenAudio)stopVehicleSiren(vehicle);
+}
+function toggleVehicleSiren(){
+  if(!started||paused||!inVehicle||!activeVehicle){toast(t("sirenEnter"));return;}
+  if(!activeVehicle.emergency){toast(t("sirenUnavailable"));return;}
+  if(activeVehicle.sirenActive){stopVehicleSiren(activeVehicle);toast(t("sirenOff"));return;}
+  initAudio();
+  const ctx=audio?.ctx;if(!ctx)return;
+  if(ctx.state==="suspended")ctx.resume();
+  const a=ctx.createOscillator(),b=ctx.createOscillator(),gain=ctx.createGain();
+  a.type="sawtooth";b.type="triangle";
+  a.frequency.value=620;b.frequency.value=840;
+  gain.gain.value=0.0001;
+  a.connect(gain);b.connect(gain);gain.connect(audio.master);
+  a.start();b.start();
+  gain.gain.setTargetAtTime(0.035*settings.volume,ctx.currentTime,0.08);
+  activeVehicle.sirenAudio={a,b,gain,ctx};
+  activeVehicle.sirenActive=true;
+  toast(t("sirenOn"));
+}
 function applyVolume() {
   if(audio)audio.master.gain.setTargetAtTime(settings.volume,audio.ctx.currentTime,0.05);
   if(realSfx){
@@ -2445,7 +2490,7 @@ function refreshLanguage() {
 $("#start").onclick=()=>{started=true;paused=false;$("#title-screen").classList.add("hidden");$("#hud").classList.remove("hidden");if(isMobile)$("#mobile-controls").classList.remove("hidden");initAudio();audio?.ctx.resume();refreshLanguage();};
 $("#pause").onclick=()=>setPaused(true);
 $("#resume").onclick=()=>setPaused(false);
-$("#to-title").onclick=()=>{saveGameState();setPaused(false);started=false;if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.carStart,realSfx.bikeIdle,realSfx.bikeStart,realSfx.busIdle,realSfx.footsteps])stopSample(sample,true);realSfx.currentEngine=null;}$("#hud").classList.add("hidden");$("#mobile-controls").classList.add("hidden");$("#title-screen").classList.remove("hidden");};
+$("#to-title").onclick=()=>{saveGameState();setPaused(false);started=false;stopAllVehicleSirens();if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.carStart,realSfx.bikeIdle,realSfx.bikeStart,realSfx.busIdle,realSfx.footsteps])stopSample(sample,true);realSfx.currentEngine=null;}$("#hud").classList.add("hidden");$("#mobile-controls").classList.add("hidden");$("#title-screen").classList.remove("hidden");};
 $("#new-game").onclick=()=>{if(confirm(t("confirmNewCampaign"))){localStorage.removeItem("gc2-save");location.reload();}};
 $("#options-open").onclick=()=>$("#options").classList.remove("hidden");
 $("#pause-options").onclick=()=>$("#options").classList.remove("hidden");
@@ -2464,7 +2509,7 @@ function toggleCameraMode(){
 function setPaused(value) {
   if(dialogueOpen)return;
   paused=value;$("#pause-screen").classList.toggle("hidden",!paused);
-  if(paused){$("#mobile-horn").classList.add("hidden");keys.clear();stopFootsteps();if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.carStart,realSfx.bikeIdle,realSfx.bikeStart,realSfx.busIdle])stopSample(sample);realSfx.currentEngine=null;}document.exitPointerLock?.();}
+  if(paused){$("#mobile-horn").classList.add("hidden");$("#mobile-siren").classList.add("hidden");stopAllVehicleSirens();keys.clear();stopFootsteps();if(realSfx){for(const sample of [realSfx.carDrive,realSfx.carIdle,realSfx.carStart,realSfx.bikeIdle,realSfx.bikeStart,realSfx.busIdle])stopSample(sample);realSfx.currentEngine=null;}document.exitPointerLock?.();}
 }
 
 const keys=new Set();
@@ -2472,6 +2517,7 @@ addEventListener("keydown",e=>{
   if(dialogueOpen){if(["Enter","Space","KeyE"].includes(e.code)){e.preventDefault();advanceDialogue();}else if(e.code==="Escape"){e.preventDefault();closeDialogue();}return;}
   if(e.code==="Escape"&&started&&!insideStore){setPaused(!paused);return;}
   if(e.code==="KeyH"&&!e.repeat&&started&&!paused){playVehicleHorn();return;}
+  if(e.code==="KeyG"&&!e.repeat&&started&&!paused){toggleVehicleSiren();return;}
   if(e.code==="KeyV"&&!e.repeat&&started&&!paused&&!insideStore){toggleCameraMode();return;}
   keys.add(e.code);
   if(e.code==="KeyE"&&!e.repeat&&started&&!paused)interact();
@@ -2499,6 +2545,7 @@ for(const btn of document.querySelectorAll("[data-key]")){
 }
 $("#mobile-interact").onclick=interact;
 $("#mobile-horn").onclick=playVehicleHorn;
+$("#mobile-siren").onclick=toggleVehicleSiren;
 $("#dialogue-next").onclick=advanceDialogue;
 $("#mobile-camera").onclick=()=>toggleCameraMode();
 $("#mobile-brake").onpointerdown=()=>keys.add("Space");
@@ -2665,6 +2712,18 @@ function updateVehicles(dt) {
         const activeSignal=v.turnSignal===side&&signalBlink;
         for(const material of v.turnIndicatorLights[side])material.emissiveIntensity=activeSignal?2.1:0.025;
       }
+      if(v.sirenLights.length){
+        const redPhase=Math.sin(clock.elapsedTime*18)>0;
+        for(const pair of v.sirenLights){
+          pair.red.emissiveIntensity=v.sirenActive&&redPhase?2.6:0.035;
+          pair.blue.emissiveIntensity=v.sirenActive&&!redPhase?2.6:0.035;
+        }
+      }
+      if(v.sirenActive&&v.sirenAudio){
+        const sweep=(Math.sin(clock.elapsedTime*4.2)+1)*0.5;
+        v.sirenAudio.a.frequency.setTargetAtTime(560+sweep*380,v.sirenAudio.ctx.currentTime,0.035);
+        v.sirenAudio.b.frequency.setTargetAtTime(780+(1-sweep)*310,v.sirenAudio.ctx.currentTime,0.035);
+      }
       v.lastAcceleration = (v.speed - currentSpeed) / Math.max(dt, 0.0001);
     }
 
@@ -2773,7 +2832,10 @@ function updateMarker(now) {
   else missionMarker.visible=false;
 }
 function updateContextHint() {
-  if(isMobile)$("#mobile-horn").classList.toggle("hidden",!inVehicle||!started||paused||dialogueOpen);
+  if(isMobile){
+    $("#mobile-horn").classList.toggle("hidden",!inVehicle||!started||paused||dialogueOpen);
+    $("#mobile-siren").classList.toggle("hidden",!inVehicle||!activeVehicle?.emergency||!started||paused||dialogueOpen);
+  }
   if(dialogueOpen)return;
   if(insideStore){setText("#context-hint",t("leave"));return;}
   if(insideFacility){
