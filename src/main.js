@@ -462,7 +462,8 @@ function makeSeatedDriver(parent, bike = false) {
 }
 function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant = "sedan") {
   const root = new THREE.Group(); scene.add(root); root.position.set(x, 0, z); root.rotation.y = angle;
-  const fallback = new THREE.Group(); root.add(fallback);
+  const chassis = new THREE.Group(); root.add(chassis);
+  const fallback = new THREE.Group(); chassis.add(fallback);
   const paint = mat([0x273e4b,0x8a3430,0x9fa7a7,0x22262a,0x8a744f,0x3f6558][vehicles.length % 6], 0.26, 0.58);
   const isBike=kind==="bike",isBus=kind==="bus";
   const bodyW=isBike?0.65:isBus?2.65:2.05;
@@ -508,7 +509,7 @@ function makeVehicle(kind, x, z, angle, ai = false, axis = "x", dir = 1, variant
   const driver = makeSeatedDriver(root, isBike);driver.visible=ai;
   if(isBus)driver.position.z=4.75;
   const car = {
-    root,kind,variant,fallback,driver,ai,axis,dir,
+    root,chassis,kind,variant,fallback,driver,ai,axis,dir,
     speed:ai?(isBus?range(6,9):range(7,12)):0,
     aiCruiseSpeed:ai?(isBus?range(8,11):range(9,14)):0,
     velocity:new THREE.Vector3(),steeringAngle:0,
@@ -705,7 +706,7 @@ function applyVehicleModel(vehicle, gltf) {
         ? new THREE.Vector3(1.9,1.82,5.3)
         : new THREE.Vector3(2.1,1.45,4.91);
   fitModelToDimensions(clone, target);
-  vehicle.root.add(clone); vehicle.model=clone; vehicle.fallback.visible=false;
+  vehicle.chassis.add(clone); vehicle.model=clone; vehicle.fallback.visible=false;
   clone.traverse(o=>{
     const n=o.name.toLowerCase();
     if(n.includes("wheel")&&!n.includes("steering_wheel")) vehicle.wheels.push(o);
@@ -1172,6 +1173,12 @@ function updateVehicles(dt) {
       if (v.kind === "bike") {
         const lean = -v.steeringAngle * THREE.MathUtils.clamp(Math.abs(v.speed) / 22, 0, 1) * 0.42;
         v.root.rotation.z = THREE.MathUtils.damp(v.root.rotation.z, lean, 4.5, dt);
+      } else {
+        const pitch = THREE.MathUtils.clamp(-(v.lastAcceleration || 0) * 0.006, -0.045, 0.065);
+        const lateralAcceleration = v.speed * yawRate;
+        const roll = THREE.MathUtils.clamp(-lateralAcceleration * 0.005, -0.06, 0.06);
+        v.chassis.rotation.x = THREE.MathUtils.damp(v.chassis.rotation.x, pitch, 5.5, dt);
+        v.chassis.rotation.z = THREE.MathUtils.damp(v.chassis.rotation.z, roll, 4.2, dt);
       }
       if (v.steeringParts) {
         for (const part of v.steeringParts) part.rotation.y = v.steeringAngle;
