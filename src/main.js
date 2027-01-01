@@ -362,13 +362,28 @@ function addCityBlocks() {
     const centerX = gx * GRID + GRID / 2, centerZ = gz * GRID + GRID / 2;
     const count = (Math.abs(gx) < 3 && Math.abs(gz) < 3) ? 1 : (rand() > 0.55 ? 2 : 1);
     for (let k = 0; k < count; k++) {
-      const roll = rand();
-      const kind = roll < 0.13 ? "apartment" : (Math.abs(gx) < 3 && Math.abs(gz) < 3 && roll > 0.35 ? "tower" : (roll > 0.62 ? "pencil" : "fallback"));
-      const x = centerX + (k === 0 ? -12 : 15) + range(-4, 4);
-      const z = centerZ + (k === 0 ? 10 : -12) + range(-4, 4);
-      const w = kind === "tower" ? 46.6 : kind === "apartment" ? 42.2 : kind === "pencil" ? 8.24 : range(22, 36);
-      const d = kind === "tower" ? 29.3 : kind === "apartment" ? 18.5 : kind === "pencil" ? 13.81 : range(20, 34);
-      const h = kind === "tower" ? 70.9 : kind === "apartment" ? 63.2 : kind === "pencil" ? 36.45 : range(18, 62);
+      const roll=rand();
+      const central=Math.abs(gx)<3&&Math.abs(gz)<3;
+      const kind=(gx===4&&gz===1&&k===0)?"townHall":
+        central&&roll>0.72?"tower":
+        roll<0.15?"koreanVilla":
+        roll<0.34?"mixedTenant":
+        roll<0.52?"apartmentBlock":
+        roll<0.67?"apartment":
+        roll<0.83?"pencil":"fallback";
+      const x=centerX+(k===0?-17:18)+range(-4,4);
+      const z=centerZ+(k===0?13:-15)+range(-4,4);
+      const dimensions={
+        tower:[46.6,29.3,70.9],
+        apartment:[42.2,18.5,63.2],
+        pencil:[8.24,13.81,36.45],
+        mixedTenant:[12.28,11.62,25.45],
+        apartmentBlock:[30.24,17.3,22.32],
+        koreanVilla:[12.59,11.9,15.67],
+        townHall:[36,34,31.22]
+      };
+      const dims=dimensions[kind]||[range(22,36),range(20,34),range(18,62)];
+      const [w,d,h]=dims;
       const fallback = makeFallbackBuilding(x, z, w, d, h, Math.floor(rand() * 6));
       buildingAnchors.push({ x, z, kind, fallback, w, d, h });
       staticColliders.push({ x, z, hw: w / 2 + 1, hd: d / 2 + 1 });
@@ -667,6 +682,13 @@ const ASSETS = {
   worker:"https://tevy.dev/models/road-worker/v1/lod1.glb",
   workerHero:"https://tevy.dev/models/road-worker/v1/lod" + (isMobile ? "1" : "0") + ".glb",
   tower:"https://tevy.dev/models/office-tower/v2/lod" + (isMobile ? "2" : "1") + ".glb",
+  mixedTenant:"https://tevy.dev/models/mixed-tenant-block/v1/lod1.glb",
+  apartmentBlock:"https://tevy.dev/models/apartment-block/v2/lod1.glb",
+  koreanVilla:"https://tevy.dev/models/korean-villa-block/v1/lod1.glb",
+  townHall:"https://tevy.dev/models/town-hall/v1/lod2.glb",
+  bollard:"https://tevy.dev/models/black-steel-street-bollard/v1/lod2.glb",
+  parkingSign:"https://tevy.dev/models/parking-sign/v1/lod2.glb",
+  noParkingSign:"https://tevy.dev/models/no-parking-sign/v1/lod2.glb",
   apartment:"https://tevy.dev/models/korean-apartment-tower/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   pencil:"https://tevy.dev/models/pencil-building/v1/lod" + (isMobile ? "2" : "1") + ".glb",
   shop:"https://tevy.dev/models/supermarket-shell/v2/lod1.glb",
@@ -819,6 +841,15 @@ function addImportedStreetProps(){
   const hydrants=[[-13,-190],[13,-90],[-13,110],[13,210],[-113,-13],[87,13],[213,-13],[313,13]];
   for(const [x,z] of hydrants)place("hydrant",new THREE.Vector3(0.39,0.83,0.36),{x,z},0,{hw:0.22,hd:0.2});
   place("busShelter",new THREE.Vector3(4.64,2.5,1.66),{x:18,z:87},0,{hw:2.35,hd:0.9});
+  const bollards=[];
+  for(let i=-3;i<=3;i++){
+    bollards.push([i*8,-33],[i*8,33],[-33,i*8],[33,i*8]);
+  }
+  for(const [x,z] of bollards)place("bollard",new THREE.Vector3(0.19,1.01,0.19),{x,z},0,{hw:0.13,hd:0.13});
+  const parkingSigns=[[-8,56,Math.PI],[24,56,Math.PI],[-184,14,0],[216,-14,Math.PI],[416,14,0]];
+  for(const [x,z,yaw] of parkingSigns)place("parkingSign",new THREE.Vector3(0.6,2.65,0.09),{x,z},yaw,{hw:0.12,hd:0.12});
+  const restrictionSigns=[[-216,14,0],[316,-14,Math.PI]];
+  for(const [x,z,yaw] of restrictionSigns)place("noParkingSign",new THREE.Vector3(0.6,2.9,0.09),{x,z},yaw,{hw:0.12,hd:0.12});
 }
 async function loadPbrSurface(slug, tileMeters, material, repeatX = 1, repeatY = 1) {
   const base = "https://tevy.dev/materials/" + slug + "/v1/";
@@ -876,7 +907,7 @@ async function loadProductionAssets() {
     }
   }
   for(const anchor of buildingAnchors){
-    const model=anchor.kind==="tower"?loadedModels.tower:anchor.kind==="apartment"?loadedModels.apartment:anchor.kind==="pencil"?loadedModels.pencil:null;
+    const model=loadedModels[anchor.kind]||null;
     if(model) applyBuildingModel(anchor,model);
   }
   const fuelShop=shopGroups.find(shop=>shop.type==="fuel");
