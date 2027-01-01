@@ -2774,7 +2774,7 @@ function updateGamepadInput(dt){
   for(const code of desired)if(!gamepadKeys.has(code))syncInputKey(gamepadKeys,code,true);
 
   const currentButtons=new Set();
-  if(pad&&!started&&!paused&&buttonPressed(0))currentButtons.add("startGame");
+  if(pad&&!started&&!paused&&buttonPressed(0)){currentButtons.add("startGame");currentButtons.add("interact");}
   if(pad&&started){
     if(buttonPressed(9))currentButtons.add("pause");
     if(!paused){
