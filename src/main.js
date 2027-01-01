@@ -393,7 +393,7 @@ function makeShopShell(def) {
     const lamp = new THREE.PointLight(0xffdfaa, 12, 13); lamp.position.set(x, 3.7, 0); interior.add(lamp);
   }
   const sign = document.createElement("div"); sign.className = "world-label"; sign.textContent = def.title; app.appendChild(sign);
-  staticColliders.push({x:def.x,z:def.z,hw:11.5,hd:8.5});
+  if(def.type!=="fuel")staticColliders.push({x:def.x,z:def.z,hw:11.5,hd:8.5});
   shopGroups.push({ ...def, root:g, interior, sign });
 }
 shopDefs.forEach(makeShopShell);
