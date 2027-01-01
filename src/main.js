@@ -38,7 +38,7 @@ const I18N = {
     chapter3:"A cidade está organizando uma campanha comunitária de saúde. Ajude Lia a coordenar os avisos pela cidade.", chapter4:"Davi está ajudando a atualizar as rotas de transporte. Faça a conferência dos pontos de serviço.",
     civic0:"Visite a entrada do hospital",civic1:"Passe no quartel de bombeiros",civic2:"Atravesse a praça central",civic3:"Retorne à prefeitura e fale com Bruno",
     transit0:"Confira o terminal de transporte",transit1:"Visite o ponto do distrito industrial",transit2:"Visite o ponto do distrito sul",transit3:"Volte ao ponto central e fale com Davi",
-    civicJob:"Bruno oferece uma rota de inspeção dos serviços públicos.",transitJob:"Davi oferece uma conferência dos pontos de ônibus.",civicStep1:"Hospital conferido. Siga para o quartel de bombeiros.",civicStep2:"Quartel visitado. Atravesse a praça central.",civicStep3:"Praça conferida. Volte à prefeitura e fale com Bruno.",civicComplete:"Rota de serviços públicos concluída • +$650",transitStep1:"Terminal conferido. Visite o ponto do distrito industrial.",transitStep2:"Ponto industrial conferido. Visite o ponto do distrito sul.",transitStep3:"Pontos conferidos. Volte ao ponto central e fale com Davi.",transitComplete:"Conferência de transporte concluída • +$850"
+    civicJob:"Bruno oferece uma rota de inspeção dos serviços públicos.",transitJob:"Davi oferece uma conferência dos pontos de ônibus.",civicStep1:"Hospital conferido. Siga para o quartel de bombeiros.",civicStep2:"Quartel visitado. Atravesse a praça central.",civicStep3:"Praça conferida. Volte à prefeitura e fale com Bruno.",scheduleHint:"E • CONSULTAR LINHAS",scheduleInfo:"Linhas Alameda: Centro, Terminal Leste, Distrito Industrial e Distrito Sul. Consulte os pontos no minimapa.",civicComplete:"Rota de serviços públicos concluída • +$650",transitStep1:"Terminal conferido. Visite o ponto do distrito industrial.",transitStep2:"Ponto industrial conferido. Visite o ponto do distrito sul.",transitStep3:"Pontos conferidos. Volte ao ponto central e fale com Davi.",transitComplete:"Conferência de transporte concluída • +$850"
   },
   en: {
     start:"START GAME", resumeSave:"CONTINUE", newCampaign:"NEW GAME", confirmNewCampaign:"Start a new campaign? The current saved progress will be replaced.", options:"OPTIONS", home:"MAIN MENU", low:"Low", medium:"Medium", high:"High", ultra:"Ultra", continue:"RESUME", paused:"PAUSED", quality:"Graphics quality", volume:"Master volume", language:"Language",
@@ -54,7 +54,7 @@ const I18N = {
     chapter3:"The city is organizing a community health campaign. Help Lia coordinate public notices.", chapter4:"Davi is helping update transit routes. Check the public service stops.",
     civic0:"Visit the hospital entrance",civic1:"Stop by the fire station",civic2:"Cross the central square",civic3:"Return to city hall and talk to Bruno",
     transit0:"Check the transport terminal",transit1:"Visit the industrial district stop",transit2:"Visit the south district stop",transit3:"Return to the central stop and talk to Davi",
-    civicJob:"Bruno offers a public-service inspection route.",transitJob:"Davi offers a check of the city bus stops.",civicStep1:"Hospital checked. Continue to the fire station.",civicStep2:"Fire station visited. Cross the central square.",civicStep3:"Square checked. Return to city hall and talk to Bruno.",civicComplete:"Public-service route completed • +$650",transitStep1:"Terminal checked. Visit the industrial district stop.",transitStep2:"Industrial stop checked. Visit the south district stop.",transitStep3:"Stops checked. Return to the central stop and talk to Davi.",transitComplete:"Transit check completed • +$850"
+    civicJob:"Bruno offers a public-service inspection route.",transitJob:"Davi offers a check of the city bus stops.",civicStep1:"Hospital checked. Continue to the fire station.",civicStep2:"Fire station visited. Cross the central square.",civicStep3:"Square checked. Return to city hall and talk to Bruno.",scheduleHint:"E • VIEW BUS ROUTES",scheduleInfo:"Alameda routes connect the city center, East Terminal, Industrial District and South District. Stops are marked on the minimap.",civicComplete:"Public-service route completed • +$650",transitStep1:"Terminal checked. Visit the industrial district stop.",transitStep2:"Industrial stop checked. Visit the south district stop.",transitStep3:"Stops checked. Return to the central stop and talk to Davi.",transitComplete:"Transit check completed • +$850"
   },
   es: {
     start:"INICIAR JUEGO", resumeSave:"CONTINUAR", newCampaign:"NUEVA CAMPAÑA", confirmNewCampaign:"¿Iniciar una nueva campaña? Se reemplazará el progreso guardado.", options:"OPCIONES", home:"MENÚ PRINCIPAL", low:"Baja", medium:"Media", high:"Alta", ultra:"Máxima", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
@@ -70,7 +70,7 @@ const I18N = {
     chapter3:"La ciudad organiza una campaña comunitaria de salud. Ayuda a Lia con los avisos públicos.", chapter4:"Davi está actualizando las rutas de transporte. Revisa las paradas de servicio.",
     civic0:"Visita la entrada del hospital",civic1:"Pasa por el parque de bomberos",civic2:"Cruza la plaza central",civic3:"Regresa al ayuntamiento y habla con Bruno",
     transit0:"Consulta la terminal de transporte",transit1:"Visita la parada del distrito industrial",transit2:"Visita la parada del distrito sur",transit3:"Regresa a la parada central y habla con Davi",
-    civicJob:"Bruno propone una ruta de inspección de servicios públicos.",transitJob:"Davi propone revisar las paradas de autobús de la ciudad.",civicStep1:"Hospital revisado. Continúa al parque de bomberos.",civicStep2:"Parque de bomberos visitado. Cruza la plaza central.",civicStep3:"Plaza revisada. Regresa al ayuntamiento y habla con Bruno.",civicComplete:"Ruta de servicios públicos completada • +$650",transitStep1:"Terminal revisada. Visita la parada del distrito industrial.",transitStep2:"Parada industrial revisada. Visita la parada del distrito sur.",transitStep3:"Paradas revisadas. Regresa a la parada central y habla con Davi.",transitComplete:"Revisión de transporte completada • +$850"
+    civicJob:"Bruno propone una ruta de inspección de servicios públicos.",transitJob:"Davi propone revisar las paradas de autobús de la ciudad.",civicStep1:"Hospital revisado. Continúa al parque de bomberos.",civicStep2:"Parque de bomberos visitado. Cruza la plaza central.",civicStep3:"Plaza revisada. Regresa al ayuntamiento y habla con Bruno.",scheduleHint:"E • VER LÍNEAS",scheduleInfo:"Las líneas Alameda conectan el centro, la Terminal Este, el Distrito Industrial y el Distrito Sur. Las paradas aparecen en el minimapa.",civicComplete:"Ruta de servicios públicos completada • +$650",transitStep1:"Terminal revisada. Visita la parada del distrito industrial.",transitStep2:"Parada industrial revisada. Visita la parada del distrito sur.",transitStep3:"Paradas revisadas. Regresa a la parada central y habla con Davi.",transitComplete:"Revisión de transporte completada • +$850"
   }
 };
 const t = key => (I18N[settings.language] || I18N["pt-BR"])[key] || I18N["pt-BR"][key] || key;
@@ -234,6 +234,11 @@ const cameraOcclusionBoxes = [];
 const buildingAnchors = [];
 const parkGrassMaterial = mat(0x65745e, 0.98);
 const ROAD = 20, GRID = 100, EXTENT = 700;
+const TRANSIT_STOPS=[
+  {id:"central",x:18,z:87},
+  {id:"industrial",x:-185,z:187},
+  {id:"south",x:215,z:-213}
+];
 
 function addGroundStrip(width,depth,x,z,material,y=-0.015){
   const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,depth),material);
@@ -1301,10 +1306,10 @@ function addImportedStreetProps(){
   for(const [x,z] of benches)place("bench",new THREE.Vector3(1.8,0.92,0.68),{x,z},Math.PI,{hw:0.95,hd:0.38});
   const hydrants=[[-13,-190],[13,-90],[-13,110],[13,210],[-113,-13],[87,13],[213,-13],[313,13]];
   for(const [x,z] of hydrants)place("hydrant",new THREE.Vector3(0.39,0.83,0.36),{x,z},0,{hw:0.22,hd:0.2});
-  const busStops=[{x:18,z:87,yaw:0},{x:-185,z:187,yaw:Math.PI/2},{x:215,z:-213,yaw:Math.PI/2}];
-  for(const stop of busStops){
-    if(loadedModels.busShelter)place("busShelter",new THREE.Vector3(4.64,2.5,1.66),{x:stop.x,z:stop.z},stop.yaw,{hw:2.35,hd:0.9});
-    else addFallbackBusShelter(stop.x,stop.z,stop.yaw);
+  for(const stop of TRANSIT_STOPS){
+    const yaw=stop.id==="central"?0:Math.PI/2;
+    if(loadedModels.busShelter)place("busShelter",new THREE.Vector3(4.64,2.5,1.66),{x:stop.x,z:stop.z},yaw,{hw:2.35,hd:0.9});
+    else addFallbackBusShelter(stop.x,stop.z,yaw);
   }
   const binSpots=[];
   for(let x=-560;x<=560;x+=80){
@@ -1582,6 +1587,14 @@ function canVehicleMove(vehicle,x,z) {
 function nearestVehicle(maxDistance=6) {
   let found=null,best=maxDistance;
   for(const v of vehicles){const d=Math.hypot(v.root.position.x-player.position.x,v.root.position.z-player.position.z);if(d<best){best=d;found=v;}}
+  return found;
+}
+function nearestTransitStop(maxDistance=6){
+  let found=null,best=maxDistance;
+  for(const stop of TRANSIT_STOPS){
+    const distance=Math.hypot(stop.x-player.position.x,stop.z-player.position.z);
+    if(distance<best){best=distance;found=stop;}
+  }
   return found;
 }
 function nearestShop() {
@@ -1951,6 +1964,8 @@ function interact() {
   const actor=nearestStoryActor(5);
   if(actor){interactWithStoryActor(actor);return;}
   if(shop){enterShop(shop);return;}
+  const transitStop=nearestTransitStop();
+  if(transitStop){toast(t("scheduleInfo"));return;}
   if(target&&markerDistance<7){progressMission("marker");return;}
   toast(t("interact"));
 }
@@ -2384,6 +2399,7 @@ function updateContextHint() {
   if(shop){setText("#context-hint",t("interact")+" • "+shop.title);return;}
   const actor=nearestStoryActor(5);
   if(actor){setText("#context-hint",t("interact")+" • "+actor.name);return;}
+  if(nearestTransitStop()){setText("#context-hint",t("scheduleHint"));return;}
   setText("#context-hint",isMobile?t("mobile"):t("walk"));
 }
 
@@ -2459,8 +2475,7 @@ function updateMinimap(dt=0,force=false){
     const code=facility.id==="hospital"?"H":facility.id==="cityHall"?"C":facility.id==="fireStation"?"F":"P";
     ctx.fillStyle="#102026";ctx.font="900 7px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(code,x,y+0.5);
   }
-  const transitStops=[{x:18,z:87},{x:-185,z:187},{x:215,z:-213}];
-  for(const stop of transitStops){
+  for(const stop of TRANSIT_STOPS){
     const x=px(stop.x),y=py(stop.z);
     if(x<6||x>w-6||y<6||y>h-6)continue;
     ctx.fillStyle="#a8d7df";ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fill();
