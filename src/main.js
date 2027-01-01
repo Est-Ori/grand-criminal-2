@@ -525,9 +525,9 @@ markerRing.rotation.x = Math.PI / 2; markerRing.position.y = 0.22; missionMarker
 const markerBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.75, 7.2, 12, 1, true), new THREE.MeshBasicMaterial({ color:0xffc75e, transparent:true, opacity:0.18, side:THREE.DoubleSide }));
 markerBeam.position.y = 3.6; missionMarker.add(markerBeam); scene.add(missionMarker);
 
-function makeSeatedDriver(parent, bike = false, seatSide = 0.4, clothingColor = null) {
+function makeSeatedDriver(parent, bike = false, seatSide = -0.4, clothingColor = null) {
   const driver = new THREE.Group(); driver.name = "seated-driver"; parent.add(driver);
-  const x = bike ? 0 : -Math.abs(seatSide), baseY = bike ? 0.72 : 0.68, front = bike ? 0.18 : 0.18;
+  const x = bike ? 0 : seatSide, baseY = bike ? 0.72 : 0.68, front = bike ? 0.18 : 0.18;
   const shirt = mat(clothingColor ?? (bike ? 0x32434b : 0x3a4a52), 0.9), trousers = mat(0x22292c, 0.95);
   const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.36, 4, 8), shirt);
   torso.position.set(x, baseY + 0.24, front); torso.rotation.x = -0.2; driver.add(torso);
