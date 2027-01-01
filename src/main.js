@@ -34,7 +34,7 @@ const I18N = {
     snack:"Snack", repair:"Vehicle service", outfit:"New outfit", noMoney:"Not enough money.", bought:"Purchase complete.", repaired:"Vehicle serviced.",
     talk:"Talk to Joana at the garage", find:"Find the documents at the old depot", return:"Return to the garage and talk to Joana",
     done:"Chapter completed", titleline:"A living city. New stories. A new beginning.", pauseHint:"ESC • RESUME",
-    story1:"Joana needs help finding the garage's missing documents.", story2:"The documents are at the old depot near the industrial district.", story3:"You found the documents. Return to the garage."
+    story1:"Joana needs help finding the garage's missing documents.", story2:"The documents are at the old depot near the industrial district.", story3:"You found the documents. Return to the garage., meetMateus:"Talk to Mateus at the market", inspectTerminal:"Visit the public terminal in the east district", visitSquare:"Visit the central square", returnMateus:"Return to the market and talk to Mateus"
   },
   es: {
     start:"INICIAR JUEGO", options:"OPCIONES", continue:"CONTINUAR", paused:"PAUSADO", quality:"Calidad gráfica", volume:"Volumen general", language:"Idioma",
