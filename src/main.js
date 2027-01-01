@@ -598,9 +598,34 @@ function localPointToVehicle(x,z,vehicle) {
   const dx=x-vehicle.root.position.x,dz=z-vehicle.root.position.z,a=-vehicle.root.rotation.y;
   return {x:dx*Math.cos(a)-dz*Math.sin(a),z:dx*Math.sin(a)+dz*Math.cos(a)};
 }
-function overlapsPlayerWithVehicle(x,z,r,vehicle) {
+function circleOverlapsVehicle(x,z,r,vehicle) {
   const p=localPointToVehicle(x,z,vehicle);
-  return Math.abs(p.x)<vehicle.halfW+r && Math.abs(p.z)<vehicle.halfL+r;
+  const qx=THREE.MathUtils.clamp(p.x,-vehicle.halfW,vehicle.halfW);
+  const qz=THREE.MathUtils.clamp(p.z,-vehicle.halfL,vehicle.halfL);
+  return (p.x-qx)*(p.x-qx)+(p.z-qz)*(p.z-qz)<r*r;
+}
+function obbOverlapsAabb(cx,cz,halfX,halfZ,yaw,boxCollider) {
+  const c=Math.cos(yaw),sn=Math.sin(yaw);
+  const localX={x:c,z:-sn},localZ={x:sn,z:c};
+  const axes=[{x:1,z:0},{x:0,z:1},localX,localZ];
+  for(const axis of axes){
+    const ra=halfX*Math.abs(axis.x*localX.x+axis.z*localX.z)+halfZ*Math.abs(axis.x*localZ.x+axis.z*localZ.z);
+    const rb=boxCollider.hw*Math.abs(axis.x)+boxCollider.hd*Math.abs(axis.z);
+    const distance=Math.abs((cx-boxCollider.x)*axis.x+(cz-boxCollider.z)*axis.z);
+    if(distance>ra+rb)return false;
+  }
+  return true;
+}
+function obbOverlapsObb(a,b) {
+  const ca=Math.cos(a.yaw),sa=Math.sin(a.yaw),cb=Math.cos(b.yaw),sb=Math.sin(b.yaw);
+  const ax={x:ca,z:-sa},az={x:sa,z:ca},bx={x:cb,z:-sb},bz={x:sb,z:cb};
+  const dx=a.x-b.x,dz=a.z-b.z;
+  for(const axis of [ax,az,bx,bz]){
+    const ra=a.halfW*Math.abs(axis.x*ax.x+axis.z*ax.z)+a.halfL*Math.abs(axis.x*az.x+axis.z*az.z);
+    const rb=b.halfW*Math.abs(axis.x*bx.x+axis.z*bx.z)+b.halfL*Math.abs(axis.x*bz.x+axis.z*bz.z);
+    if(Math.abs(dx*axis.x+dz*axis.z)>ra+rb)return false;
+  }
+  return true;
 }
 function canPlayerMove(x,z,ignoreActor=null) {
   if(Math.abs(x)>EXTENT-12||Math.abs(z)>EXTENT-12)return false;
@@ -608,27 +633,27 @@ function canPlayerMove(x,z,ignoreActor=null) {
   for(const c of staticColliders){
     if(x+r>c.x-c.hw&&x-r<c.x+c.hw&&z+r>c.z-c.hd&&z-r<c.z+c.hd)return false;
   }
-  for(const v of vehicles){ if(v===activeVehicle)continue; if(overlapsPlayerWithVehicle(x,z,r,v))return false; }
+  for(const v of vehicles){ if(v===activeVehicle)continue; if(circleOverlapsVehicle(x,z,r,v))return false; }
   for(const p of people){if(p.group===ignoreActor)continue;const q=p.group.position;if(Math.hypot(x-q.x,z-q.z)<r+0.34)return false;}
   for(const p of storyActors){if(p.group===ignoreActor)continue;const q=p.group.position;if(Math.hypot(x-q.x,z-q.z)<r+0.4)return false;}
   return true;
 }
 function canVehicleMove(vehicle,x,z) {
   if(Math.abs(x)>EXTENT-12||Math.abs(z)>EXTENT-12)return false;
-  const hx=vehicle.halfW+0.3,hz=vehicle.halfL+0.3;
+  const candidate={x,z,yaw:vehicle.root.rotation.y,halfW:vehicle.halfW+0.12,halfL:vehicle.halfL+0.18};
   for(const c of staticColliders){
-    const p=localPointToVehicle(c.x,c.z,{root:{position:{x,z},rotation:vehicle.root.rotation},halfW:hx,halfL:hz});
-    if(Math.abs(p.x)<c.hw+hx&&Math.abs(p.z)<c.hd+hz)return false;
+    if(obbOverlapsAabb(candidate.x,candidate.z,candidate.halfW,candidate.halfL,candidate.yaw,c))return false;
   }
   for(const other of vehicles){
     if(other===vehicle)continue;
-    const p=localPointToVehicle(x,z,other);
-    if(Math.abs(p.x)<other.halfW+vehicle.halfW&&Math.abs(p.z)<other.halfL+vehicle.halfL)return false;
+    const obstacle={x:other.root.position.x,z:other.root.position.z,yaw:other.root.rotation.y,halfW:other.halfW,halfL:other.halfL};
+    if(obbOverlapsObb(candidate,obstacle))return false;
   }
-  const probe={root:{position:{x,z},rotation:vehicle.root.rotation}};
   for(const actor of [...people,...storyActors]){
-    const q=localPointToVehicle(actor.group.position.x,actor.group.position.z,probe);
-    if(Math.abs(q.x)<hx+0.38&&Math.abs(q.z)<hz+0.38)return false;
+    if(circleOverlapsVehicle(actor.group.position.x,actor.group.position.z,0.38,{
+      root:{position:{x:candidate.x,y:0,z:candidate.z},rotation:{y:candidate.yaw}},
+      halfW:candidate.halfW,halfL:candidate.halfL
+    }))return false;
   }
   return true;
 }
