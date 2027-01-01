@@ -481,6 +481,11 @@ function makeShopShell(def) {
     const lamp = new THREE.PointLight(0xffdfaa, 12, 13); lamp.position.set(x, 3.7, 0); interior.add(lamp);
   }
   const sign = document.createElement("div"); sign.className = "world-label"; sign.textContent = def.title; app.appendChild(sign);
+  let clerk=null;
+  if(def.type!=="fuel"){
+    const clerkActor=makeFallbackHumanoid(interior,def.type==="garage"?0x52616c:def.type==="clothing"?0x6c5062:0x506b5e,0xb88468);
+    clerk=clerkActor.root;clerk.position.set(5.55,0,-3.2);clerk.rotation.y=Math.PI;
+  }
   const exteriorCollider=def.type!=="fuel"?{x:def.x,z:def.z,hw:11.5,hd:8.5}:null;
   if(exteriorCollider)staticColliders.push(exteriorCollider);
   const interiorColliders=[
@@ -499,7 +504,7 @@ function makeShopShell(def) {
     {x:def.x-4.2,z:def.z+3.8,hw:0.7,hd:0.5},
     {x:def.x+5.6,z:def.z-4.2,hw:1.8,hd:0.7}
   ];
-  shopGroups.push({ ...def, root:g, interior, sign, exteriorCollider, interiorColliders, walkable:def.type!=="fuel" });
+  shopGroups.push({ ...def, root:g, interior, sign, clerk, clerkMixer:null, exteriorCollider, interiorColliders, walkable:def.type!=="fuel" });
 }
 shopDefs.forEach(makeShopShell);
 const worldLabelData = { market: $("#store-panel") };
@@ -1127,6 +1132,15 @@ async function loadAssetKey(key) {
 function applyCharacterAssets() {
   const walker=loadedModels.walker||loadedModels.hero, woman=loadedModels.woman||walker, worker=loadedModels.worker||walker;
   const hero=loadedModels.hero||walker, womanHero=loadedModels.womanHero||woman, workerHero=loadedModels.workerHero||worker;
+  for(const shop of shopGroups){
+    if(!shop.clerk)continue;
+    const clerkModel=shop.type==="garage"?worker:woman||walker;
+    if(clerkModel){
+      shop.clerk.children.slice().forEach(child=>shop.clerk.remove(child));
+      const actor=attachCharacter(shop.clerk,clerkModel,0.98);
+      shop.clerkMixer=actor.mixer;
+    }
+  }
   if(walker){
     player.children.slice().forEach(c=>{ if(c!==playerFallback) player.remove(c); });
     playerFallback.visible=false;
@@ -1837,6 +1851,7 @@ function updatePedestrians(dt,now) {
     }
   }
   for(const a of storyActors){if(a.mixer)a.mixer.update(dt);a.group.rotation.y=Math.sin(now*0.35+a.phase)*0.12;}
+  for(const shop of shopGroups)if(shop.clerkMixer)shop.clerkMixer.update(dt);
   if(playerActor.mixer)playerActor.mixer.update(dt);
 }
 function updatePlayer(dt) {
